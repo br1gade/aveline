@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { supportContacts } from './contacts';
+import { leavesSite, supportContacts, type SupportKind } from './contacts';
 
 const NONE = {
   VITE_SUPPORT_EMAIL: '',
@@ -34,5 +34,16 @@ describe('supportContacts', () => {
     expect(supportContacts({ ...NONE, VITE_SUPPORT_TELEGRAM: 'aveline_help' })).toEqual([
       { kind: 'telegram', text: '@aveline_help', href: 'https://t.me/aveline_help' },
     ]);
+  });
+});
+
+describe('leavesSite', () => {
+  it.each<[SupportKind, boolean]>([
+    ['whatsapp', true],
+    ['telegram', true],
+    ['email', false],
+    ['phone', false],
+  ])('%s leaves the site: %s', (kind, leaves) => {
+    expect(leavesSite(kind)).toBe(leaves);
   });
 });

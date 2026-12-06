@@ -331,8 +331,8 @@ The Tailwind defaults, so the app's Tailwind 4 setup needs no custom screens.
 | `radius-hair` | 2 px | The focus ring's corners only |
 | `radius-arch` | 9999 px on the **top corners only** | The arch frame (R-5) |
 | `stroke-hairline` | 1 px | Separators, card edges, control edges, the frame around the arch. Its colour is `hairline`, `control-edge` or `ornament` by role |
-| Gold rule (a pattern, not a token) | 1 px of `ornament`, 48–96 px long | Section ornament, beside a lozenge |
-| Lozenge (a pattern, not a token) | A 6 px square turned 45°, in `ornament` | The divider's centre, timeline markers |
+| Gold rule (a pattern, not a token) | 1 px of `ornament`, 48–96 px long | Section ornament, beside a lozenge. **⚠** The front page also sets it alone, under its headlines and beside its step numbers (PD-218) |
+| Lozenge (a pattern, not a token) | A 6 px square turned 45°, in `ornament` | The divider's centre, timeline markers. **⚠** On the front page, also the mark of a photograph's place while it waits for its file (PD-218) |
 | `shadow-float` | `0 8px 24px -12px rgb(36 21 25 / 0.28)` | The reply bar and the floating music control |
 | `shadow-card` | `0 12px 32px -20px rgb(36 21 25 / 0.25)` | The personal card where it overlaps the cover |
 
@@ -342,7 +342,7 @@ The Tailwind defaults, so the app's Tailwind 4 setup needs no custom screens.
 - The photograph fills it with `object-fit: cover`, at about 4:5 below the curve.
 - A gold hairline follows its outline 8 px outside it.
 - **Use it in two places only:** the cover photograph, and around the hosts' signature when a
-  SIGNATURE block exists.
+  SIGNATURE block exists. **⚠** The front page's sample invitation is a third, provisionally (PD-218).
 
 **Ornament (R-6):**
 
@@ -455,7 +455,7 @@ both themes.
 | **Language switcher** | A globe icon, the current language's own name, a list | Closed, open | Only where switching works (R-17) |
 | **Label and heading** | An `eyebrow` in capitals, then a heading | Left-aligned, centred | Its structure follows the content; never a decorative number |
 | **Divider** | A hairline, a lozenge, a hairline, in `ornament` | Short (48 px rules), long (96 px) | At most twice a page |
-| **Arch frame** | A photograph in the arch, with a gold hairline 8 px outside | Cover, signature | §5 |
+| **Arch frame** | A photograph in the arch, with a gold hairline 8 px outside | Cover, signature | §5. **⚠** The front page's sample invitation uses its hairline (`ARCH_HAIRLINE`) around a drawn cover (PD-218) |
 | **Personal card** | A label, the greeting, a sentence, seats and names, a status chip, a button | Not answered, answered | Porcelain, with a hairline and `shadow-card` |
 | **Venue card** | The role label, the name in `heading-2`, the address, the arrival time, the actions | Card, list row | The address is selectable; **Copy address** |
 | **Timeline** | The time (`numeral-m`), the label, the gold line and lozenges | Vertical, compact | Day headings when entries span more than one day |
@@ -468,7 +468,7 @@ both themes.
 | **Error summary** | An icon, a heading, links to each problem | n/a | `error-tint`, a full 1 px `error` border. Receives focus when a send fails |
 | **Notice** | An icon, a sentence, an optional action | Information (closed), success (sent), error | A full border, never a single coloured side |
 | **Status chip** | A small square marker and a capital label | Attending, not attending, not sure | Marked by an icon and the word, not colour alone |
-| **Footer mark** | The logo file on burgundy, cropped to its clear space | n/a | No words. The minimum size is in [BRAND_BRIEF §3.4](BRAND_BRIEF.md#34-usage-rules) |
+| **Footer mark** | The logo file on burgundy, cropped to its clear space (`AvelineMark`) | n/a | No words. The minimum size is in [BRAND_BRIEF §3.4](BRAND_BRIEF.md#34-usage-rules). The front page shows the same crop in its header, at once, and its footer (PD-218) |
 
 ## 10. Interaction states
 

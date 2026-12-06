@@ -33,3 +33,8 @@ export function supportContacts(env: SupportSettings): SupportContact[] {
   ];
   return contacts.filter((contact) => contact !== null);
 }
+
+/** Telegram and WhatsApp open another site, so their links take no referrer; mail and calls don't. */
+export function leavesSite(kind: SupportKind): boolean {
+  return kind === 'whatsapp' || kind === 'telegram';
+}

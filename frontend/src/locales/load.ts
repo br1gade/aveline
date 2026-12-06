@@ -1,14 +1,15 @@
 import { addStrings } from './registry';
 
 /**
- * Which strings a page loads (ARCHITECTURE §8): its group, guest, public or app, and in the browser
- * only the page's language and English, the fallback, rather than all four (audit F-23). A bundle
- * is `bundles/<group>.<language>.ts`. The server and the tests have every language at hand.
+ * Which strings a page loads (ARCHITECTURE §8): its group, guest, public, app or the front page's
+ * own landing, and in the browser only the page's language and English, the fallback, rather than
+ * all four (audit F-23). A bundle is `bundles/<group>.<language>.ts`. The server and the tests
+ * have every language at hand.
  *
  * A group module awaits its load at the top, so a route's strings are there before React Router
  * renders it, on the first page and after any navigation.
  */
-export type Group = 'guest' | 'public' | 'app';
+export type Group = 'guest' | 'public' | 'app' | 'landing';
 
 const LANGUAGES = ['en', 'fr', 'hy', 'ru'] as const;
 const SOURCE = 'en';

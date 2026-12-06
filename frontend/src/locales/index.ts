@@ -148,9 +148,13 @@ import hyPromoCodes from './hy/promo-codes.json';
 import frOrganization from './fr/organization.json';
 import frPromoCodes from './fr/promo-codes.json';
 import enBrief from './en/brief.json';
+import enLanding from './en/landing.json';
 import ruBrief from './ru/brief.json';
+import ruLanding from './ru/landing.json';
 import hyBrief from './hy/brief.json';
+import hyLanding from './hy/landing.json';
 import frBrief from './fr/brief.json';
+import frLanding from './fr/landing.json';
 import enVendors from './en/vendors.json';
 import ruVendors from './ru/vendors.json';
 import hyVendors from './hy/vendors.json';
@@ -169,6 +173,7 @@ export const resources = {
     organization: enOrganization,
     'promo-codes': enPromoCodes,
     brief: enBrief,
+    landing: enLanding,
     vendors: enVendors,
     suppressions: enSuppressions,
     'recorded-answer': enRecordedAnswer,
@@ -210,6 +215,7 @@ export const resources = {
     organization: frOrganization,
     'promo-codes': frPromoCodes,
     brief: frBrief,
+    landing: frLanding,
     vendors: frVendors,
     suppressions: frSuppressions,
     'recorded-answer': frRecordedAnswer,
@@ -251,6 +257,7 @@ export const resources = {
     organization: hyOrganization,
     'promo-codes': hyPromoCodes,
     brief: hyBrief,
+    landing: hyLanding,
     vendors: hyVendors,
     suppressions: hySuppressions,
     'recorded-answer': hyRecordedAnswer,
@@ -292,6 +299,7 @@ export const resources = {
     organization: ruOrganization,
     'promo-codes': ruPromoCodes,
     brief: ruBrief,
+    landing: ruLanding,
     vendors: ruVendors,
     suppressions: ruSuppressions,
     'recorded-answer': ruRecordedAnswer,

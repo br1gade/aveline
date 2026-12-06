@@ -70,6 +70,7 @@ backend.
 
 | Route group | Rendering | Data |
 |---|---|---|
+| Front page: `/` | Server, complete | A server `loader` for the language only (`?lang=`, then the cookie, then the browser's); no API call. Indexable (design PD-204), its description in the page's language |
 | Public: `/invitations/:slug`, `/invitations/:slug/g/:guestToken` | Server | A server `loader` against the public API; `meta` from the response |
 | Public event: `/events/:slug` | Server | A server `loader` against the public API; `meta` from the response's `metadata`, verbatim, its robots rule included |
 | Checkout: `/events/:slug/checkout?tickets=…&locale=…` | Server, the form included | The event from a server `loader`; the order posts from the browser. `private, no-store` |
@@ -1043,6 +1044,7 @@ size check in the CSV's send that the disabled button already covers. **None of 
 | 26 Nov 2026 | **The bank's return confirms the invoice and organization it names** (`billingReturnContext`, `billingReturnPath` in `lib/routing/billing-return.ts`; `confirmReturnedInvoice`), kept through sign-in while the bank's own query is dropped; confirm and "Pay again" name that organization; a renewal is a quoted purchase (`renewPlan`) and an open invoice is paid again as itself (`payInvoice`). Written by the backend team in `8360c12`; supersedes the 4 November entry above (design PD-130, PD-217) | FR-110 (d, e): the return can name its invoice now, so the newest needn't be guessed, and paying an invoice again keeps what it was for |
 | 26 Nov 2026 | **`reloadAndWait` waits until the reloaded data is on screen** (`useReloadAndWait` in `ui/app-form/page-status.ts`): until the router's matches change, or the page unmounts. Written by the backend team in `8360c12` | React Router settles `revalidate()` before React commits, so a dialog freed then would send the refused revision again on the second press |
 | 27 Nov 2026 | **The client adopts the backend's `8360c12` billing as its own:** an `EXPIRED` plan reads as lapsed, with "Renew plan" when the backend says `canRenew`; the renewal fields are required in `features/billing/types.ts`, as the schema declares them, and an invoice's periods, which nothing shows, are not read; only the renewal codes whose action is `RELOAD` read the page again (`RENEWAL_RELOADS`) (design PD-217) | `8360c12` changed the client in the backend's commit. `EXPIRED` read "has ended, choose a plan" beside a renew button; optional fields with fallbacks hid what the schema already guarantees; and any unknown `RENEWAL_` code would have been read as a reload |
+| 6 Dec 2026 | **`/` is a front page for hosts** (`features/landing/`, design PD-218): six bands and a photograph band from the design system's own pieces; its words a `landing` namespace in **a fourth group of strings, `landing`** (`locales/landing.ts`, `bundles/landing.*.ts`); the logo's crop shared with the invitation's footer as `AvelineMark`, and the cover's date line and the arch's hairline as `COVER_DATE` and `ARCH_HAIRLINE`; which contacts leave the site in one place (`leavesSite`); the language passed in from the loader rather than read from the matches; five photograph places in `photos.ts`, plain fills until licensed files are set. Its sample invitation is drawn, not rendered, with its date from a fixed instant through `lib/time`; the three "invited" lines are the same in every locale file, as the languages' own names are | Arthur asked for it: the placeholder said nothing about Aveline (its links and indexing were audit F-26). In the public group, every public page would have carried the front page's words and `/` every public page's, so it has a group of its own, as §8 asks. Server-rendered plain links, so it works before hydration; the language as a prop keeps the page testable without a data router, as the events listing is. The renderer's cover needs its context and carries the page's `h1`, and a browser holds only its page's language and English (`load.ts`), so the other scripts can't be read from their own files |
 
 ## 12. Not yet built
 
@@ -1055,7 +1057,10 @@ size check in the CSV's send that the disabled button already covers. **None of 
     - a terms page (A2-11, if decided);
     - the renderer's layouts and palettes (A2-05);
     - the design review's open fixes (A2-06, designer);
-    - a default share image and the seat map (A2-09).
+    - a default share image and the seat map (A2-09);
+    - the front page's five licensed photographs, which Arthur supplies before launch, and the
+      designer's drawing of the page (design PD-218, DQ-77; PLACEHOLDER_IMAGES SL-01 to SL-05):
+      each place is a plain fill until its file is set in `features/landing/photos.ts`.
   - **For the paid launch:** checkout's seller and refund terms and a printable invoice (A2-12).
   - **Outside `frontend/`:** a release that waits for the client's checks is `release.yml`'s, the backend's (A4-01; BACKEND_REQUESTS §4).
 - Of the 16 November answers (design PD-203 to PD-210): the page a visible unsubscribe line would land on, wanted
@@ -1158,7 +1163,7 @@ size check in the CSV's send that the disabled button already covers. **None of 
   paused brief from an ended booking (FR-144); keeping the brief across a reload, deliberately; a
   page in Aveline's or the hosts' own design (DQ-42).
 - Of the public listing: a card's end time, which the event's page doesn't show either; a list of
-  categories and a sold-out mark (FR-93); a link from anywhere but the home placeholder, which waits
+  categories and a sold-out mark (FR-93); a link from anywhere but the front page's footer, which waits
   for the listing's design (DQ-30) now that cards carry their date (FR-92).
 - Of seating: saving many places at once, a table's revision between two hosts (FR-113); seating from
   the drawn plan, which holds no guests; seating a household in one

@@ -28,14 +28,15 @@ const routesIn = (folder: string) =>
   readdirSync(join(ROUTES, folder)).filter((file) => /\.tsx$/.test(file) && !/test/.test(file));
 
 const GUEST_PAGES = ['guest-invitation.tsx', 'invitation.tsx'];
+const GROUPS = ['guest', 'public', 'app', 'landing'];
 
 describe('the bundles of strings', () => {
   it.each(LANGUAGES)('%s: every namespace is in exactly one', (language) => {
-    const bundled = ['guest', 'public', 'app'].flatMap((name) => namespacesIn(name, language));
+    const bundled = GROUPS.flatMap((name) => namespacesIn(name, language));
     expect(bundled.sort()).toEqual(allNamespaces(language));
   });
 
-  it.each(['guest', 'public', 'app'])('%s holds the same namespaces in every language', (name) => {
+  it.each(GROUPS)('%s holds the same namespaces in every language', (name) => {
     const english = namespacesIn(name, 'en');
     for (const language of LANGUAGES) expect(namespacesIn(name, language)).toEqual(english);
   });
@@ -57,8 +58,14 @@ describe('the bundle each page brings', () => {
     expect(source(join(ROUTES, 'app/route.tsx'))).toContain("import '@/locales/app';");
   });
 
+  it('the front page brings its own strings and no other page’s', () => {
+    const home = source(join(ROUTES, 'home.tsx'));
+    expect(home).toContain("import '@/locales/landing';");
+    expect(home).not.toMatch(/@\/locales\/(?:app|public)/);
+  });
+
   it.each(GUEST_PAGES)('public/%s brings no more than a guest needs', (file) => {
-    expect(source(join(ROUTES, 'public', file))).not.toMatch(/@\/locales\/(?:app|public)/);
+    expect(source(join(ROUTES, 'public', file))).not.toMatch(/@\/locales\/(?:app|public|landing)/);
   });
 });
 

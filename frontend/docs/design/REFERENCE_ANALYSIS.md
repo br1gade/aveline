@@ -219,7 +219,9 @@ Armenian, Russian and English. Persuasion devices such as testimonials, trust ba
 navigation menus have no place on it.
 
 The patterns in §2 and §3 for presenting services will matter for a future Aveline marketing
-page. They are not used on the invitation.
+page. They are not used on the invitation. *Since 6 December 2026 the front page for hosts (design
+PD-218) uses some of them in its own way: a split hero, dark bands for rhythm and a process in
+three steps; nothing is copied.*
 
 ## 6. Adopt, adapt, avoid
 

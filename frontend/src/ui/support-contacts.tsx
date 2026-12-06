@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
 import { readPublicEnv } from '@/config/env';
-import { supportContacts } from '@/lib/support';
+import { leavesSite, supportContacts } from '@/lib/support';
 
 /**
  * How to reach Aveline (design C-54), from the deployment's settings: the Help page, the price list
- * and the two payment errors show it. Telegram and WhatsApp leave the site, so they take no referrer.
+ * and the two payment errors show it. A link that leaves the site takes no referrer (`leavesSite`).
  * `linkClassName` is the frame's own link look: the guest pages' Ivory and the app's kit differ. Each
  * link is a 44 px target, as a phone's thumb needs.
  */
@@ -22,7 +22,7 @@ export function SupportContacts({ linkClassName }: { linkClassName: string }) {
             <a
               href={href}
               className={`inline-flex min-h-11 items-center ${linkClassName}`}
-              {...(kind === 'whatsapp' || kind === 'telegram' ? { rel: 'noreferrer' } : {})}
+              {...(leavesSite(kind) ? { rel: 'noreferrer' } : {})}
             >
               {text}
             </a>

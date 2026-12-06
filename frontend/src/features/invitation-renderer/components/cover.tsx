@@ -49,6 +49,10 @@ export function CoverPhoto({ block }: { block: InvitationBlock }) {
   );
 }
 
+/** The cover's date line: tracked capitals, but sentence case in Russian (design PD-12). */
+export const COVER_DATE =
+  'text-text text-[13px] leading-5 font-medium tracking-[0.14em] uppercase [&:lang(ru)]:tracking-normal [&:lang(ru)]:normal-case';
+
 function subtitleColour(isOverPhoto: boolean): string {
   return isOverPhoto ? 'text-ivory' : 'text-text-muted';
 }
@@ -108,7 +112,7 @@ export function Cover({ block, action, className, isOverPhoto = false }: CoverPr
       ) : null}
       <Divider className="mt-6 mb-5" />
       {/* One line where it fits: full-width tablets, and the open card from 1280 px. */}
-      <p className="text-text m-0 text-[13px] leading-5 font-medium tracking-[0.14em] uppercase [&:lang(ru)]:tracking-normal [&:lang(ru)]:normal-case">
+      <p className={cx(COVER_DATE, 'm-0')}>
         <span className="block md:inline lg:block xl:inline">
           {capsSafe(displayDate(event.startsAt, zone))}
         </span>

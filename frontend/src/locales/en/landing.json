@@ -1,0 +1,101 @@
+{
+  "signIn": "Sign in",
+  "hero": {
+    "tagline": "Your Dream Event Planner.",
+    "title": "Invitations worthy of the day itself.",
+    "lead": "Each guest receives an invitation of their own, in Armenian, Russian or English, and every reply becomes part of the plan.",
+    "talk": "Talk to us",
+    "register": "Create an account"
+  },
+  "sample": {
+    "label": "A sample invitation: the wedding of Anna and Davit",
+    "caption": "A sample invitation",
+    "occasion": "Wedding",
+    "names": "Anna & Davit",
+    "greeting": "Dear Petrosyan family",
+    "reply": "Reply"
+  },
+  "invitation": {
+    "label": "The invitation",
+    "heading": "Addressed to each guest, by name.",
+    "lead": "Every household opens a page made for it: its names, its seats and, in time, its table.",
+    "points": {
+      "page": {
+        "title": "Their own page",
+        "body": "No shared link and no form to fill in for everyone: each household answers for itself."
+      },
+      "languages": {
+        "title": "One design, three languages",
+        "body": "Armenian, Russian and English, set with the same care. Each guest reads in the language they choose."
+      },
+      "replies": {
+        "title": "Replies that plan the day",
+        "body": "Who is coming, what they eat and drink, the song they would like to hear: gathered as guests reply."
+      }
+    }
+  },
+  "invited": {
+    "hy": "Հրավիրում ենք",
+    "ru": "Приглашаем вас",
+    "en": "You are invited"
+  },
+  "statement": "Your guests answer once. Everything else follows.",
+  "operations": {
+    "label": "After the invitation",
+    "heading": "The day, prepared quietly.",
+    "items": {
+      "headcount": {
+        "title": "Live headcount",
+        "body": "Who is coming, who has declined and who is still to reply, with the response rate and the count at each venue."
+      },
+      "seating": {
+        "title": "Seating",
+        "body": "Tables arranged by hand or automatically, households kept together. Guests find their table on their own page."
+      },
+      "sheets": {
+        "title": "Kitchen, bar and music",
+        "body": "Dietary needs, drinks and song requests, ready for the caterer, the bar and the musicians."
+      },
+      "door": {
+        "title": "Arrivals at the door",
+        "body": "Guests checked in from a phone on the day, and the arrivals counted as they come."
+      },
+      "vendors": {
+        "title": "Vendor briefs",
+        "body": "Each vendor receives the headcount and the running order they need, and nothing more."
+      },
+      "photos": {
+        "title": "Photos and thanks",
+        "body": "Guests share their photographs, and every household receives its thank-you."
+      }
+    }
+  },
+  "process": {
+    "label": "How we work",
+    "heading": "With you, from the first message.",
+    "steps": {
+      "tell": {
+        "title": "Tell us about your event",
+        "body": "The date, the places, the guests and the languages they speak."
+      },
+      "prepare": {
+        "title": "We prepare the invitation with you",
+        "body": "Your words and your photographs, revised until it is right."
+      },
+      "follow": {
+        "title": "Send it and follow every reply",
+        "body": "Each guest receives a personal link, and you see every answer as it arrives."
+      }
+    }
+  },
+  "contact": {
+    "label": "Talk to us",
+    "heading": "Let’s begin with your day.",
+    "lead": "Tell us about the day you are planning. A person from our team will answer."
+  },
+  "footer": {
+    "label": "About Aveline",
+    "pricing": "Prices",
+    "browse": "Public events"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "signIn": "Se connecter",
+  "hero": {
+    "tagline": "Your Dream Event Planner.",
+    "title": "Des invitations dignes du jour lui-même.",
+    "lead": "Chaque invité reçoit sa propre invitation, en arménien, en russe ou en anglais, et chaque réponse devient une part du programme.",
+    "talk": "Nous écrire",
+    "register": "Créer un compte"
+  },
+  "sample": {
+    "label": "Une invitation d’exemple, le mariage d’Anna et Davit",
+    "caption": "Une invitation d’exemple",
+    "occasion": "Mariage",
+    "names": "Anna & Davit",
+    "greeting": "Chère famille Petrossian",
+    "reply": "Répondre"
+  },
+  "invitation": {
+    "label": "L’invitation",
+    "heading": "Adressée à chaque invité, à son nom.",
+    "lead": "Chaque foyer ouvre une page faite pour lui, avec ses noms, ses places et, le moment venu, sa table.",
+    "points": {
+      "page": {
+        "title": "Une page à soi",
+        "body": "Ni lien partagé ni formulaire unique pour tous. Chaque foyer répond pour lui-même."
+      },
+      "languages": {
+        "title": "Un dessin, trois langues",
+        "body": "Arménien, russe et anglais, composés avec le même soin. Chaque invité lit dans la langue qu’il choisit."
+      },
+      "replies": {
+        "title": "Des réponses qui préparent le jour",
+        "body": "Qui vient, ce que chacun mange et boit, la chanson qu’il aimerait entendre, réunis au fil des réponses."
+      }
+    }
+  },
+  "invited": {
+    "hy": "Հրավիրում ենք",
+    "ru": "Приглашаем вас",
+    "en": "You are invited"
+  },
+  "statement": "Vos invités répondent une fois. Tout le reste suit.",
+  "operations": {
+    "label": "Après l’invitation",
+    "heading": "Le jour, préparé en silence.",
+    "items": {
+      "headcount": {
+        "title": "Le nombre d’invités en direct",
+        "body": "Qui vient, qui a décliné et qui doit encore répondre, avec le taux de réponse et le nombre d’invités à chaque lieu."
+      },
+      "seating": {
+        "title": "Le plan de table",
+        "body": "Des tables à la main ou automatiquement, les foyers réunis. Chaque invité trouve sa table sur sa page."
+      },
+      "sheets": {
+        "title": "Cuisine, bar et musique",
+        "body": "Régimes alimentaires, boissons et chansons demandées, prêts pour le traiteur, le bar et les musiciens."
+      },
+      "door": {
+        "title": "L’accueil à l’entrée",
+        "body": "Les invités pointés depuis un téléphone le jour même, et les arrivées comptées au fur et à mesure."
+      },
+      "vendors": {
+        "title": "Les consignes aux prestataires",
+        "body": "Chaque prestataire reçoit le nombre d’invités et le déroulé dont il a besoin, et rien de plus."
+      },
+      "photos": {
+        "title": "Photos et remerciements",
+        "body": "Les invités partagent leurs photos, et chaque foyer reçoit ses remerciements."
+      }
+    }
+  },
+  "process": {
+    "label": "Notre façon de travailler",
+    "heading": "Avec vous, dès le premier message.",
+    "steps": {
+      "tell": {
+        "title": "Parlez-nous de votre événement",
+        "body": "La date, les lieux, les invités et les langues qu’ils parlent."
+      },
+      "prepare": {
+        "title": "Nous préparons l’invitation avec vous",
+        "body": "Vos mots et vos photos, revus jusqu’à ce que tout soit juste."
+      },
+      "follow": {
+        "title": "Envoyez-la et suivez chaque réponse",
+        "body": "Chaque invité reçoit un lien personnel, et vous voyez chaque réponse dès son arrivée."
+      }
+    }
+  },
+  "contact": {
+    "label": "Nous écrire",
+    "heading": "Commençons par votre jour.",
+    "lead": "Parlez-nous du jour que vous préparez. Une personne de notre équipe vous répondra."
+  },
+  "footer": {
+    "label": "À propos d’Aveline",
+    "pricing": "Tarifs",
+    "browse": "Événements publics"
+  }
+}

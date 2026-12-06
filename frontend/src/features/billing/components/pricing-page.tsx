@@ -53,7 +53,7 @@ export function PricingPage({
         to={ROUTE_PATHS.privacyRequest}
         className="text-action inline-flex min-h-11 items-center self-start underline decoration-1 underline-offset-3"
       >
-        {common('home.privacy')}
+        {common('support.privacyRequest')}
       </Link>
       <Link
         to={APP_PATHS.help}

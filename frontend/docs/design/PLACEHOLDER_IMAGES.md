@@ -63,7 +63,25 @@ design system is Aveline's own supplied file, [`assets/aveline-events-logo.png`]
 
 - Aveline's own commissioned photography, or a library whose licence covers commercial use.
 - **People shown need their consent** for marketing use.
-- Who supplies them, and by when, is open (PQ-7).
+- Aveline supplies its own, and the launch gate stays until they are in (C-34, answering PQ-7).
+
+## Empty slots
+
+The front page's places for photographs (design PD-218). They hold **no image** until Aveline's
+licensed files arrive: a plain fill with a lozenge, burgundy in the hero and sand elsewhere, so
+nothing third-party is ever shown there. To fill one, put the file in `frontend/public/landing/`
+in two or three widths, and set its entry in `LANDING_PHOTOS`
+(`frontend/src/features/landing/photos.ts`) to `{ src, srcSet, width, height }`, so a phone never
+downloads the desktop's file. They set the scene and carry no information, so each is shown with
+`alt=""`. Arthur will supply licensed photographs before launch (6 December 2026).
+
+| ID | Place in `LANDING_PHOTOS` | Where | What goes there | Ratio and minimum size |
+|---|---|---|---|---|
+| SL-01 | `hero` | The hero, right; the sample invitation card covers its lower left corner | A celebration with room at its top right: a long table set for guests, a venue, flowers. No identifiable faces | 4:5, at least 1600 × 2000 px |
+| SL-02 | `wide` | Full width, between "The invitation" and the statement | A wide, calm scene: a venue or a landscape. The subject in the middle, as phones crop it to 4:5, tablets to 3:2 and desktops to 21:9 | 21:9 with a safe 4:5 centre, at least 2880 × 1234 px |
+| SL-03 | `table` | "After the invitation", first of three details | A table setting | 4:5, at least 800 × 1000 px |
+| SL-04 | `flowers` | The second detail | Flowers | 4:5, at least 800 × 1000 px |
+| SL-05 | `stationery` | The third detail | Paper, an invitation or a place card | 4:5, at least 800 × 1000 px |
 
 ## Before launch
 
@@ -71,6 +89,7 @@ design system is Aveline's own supplied file, [`assets/aveline-events-logo.png`]
       asset store.
 - [ ] No placeholder appears in the application, a template preview, a sample event or marketing
       material.
+- [ ] Every empty slot holds a licensed photograph, and no `null` is left in `LANDING_PHOTOS`.
 - [ ] This file is updated to say so, and then emptied or deleted.
 - [ ] A line is added to `docs/GOING_LIVE.md` ("Mockup placeholder photographs replaced; see
       `frontend/docs/design/PLACEHOLDER_IMAGES.md`"). That file is shared, so the line goes in

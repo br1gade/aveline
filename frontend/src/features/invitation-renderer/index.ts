@@ -10,7 +10,9 @@ export {
   type ContentField,
   type ContentFieldKind,
 } from './blocks/fields';
-export { FooterMark } from './components/footer-mark';
+export { ARCH_HAIRLINE } from './components/arch-frame';
+export { COVER_DATE } from './components/cover';
+export { AvelineMark, FooterMark, MARK_FLUSH_LEFT } from './components/footer-mark';
 export { imageSource, type ImageSource } from './components/image-source';
 export { InvitationNotFound } from './components/invitation-not-found';
 export {
