@@ -10,3 +10,4 @@ export { StatusChip, type ReplyStatus } from './status-chip';
 export { EXTERNAL_LINK, TextLink } from './text-link';
 export { PrivateImage, useNearScreen, type PrivateImageProps } from './private-image';
 export { useIsHydrated } from './use-is-hydrated';
+export { useRiseOnEnter } from './use-rise-on-enter';

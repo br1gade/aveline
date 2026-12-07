@@ -77,7 +77,7 @@ downloads the desktop's file. They set the scene and carry no information, so ea
 
 | ID | Place in `LANDING_PHOTOS` | Where | What goes there | Ratio and minimum size |
 |---|---|---|---|---|
-| SL-01 | `hero` | The hero, right; the sample invitation card covers its lower left corner | A celebration with room at its top right: a long table set for guests, a venue, flowers. No identifiable faces | 4:5, at least 1600 × 2000 px |
+| SL-01 | `hero` | The hero, right; the deck of sample invitations covers its lower left, the tool cards its right edge (on a phone, the replies card only), and the Unsealing's envelope opens at its foot as the page loads, its flap over the lower edge | A celebration whose subject sits in the upper centre: a long table set for guests, a venue, flowers. No identifiable faces | 4:5, at least 1600 × 2000 px |
 | SL-02 | `wide` | Full width, between "The invitation" and the statement | A wide, calm scene: a venue or a landscape. The subject in the middle, as phones crop it to 4:5, tablets to 3:2 and desktops to 21:9 | 21:9 with a safe 4:5 centre, at least 2880 × 1234 px |
 | SL-03 | `table` | "After the invitation", first of three details | A table setting | 4:5, at least 800 × 1000 px |
 | SL-04 | `flowers` | The second detail | Flowers | 4:5, at least 800 × 1000 px |

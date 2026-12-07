@@ -2,18 +2,113 @@
   "signIn": "Se connecter",
   "hero": {
     "tagline": "Your Dream Event Planner.",
-    "title": "Des invitations dignes du jour lui-même.",
-    "lead": "Chaque invité reçoit sa propre invitation, en arménien, en russe ou en anglais, et chaque réponse devient une part du programme.",
+    "title": "De la première invitation au dernier invité à l’entrée.",
+    "lead": "Une invitation personnelle pour chaque invité, en arménien, en russe ou en anglais, et tout ce que leurs réponses mettent en mouvement, le nombre d’invités, le plan de table, le jour lui-même.",
     "talk": "Nous écrire",
     "register": "Créer un compte"
   },
+  "motion": {
+    "pause": "Mettre le mouvement en pause",
+    "play": "Relancer le mouvement"
+  },
+  "occasions": {
+    "label": "Occasions"
+  },
   "sample": {
-    "label": "Une invitation d’exemple, le mariage d’Anna et Davit",
-    "caption": "Une invitation d’exemple",
-    "occasion": "Mariage",
-    "names": "Anna & Davit",
-    "greeting": "Chère famille Petrossian",
-    "reply": "Répondre"
+    "label": "Un exemple, une pile d’invitations pour chaque foyer, leurs réponses, une table et l’entrée",
+    "caption": "Une invitation d’exemple et ce qui la suit"
+  },
+  "samples": {
+    "hy": {
+      "occasion": "Հարսանիք",
+      "names": "Աննա և Դավիթ",
+      "reply": "Պատասխանել",
+      "households": {
+        "petrosyan": {
+          "name": "Պետրոսյանների ընտանիք",
+          "greeting": "Հարգելի Պետրոսյանների ընտանիք"
+        },
+        "hakobyan": {
+          "name": "Հակոբյանների ընտանիք",
+          "greeting": "Հարգելի Հակոբյանների ընտանիք"
+        },
+        "sargsyan": {
+          "name": "Սարգսյանների ընտանիք",
+          "greeting": "Հարգելի Սարգսյանների ընտանիք"
+        },
+        "grigoryan": {
+          "name": "Գրիգորյանների ընտանիք",
+          "greeting": "Հարգելի Գրիգորյանների ընտանիք"
+        }
+      }
+    },
+    "ru": {
+      "occasion": "Свадьба",
+      "names": "Анна и Давид",
+      "reply": "Ответить",
+      "households": {
+        "petrosyan": {
+          "name": "Семья Петросян",
+          "greeting": "Дорогая семья Петросян"
+        },
+        "hakobyan": {
+          "name": "Семья Акопян",
+          "greeting": "Дорогая семья Акопян"
+        },
+        "sargsyan": {
+          "name": "Семья Саргсян",
+          "greeting": "Дорогая семья Саргсян"
+        },
+        "grigoryan": {
+          "name": "Семья Григорян",
+          "greeting": "Дорогая семья Григорян"
+        }
+      }
+    },
+    "en": {
+      "occasion": "Wedding",
+      "names": "Anna & Davit",
+      "reply": "Reply",
+      "households": {
+        "petrosyan": {
+          "name": "Petrosyan family",
+          "greeting": "Dear Petrosyan family"
+        },
+        "hakobyan": {
+          "name": "Hakobyan family",
+          "greeting": "Dear Hakobyan family"
+        },
+        "sargsyan": {
+          "name": "Sargsyan family",
+          "greeting": "Dear Sargsyan family"
+        },
+        "grigoryan": {
+          "name": "Grigoryan family",
+          "greeting": "Dear Grigoryan family"
+        }
+      }
+    }
+  },
+  "tools": {
+    "replies": {
+      "label": "Réponses",
+      "coming_one": "{{count}} vient",
+      "coming_many": "{{count}} viennent",
+      "coming_other": "{{count}} viennent",
+      "waiting_one": "{{count}} n’a pas encore répondu",
+      "waiting_many": "{{count}} n’ont pas encore répondu",
+      "waiting_other": "{{count}} n’ont pas encore répondu"
+    },
+    "seating": {
+      "label": "Table {{number}}",
+      "seats_one": "{{count}} place",
+      "seats_many": "{{count}} places",
+      "seats_other": "{{count}} places"
+    },
+    "door": {
+      "label": "À l’entrée",
+      "arrived": "déjà arrivés"
+    }
   },
   "invitation": {
     "label": "L’invitation",
@@ -34,12 +129,20 @@
       }
     }
   },
-  "invited": {
-    "hy": "Հրավիրում ենք",
-    "ru": "Приглашаем вас",
-    "en": "You are invited"
+  "fan": {
+    "label": "La même invitation en arménien, en russe et en anglais"
   },
   "statement": "Vos invités répondent une fois. Tout le reste suit.",
+  "figures": {
+    "languages_one": "langue, composée avec soin",
+    "languages_many": "langues, chacune composée avec le même soin",
+    "languages_other": "langues, chacune composée avec le même soin",
+    "link": "lien personnel pour chaque invité",
+    "exports_one": "export prêt à l’emploi",
+    "exports_many": "exports prêts à l’emploi, des marque-places à la fiche du bar",
+    "exports_other": "exports prêts à l’emploi, des marque-places à la fiche du bar",
+    "team": "équipe à qui parler, du premier message au dernier invité"
+  },
   "operations": {
     "label": "Après l’invitation",
     "heading": "Le jour, préparé en silence.",
@@ -69,6 +172,38 @@
         "body": "Les invités partagent leurs photos, et chaque foyer reçoit ses remerciements."
       }
     }
+  },
+  "story": {
+    "chapters": {
+      "replies": "Réponses",
+      "tables": "Tables",
+      "kitchen": "Cuisine et prestataires",
+      "day": "Le jour même"
+    },
+    "hall": "Six tables, vues d’en haut",
+    "seated_one": "{{count}} invité à table",
+    "seated_many": "{{count}} invités à table",
+    "seated_other": "{{count}} invités à table",
+    "sheet": {
+      "label": "Fiche traiteur",
+      "vegetarian_one": "{{count}} végétarien",
+      "vegetarian_many": "{{count}} végétariens",
+      "vegetarian_other": "{{count}} végétariens",
+      "noAlcohol_one": "{{count}} sans alcool",
+      "noAlcohol_many": "{{count}} sans alcool",
+      "noAlcohol_other": "{{count}} sans alcool",
+      "songs_one": "{{count}} chanson demandée",
+      "songs_many": "{{count}} chansons demandées",
+      "songs_other": "{{count}} chansons demandées"
+    },
+    "vendor": {
+      "label": "Consignes au prestataire",
+      "who": "Traiteur",
+      "guests_one": "{{count}} invité · le déroulé",
+      "guests_many": "{{count}} invités · le déroulé",
+      "guests_other": "{{count}} invités · le déroulé"
+    },
+    "photos": "Les photos des invités"
   },
   "process": {
     "label": "Notre façon de travailler",

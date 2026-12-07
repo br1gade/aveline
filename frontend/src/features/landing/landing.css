@@ -1,0 +1,922 @@
+/* The front page's own look and motion (design PD-218, ⚠ DESIGN_SYSTEM §5, §6, §8), loaded with the
+   page itself (`features/landing/index.ts`), so no other page's stylesheet carries it. Plain classes
+   rather than utilities, as the shared stylesheet is at its budget. */
+
+/* ---------- The hero's suite, at rest ---------- */
+
+/* The picture's figure is the container, so the picture's parts are sized and moved in its widths
+   (cqw), and its depth too: a container's own perspective would be read against the window's. */
+.hero-figure {
+  container-type: inline-size;
+}
+
+.hero-stage {
+  perspective: 140cqw;
+  --rx: 0deg;
+  --ry: 0deg;
+  --lx: 0.3;
+  --ly: 0.2;
+}
+
+.hero-suite {
+  position: relative;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+}
+
+/* Shadows fall away from the light, which the pointer moves. */
+.hero-stage .lit-shadow {
+  box-shadow: calc((0.5 - var(--lx)) * 5cqw) calc((0.5 - var(--ly)) * 5cqw + 3cqw) 7cqw -3cqw
+    color-mix(in srgb, var(--ink) 75%, transparent);
+}
+
+/* The deck: every invitation in one grid cell, set back by its place in the stack. */
+.hero-deck {
+  display: grid;
+}
+
+.deck-card {
+  grid-area: 1 / 1;
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.deck-card[data-i='0'] {
+  z-index: 7;
+  transform: none;
+}
+
+.deck-card[data-i='1'] {
+  z-index: 6;
+  transform: translate(1.4cqw, 1.1cqw) rotate(1.4deg);
+}
+
+.deck-card[data-i='2'] {
+  z-index: 5;
+  transform: translate(2.8cqw, 2.2cqw) rotate(2.8deg);
+}
+
+.deck-card[data-i='3'] {
+  z-index: 4;
+  transform: translate(4.2cqw, 3.3cqw) rotate(4.2deg);
+}
+
+/* The tools rest on the table at slight angles, above the deck. */
+.hero-tool {
+  z-index: 8;
+}
+
+.hero-tool.tool-1 {
+  rotate: -1.6deg;
+}
+
+.hero-tool.tool-2 {
+  rotate: 1.2deg;
+}
+
+.hero-tool.tool-3 {
+  rotate: -0.8deg;
+}
+
+/* Gold foil: a metal gradient clipped to the letters, mixed from the brand's golds. */
+.foil-names {
+  background-image: linear-gradient(
+    100deg,
+    var(--gold-ink) 0%,
+    var(--brand-gold) 22%,
+    color-mix(in srgb, var(--brand-gold) 45%, var(--ivory)) 32%,
+    var(--brand-gold) 42%,
+    var(--gold-ink) 60%,
+    color-mix(in srgb, var(--brand-gold) 70%, var(--ivory)) 78%,
+    var(--gold-ink) 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The arch's hairline in foil, catching the light where the pointer puts it. */
+.foil-edge {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(
+        calc(var(--lx) * 360deg),
+        var(--gold-ink),
+        color-mix(in srgb, var(--brand-gold) 45%, var(--ivory)),
+        var(--brand-gold),
+        var(--gold-ink)
+      )
+      border-box;
+}
+
+/* A fine paper grain, and a soft highlight where the light falls. */
+.paper-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.9 0'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+}
+
+.paper-glare::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(
+    circle at calc(var(--lx) * 100%) calc(var(--ly) * 100%),
+    color-mix(in srgb, var(--surface-raised) 55%, transparent),
+    transparent 42%
+  );
+}
+
+/* The envelope exists only while it opens; with no motion there is none. */
+.env-part {
+  display: none;
+}
+
+/* ---------- The scroll story, at rest: chapters one under another, each picture finished ---------- */
+.story {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+
+.story-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .story-chapter {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3rem;
+    align-items: center;
+  }
+}
+
+.story-captions {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 32rem;
+}
+
+/* No wider than a short window can show whole, as a phone on its side. */
+.story-scene {
+  position: relative;
+  width: 100%;
+  max-width: min(40rem, 93vh);
+  aspect-ratio: 7 / 6;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-card);
+}
+
+.scene-card {
+  position: absolute;
+  width: 46%;
+  padding: 4cqw;
+  background: var(--surface-raised);
+  color: var(--text);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 2.4cqw 5cqw -2.4cqw color-mix(in srgb, var(--text) 70%, transparent);
+}
+
+.scene-card-centre {
+  left: 27%;
+  top: 34%;
+}
+
+.scene-card-sheet {
+  left: 7%;
+  top: 14%;
+}
+
+.scene-card-brief {
+  right: 7%;
+  bottom: 12%;
+  width: 40%;
+}
+
+.scene-value {
+  margin: 0.8cqw 0 0;
+  font-family: var(--family-serif);
+  font-size: max(15px, 4.4cqw);
+  line-height: 1.2;
+  color: var(--heading);
+}
+
+.scene-detail,
+.scene-line {
+  margin: 0.8cqw 0 0;
+  font-size: max(12px, 2.4cqw);
+  color: var(--text-muted);
+}
+
+.scene-line {
+  font-family: var(--family-serif);
+  font-size: max(13px, 3cqw);
+  color: var(--heading);
+}
+
+.scene-spark {
+  position: absolute;
+  width: 1.8cqw;
+  height: 1.8cqw;
+  margin: -0.9cqw 0 0 -0.9cqw;
+  background: var(--ornament);
+  rotate: 45deg;
+  box-shadow: 0 0 2.4cqw color-mix(in srgb, var(--ornament) 70%, transparent);
+}
+
+.scene-hall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hall-line {
+  fill: none;
+  stroke: var(--ornament);
+}
+
+.hall-chair {
+  fill: none;
+  stroke: var(--text-muted);
+}
+
+.hall-chair.is-taken {
+  fill: var(--ornament);
+  stroke: var(--ornament);
+}
+
+.hall-token circle {
+  fill: var(--text);
+  stroke: var(--ornament);
+}
+
+.hall-token text {
+  fill: var(--surface);
+  font-family: var(--family-serif);
+  font-size: 16px;
+  text-anchor: middle;
+}
+
+.scene-label,
+.scene-count {
+  position: absolute;
+  margin: 0;
+  font-size: max(10px, 1.8cqw);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.scene-label {
+  left: 5cqw;
+  bottom: 4cqw;
+}
+
+.scene-count {
+  right: 5cqw;
+  top: 3cqw;
+}
+
+.scene-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60% 55% at 50% 45%,
+    color-mix(in srgb, var(--ornament) 40%, transparent),
+    color-mix(in srgb, var(--ornament) 10%, transparent) 55%,
+    transparent 75%
+  );
+}
+
+.scene-arrivals {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4cqw;
+}
+
+.scene-arrivals svg {
+  width: 9cqw;
+  height: 9cqw;
+}
+
+.scene-big {
+  margin: 0;
+  font-family: var(--family-serif);
+  font-weight: 300;
+  font-size: max(28px, 9cqw);
+  line-height: 1;
+  color: var(--heading);
+}
+
+.scene-label-centre {
+  margin: 0;
+  font-size: max(10px, 1.8cqw);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.scene-photo {
+  position: absolute;
+  bottom: 14%;
+  width: 18%;
+  aspect-ratio: 4 / 5;
+  background: color-mix(in srgb, var(--ornament) 30%, var(--surface-raised));
+  border: 1.4cqw solid var(--text);
+  box-shadow: 0 2cqw 4cqw -2cqw color-mix(in srgb, var(--surface-sunken) 90%, transparent);
+}
+
+/* The doors' depth, read against the picture's width (on the picture itself, the window's). */
+.scene-doorway {
+  position: absolute;
+  inset: 0;
+  perspective: 120cqw;
+}
+
+.scene-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
+  border: 1px solid var(--ornament);
+}
+
+.scene-door.is-left {
+  left: 0;
+  transform-origin: 0 50%;
+}
+
+.scene-door.is-right {
+  right: 0;
+  transform-origin: 100% 50%;
+}
+
+/* The occasions' copy, and the mark after their last, wait for the script to let them glide. */
+.occasions:not(.is-gliding) .occasion-list.is-copy,
+.occasions:not(.is-gliding) .occasion-list > li:last-child > .occasion-mark {
+  display: none;
+}
+
+/* ---------- Motion, only when it is welcome ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* The occasions in one row: one the visitor can scroll until the script lets it glide, then with
+     its copy, gliding, the same height either way. */
+  .ambient-marquee {
+    width: max-content;
+    justify-content: flex-start;
+  }
+
+  .occasion-list {
+    flex-wrap: nowrap;
+    padding-right: 2rem;
+  }
+
+  .occasions:not(.is-gliding) .occasion-window {
+    overflow-x: auto;
+  }
+
+  .is-gliding .ambient-marquee {
+    animation: marquee 60s linear infinite;
+  }
+
+  @keyframes tick {
+    from {
+      transform: translateY(4px);
+    }
+  }
+
+  .tick-rise {
+    display: inline-block;
+    animation: tick 300ms ease-out;
+  }
+
+  @keyframes draw-across {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .rule-draw-now,
+  .section-rise .rule-draw {
+    animation: draw-across 900ms ease-out backwards;
+  }
+
+  /* The Unsealing, once as the page opens (about 4 s): the seal parts, the flap opens and passes
+     behind the deck, the deck rises out and settles, the envelope sinks away and the tools unfold.
+     The envelope's layers are the deck's siblings. The deck keeps its own order (the front card on
+     top) while the pocket, edge, flap and seal start above it and drop behind as each opens. */
+  .env-part {
+    display: block;
+    position: absolute;
+    left: calc(50cqw - 32cqw);
+    top: 46cqw;
+    width: 64cqw;
+    height: 40cqw;
+    pointer-events: none;
+    animation: env-life 3.2s ease-in-out both;
+  }
+
+  .env-back {
+    z-index: 0;
+    background: var(--burgundy-hover);
+    box-shadow: 0 4cqw 8cqw -4cqw color-mix(in srgb, var(--ink) 90%, transparent);
+  }
+
+  .env-pocket {
+    z-index: 9;
+    background: linear-gradient(180deg, var(--burgundy-raised), var(--brand-burgundy));
+    clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  }
+
+  /* The pocket and its edge drop behind the deck once the cards are out of it, 2.1 s in. */
+  .env-pocket,
+  .env-edge {
+    animation:
+      env-life 3.2s ease-in-out both,
+      pocket-behind 2.1s step-end both;
+  }
+
+  .env-flapwrap {
+    z-index: 10;
+    animation:
+      env-life 3.2s ease-in-out both,
+      flap-behind 0.8s linear 0.95s both;
+  }
+
+  .env-flap {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 64%;
+    background: linear-gradient(180deg, var(--burgundy-hover), var(--burgundy-raised));
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: 50% 0;
+    animation: flap-open 0.8s cubic-bezier(0.5, 0, 0.3, 1) 0.95s both;
+  }
+
+  .env-edge {
+    z-index: 9;
+    border: 1px solid var(--ornament);
+  }
+
+  .env-sealwrap {
+    z-index: 11;
+  }
+
+  .env-seal {
+    position: absolute;
+    left: 50%;
+    top: 64%;
+    width: 10cqw;
+    height: 10cqw;
+    margin: -5cqw 0 0 -5cqw;
+  }
+
+  .env-seal-half {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--brand-gold) 45%, var(--ivory)),
+      var(--brand-gold) 45%,
+      var(--gold-ink) 100%
+    );
+    box-shadow: 0 0.6cqw 1.4cqw color-mix(in srgb, var(--ink) 60%, transparent);
+  }
+
+  .env-seal-half::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3.4cqw;
+    height: 3.4cqw;
+    border: 1px solid color-mix(in srgb, var(--gold-ink) 80%, transparent);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .env-seal-half.is-left {
+    clip-path: inset(0 50% 0 0);
+    animation: seal-left 0.7s cubic-bezier(0.4, 0, 0.6, 1) 0.6s both;
+  }
+
+  .env-seal-half.is-right {
+    clip-path: inset(0 0 0 50%);
+    animation: seal-right 0.7s cubic-bezier(0.4, 0, 0.6, 1) 0.6s both;
+  }
+
+  /* Each card waits small inside the envelope, rises out above it, then eases to its place in the
+     stack, the last keyframe being its own resting transform. Only until the suite is open, so a
+     riffle never starts it again. */
+  .hero-stage.is-open .env-part {
+    display: none;
+  }
+
+  /* Depth once the opening is done, where the suite will tilt; until then the envelope relies on
+     stacking order. The photograph and the deck ease into it; the tools, still unfolding, turn to it. */
+  .hero-stage.is-open .hero-suite {
+    transform-style: preserve-3d;
+  }
+
+  .hero-photo,
+  .hero-deck {
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hero-stage.is-open .hero-photo {
+    transform: translateZ(-30px);
+  }
+
+  .hero-stage.is-open .hero-deck {
+    transform: translateZ(30px);
+  }
+
+  .hero-stage.is-open .hero-tool {
+    transform: translateZ(60px);
+  }
+
+  .hero-stage:not(.is-open) .hero-deck .deck-card {
+    transform-origin: 50% 0;
+    animation: card-rise 1.9s cubic-bezier(0.45, 0, 0.2, 1) 1.35s backwards;
+  }
+
+  .hero-tool.tool-1 {
+    --from-x: -30cqw;
+    --from-y: 30cqw;
+    --from-r: -10deg;
+  }
+
+  .hero-tool.tool-2 {
+    --from-x: -32cqw;
+    --from-y: 6cqw;
+    --from-r: 8deg;
+  }
+
+  .hero-tool.tool-3 {
+    --from-x: -30cqw;
+    --from-y: -20cqw;
+    --from-r: -6deg;
+  }
+
+  .hero-tool {
+    animation: unfold 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .hero-tool.tool-1 {
+    animation-delay: 2.75s;
+  }
+
+  .hero-tool.tool-2 {
+    animation-delay: 2.9s;
+  }
+
+  .hero-tool.tool-3 {
+    animation-delay: 3.05s;
+  }
+
+  @keyframes env-life {
+    0% {
+      opacity: 0;
+      transform: translateY(6cqw);
+    }
+    12%,
+    62% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(18cqw);
+    }
+  }
+
+  @keyframes flap-open {
+    0% {
+      transform: perspective(70cqw) rotateX(0);
+    }
+    100% {
+      transform: perspective(70cqw) rotateX(178deg);
+    }
+  }
+
+  @keyframes flap-behind {
+    0%,
+    49% {
+      z-index: 10;
+    }
+    50%,
+    100% {
+      z-index: 0;
+    }
+  }
+
+  @keyframes pocket-behind {
+    0% {
+      z-index: 9;
+    }
+    100% {
+      z-index: 0;
+    }
+  }
+
+  @keyframes seal-left {
+    0% {
+      opacity: 1;
+      transform: none;
+    }
+    25% {
+      transform: translateX(-0.6cqw) rotate(-6deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-9cqw, 16cqw) rotate(-48deg);
+    }
+  }
+
+  @keyframes seal-right {
+    0% {
+      opacity: 1;
+      transform: none;
+    }
+    25% {
+      transform: translateX(0.6cqw) rotate(6deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(9cqw, 16cqw) rotate(48deg);
+    }
+  }
+
+  @keyframes card-rise {
+    0% {
+      transform: translate(calc(50cqw - 50%), 49cqw) scale(0.3);
+    }
+    38% {
+      transform: translate(calc(50cqw - 50%), -4cqw) scale(0.46);
+    }
+  }
+
+  @keyframes unfold {
+    0% {
+      scale: 0;
+      transform: translate(var(--from-x), var(--from-y)) rotate(var(--from-r));
+    }
+    30% {
+      scale: 0.6;
+    }
+  }
+
+  /* The riffle: the front invitation lifts, tips back and returns to the back of the stack, while
+     the rest step forward (`deck-card` transitions). */
+  .deck-card.is-dealing {
+    animation: deal 1.15s cubic-bezier(0.45, 0, 0.25, 1);
+  }
+
+  @keyframes deal {
+    0% {
+      z-index: 20;
+      transform: none;
+    }
+    35% {
+      z-index: 20;
+      transform: translate(-1cqw, -16cqw) rotate(-5deg);
+    }
+    62% {
+      z-index: 20;
+      transform: translate(3cqw, -10cqw) rotate(-9deg);
+    }
+    63% {
+      z-index: 0;
+    }
+  }
+
+  /* The foil's sheen passes now and then. */
+  .hero-stage .foil-names {
+    animation: sheen 7s ease-in-out infinite;
+  }
+
+  @keyframes sheen {
+    0%,
+    15% {
+      background-position: 100% 0;
+    }
+    65%,
+    100% {
+      background-position: 0% 0;
+    }
+  }
+
+  .motion-paused .ambient-marquee,
+  .motion-paused .foil-names,
+  .motion-paused .deck-card.is-dealing {
+    animation-play-state: paused;
+  }
+
+  /* The scroll story, pinned (PD-218): one burgundy stage for the four acts, the height of the
+     window beside the words on a wide screen and the top half above them on a phone, held while
+     the words pass. An act plays as its step crosses the focus line, the sticky `story-focus`
+     marker's top (`stepProgress`), and hands the stage on with a turn: the old scene lifts and
+     fades as the new one rises. The steps' padding sets where the first act starts, as the stage
+     settles, and where the last ends, before it leaves. About three screens in all. */
+  .story.is-pinned {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .story-stage {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 52svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3svh;
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .story-frame {
+    position: relative;
+    width: min(calc(100% - 3rem), calc(38svh * 7 / 6));
+    aspect-ratio: 7 / 6;
+    outline: 1px solid var(--ornament);
+    outline-offset: 8px;
+  }
+
+  .stage-scene {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    box-shadow: none;
+    opacity: 0;
+    translate: 0 2%;
+    transition:
+      opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+      translate 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .stage-scene.is-passed {
+    translate: 0 -2%;
+  }
+
+  .stage-scene.is-current {
+    z-index: 1;
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .story-rail {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    width: min(calc(100% - 3rem), 16rem);
+  }
+
+  .story-rail::before,
+  .rail-line {
+    content: '';
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: 5px;
+    height: 1px;
+    background: color-mix(in srgb, var(--ornament) 30%, transparent);
+  }
+
+  .rail-line {
+    background: var(--ornament);
+    transform-origin: 0 50%;
+  }
+
+  .rail-stop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .rail-lozenge {
+    width: 10px;
+    height: 10px;
+    rotate: 45deg;
+    border: 1px solid var(--ornament);
+    background: var(--surface);
+    transition:
+      background-color 0.4s,
+      scale 0.4s;
+  }
+
+  .rail-stop.is-passed .rail-lozenge,
+  .rail-stop.is-current .rail-lozenge {
+    background: var(--ornament);
+  }
+
+  .rail-stop.is-current .rail-lozenge {
+    scale: 1.4;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--ornament) 60%, transparent);
+  }
+
+  .rail-number {
+    font-family: var(--family-serif);
+    font-size: 13px;
+    line-height: 1;
+    color: var(--text-muted);
+  }
+
+  .rail-stop.is-current .rail-number {
+    color: var(--label);
+  }
+
+  .story-focus {
+    position: sticky;
+    top: 76svh;
+    height: 0;
+  }
+
+  .story-steps {
+    list-style: none;
+    margin: 0;
+    padding-block: 10svh 6svh;
+  }
+
+  .story-step {
+    min-height: 50svh;
+    display: flex;
+    align-items: center;
+  }
+
+  .story-step :is(h3, p, .story-numeral) {
+    transition: color 0.4s;
+  }
+
+  .story-step:not(.is-current) :is(h3, p, .story-numeral) {
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .story.is-pinned {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(57.5%, 46rem) min(42.5%, 34rem) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .story-stage {
+      grid-area: 1 / 1 / 2 / 3;
+      height: 100svh;
+      gap: 4svh;
+    }
+
+    .story-frame {
+      width: min(calc(100% - 6rem), calc(74svh * 7 / 6));
+    }
+
+    .story-focus {
+      grid-area: 1 / 3;
+      top: 50svh;
+    }
+
+    .story-steps {
+      grid-area: 1 / 3;
+      padding-block: 25svh 45svh;
+    }
+
+    .story-step {
+      min-height: 75svh;
+    }
+  }
+}

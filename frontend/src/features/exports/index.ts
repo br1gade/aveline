@@ -5,3 +5,4 @@
  */
 export { ExportsPage } from './components/exports-page';
 export { loadExports, type ExportsData } from './load';
+export { EXPORT_KINDS } from './types';

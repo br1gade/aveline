@@ -1,18 +1,33 @@
 import { useTranslation } from 'react-i18next';
 
 import { OFFERED_LANGUAGES } from '@/lib/i18n';
-import { capsSafe } from '@/lib/text';
 import { cx, Divider } from '@/ui';
 
 import { LANDING_PHOTOS, type LandingPhotoPlace } from '../photos';
-import { Band, BAND_HEADING, BandOpening, GOLD_RULE } from './band';
+import { Band, BAND_HEADING, BandOpening, DRAWN_RULE } from './band';
+import { LanguageFan } from './language-fan';
 import { Photo } from './photo';
+import { ScrollStory } from './scroll-story';
 
 /** Each names something already built, never a promise (design PD-218). */
 const POINTS = ['page', 'languages', 'replies'] as const;
-const OPERATIONS = ['headcount', 'seating', 'sheets', 'door', 'vendors', 'photos'] as const;
 const STEPS = ['tell', 'prepare', 'follow'] as const;
 const DETAILS = ['table', 'flowers', 'stationery'] as const satisfies readonly LandingPhotoPlace[];
+
+/**
+ * The exports an event offers: the guest list, the seating chart, place cards, the catering and bar
+ * sheets, the playlist and the ticket manifest (`EXPORT_KINDS` in `features/exports`, which a test
+ * holds this to; imported here it would bring the exports page into the front page's bundle).
+ */
+export const EXPORT_KIND_COUNT = 7;
+
+/** A guest's personal link and the team a host talks to: one of each, by design. */
+const FIGURES = [
+  { key: 'languages', value: OFFERED_LANGUAGES.length },
+  { key: 'link', value: 1 },
+  { key: 'exports', value: EXPORT_KIND_COUNT },
+  { key: 'team', value: 1 },
+] as const;
 
 /** A photograph the full width of the page, wordless: a pause before the statement. */
 export function PhotoBand() {
@@ -25,37 +40,11 @@ export function PhotoBand() {
   );
 }
 
-/**
- * The three scripts an invitation speaks, each line in its own language whatever the page's, so a
- * screen reader says it as it is written. The words are the same in every locale file, as the
- * languages' own names are, because a browser holds only its page's language and English.
- */
-function LanguageShowcase() {
-  const { t } = useTranslation('landing');
-  const { t: common } = useTranslation('common');
-  return (
-    <ul className="m-0 flex list-none flex-col p-0">
-      {OFFERED_LANGUAGES.map((language) => (
-        <li
-          key={language}
-          lang={language}
-          className="border-ornament flex flex-col gap-2 border-t py-7 last:border-b"
-        >
-          <span className="type-eyebrow text-label uppercase">
-            {capsSafe(common(`language.${language}`))}
-          </span>
-          <span className="type-display-l text-heading">{t(`invited.${language}`)}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** What a guest receives: their own page, in their language, asking what the day needs. */
 export function InvitationBand() {
   const { t } = useTranslation('landing');
   return (
-    <Band className="grid gap-16 lg:grid-cols-12 lg:gap-8">
+    <Band className="grid gap-16 lg:grid-cols-12 lg:items-center lg:gap-8">
       <div className="flex flex-col gap-12 lg:col-span-6">
         <BandOpening
           label={t('invitation.label')}
@@ -73,60 +62,71 @@ export function InvitationBand() {
           ))}
         </ul>
       </div>
-      <div className="lg:col-span-5 lg:col-start-8 lg:self-center">
-        <LanguageShowcase />
+      <div className="px-4 sm:px-10 lg:col-span-6 lg:col-start-7">
+        <LanguageFan />
       </div>
     </Band>
   );
 }
 
+/** Four figures in gold under the statement, each with its words, as an editorial strip. */
+function Figures() {
+  const { t } = useTranslation('landing');
+  return (
+    <ul className="m-0 grid w-full list-none grid-cols-2 gap-x-6 gap-y-10 p-0 text-left sm:gap-x-8 lg:grid-cols-4">
+      {FIGURES.map(({ key, value }) => (
+        <li key={key} className="border-ornament flex flex-col gap-2 border-t pt-6">
+          <span className="type-numeral-l text-label">{value}</span>
+          <span className="type-small text-text-muted max-w-[16rem]">
+            {t(`figures.${key}`, { count: value })}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * One line on the deepest burgundy under a divider: the page's promise, said once. The page's
- * other divider is the sample invitation's own, as the design system allows two (§9).
+ * The page's promise, said once on the deepest burgundy under a divider that draws itself in, with
+ * four figures under it. It is the page's own divider; the sample invitations carry theirs, as an
+ * invitation does (⚠ DESIGN_SYSTEM §9).
  */
 export function StatementBand() {
   const { t } = useTranslation('landing');
   return (
     <Band theme="bordeaux" isSunken className="flex flex-col items-center gap-10 text-center">
-      <Divider isLong />
+      <Divider isLong isDrawnIn />
       <p className={cx(BAND_HEADING, 'max-w-[44rem]')}>{t('statement')}</p>
+      <Figures />
     </Band>
   );
 }
 
-/** What the replies become for the hosts, set like a menu card (PRODUCT_SPEC §6). */
+/**
+ * What the replies become for the hosts (PRODUCT_SPEC §6): its opening and three details, then the
+ * scroll story the band's full width, whose four acts name all six tools.
+ */
 export function OperationsBand() {
   const { t } = useTranslation('landing');
   return (
-    <Band isSunken className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-      <div className="lg:col-span-5">
-        <div className="flex flex-col gap-10 lg:sticky lg:top-12">
-          <BandOpening label={t('operations.label')} heading={t('operations.heading')} />
-          <div className="grid grid-cols-3 gap-3">
-            {DETAILS.map((place) => (
-              <Photo
-                key={place}
-                photo={LANDING_PHOTOS[place]}
-                sizes="(min-width: 1024px) 160px, (min-width: 768px) 220px, 30vw"
-                className="aspect-[4/5] w-full"
-              />
-            ))}
-          </div>
-        </div>
+    <Band
+      isSunken
+      className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-8"
+      after={<ScrollStory />}
+    >
+      <div className="lg:col-span-6">
+        <BandOpening label={t('operations.label')} heading={t('operations.heading')} />
       </div>
-      <ul className="m-0 flex list-none flex-col p-0 lg:col-span-6 lg:col-start-7">
-        {OPERATIONS.map((item) => (
-          <li
-            key={item}
-            className="border-ornament flex flex-col gap-2 border-t py-7 last:border-b"
-          >
-            <h3 className="type-heading-2 text-heading m-0">
-              {t(`operations.items.${item}.title`)}
-            </h3>
-            <p className="m-0">{t(`operations.items.${item}.body`)}</p>
-          </li>
+      <div className="grid grid-cols-3 gap-3 lg:col-span-5 lg:col-start-8">
+        {DETAILS.map((place) => (
+          <Photo
+            key={place}
+            photo={LANDING_PHOTOS[place]}
+            sizes="(min-width: 1024px) 160px, (min-width: 768px) 220px, 30vw"
+            className="aspect-[4/5] w-full"
+          />
         ))}
-      </ul>
+      </div>
     </Band>
   );
 }
@@ -142,7 +142,7 @@ export function ProcessBand() {
           <li key={step} className="flex flex-col gap-4">
             <div className="flex items-center gap-4">
               <span className="type-numeral-l text-heading">{index + 1}</span>
-              <span aria-hidden="true" className={cx(GOLD_RULE, 'w-24')} />
+              <span aria-hidden="true" className={cx(DRAWN_RULE, 'w-24 origin-left')} />
             </div>
             <h3 className="type-heading-2 text-heading m-0">{t(`process.steps.${step}.title`)}</h3>
             <p className="m-0">{t(`process.steps.${step}.body`)}</p>

@@ -2,18 +2,110 @@
   "signIn": "Sign in",
   "hero": {
     "tagline": "Your Dream Event Planner.",
-    "title": "Invitations worthy of the day itself.",
-    "lead": "Each guest receives an invitation of their own, in Armenian, Russian or English, and every reply becomes part of the plan.",
+    "title": "From the first invitation to the last guest at the door.",
+    "lead": "A personal invitation for every guest, in Armenian, Russian or English, and all that their replies set in motion: the headcount, the seating, the day itself.",
     "talk": "Talk to us",
     "register": "Create an account"
   },
+  "motion": {
+    "pause": "Pause motion",
+    "play": "Play motion"
+  },
+  "occasions": {
+    "label": "Occasions"
+  },
   "sample": {
-    "label": "A sample invitation: the wedding of Anna and Davit",
-    "caption": "A sample invitation",
-    "occasion": "Wedding",
-    "names": "Anna & Davit",
-    "greeting": "Dear Petrosyan family",
-    "reply": "Reply"
+    "label": "A sample: a stack of invitations, one for each household, and their replies, table and door",
+    "caption": "A sample invitation and what follows it"
+  },
+  "samples": {
+    "hy": {
+      "occasion": "Հարսանիք",
+      "names": "Աննա և Դավիթ",
+      "reply": "Պատասխանել",
+      "households": {
+        "petrosyan": {
+          "name": "Պետրոսյանների ընտանիք",
+          "greeting": "Հարգելի Պետրոսյանների ընտանիք"
+        },
+        "hakobyan": {
+          "name": "Հակոբյանների ընտանիք",
+          "greeting": "Հարգելի Հակոբյանների ընտանիք"
+        },
+        "sargsyan": {
+          "name": "Սարգսյանների ընտանիք",
+          "greeting": "Հարգելի Սարգսյանների ընտանիք"
+        },
+        "grigoryan": {
+          "name": "Գրիգորյանների ընտանիք",
+          "greeting": "Հարգելի Գրիգորյանների ընտանիք"
+        }
+      }
+    },
+    "ru": {
+      "occasion": "Свадьба",
+      "names": "Анна и Давид",
+      "reply": "Ответить",
+      "households": {
+        "petrosyan": {
+          "name": "Семья Петросян",
+          "greeting": "Дорогая семья Петросян"
+        },
+        "hakobyan": {
+          "name": "Семья Акопян",
+          "greeting": "Дорогая семья Акопян"
+        },
+        "sargsyan": {
+          "name": "Семья Саргсян",
+          "greeting": "Дорогая семья Саргсян"
+        },
+        "grigoryan": {
+          "name": "Семья Григорян",
+          "greeting": "Дорогая семья Григорян"
+        }
+      }
+    },
+    "en": {
+      "occasion": "Wedding",
+      "names": "Anna & Davit",
+      "reply": "Reply",
+      "households": {
+        "petrosyan": {
+          "name": "Petrosyan family",
+          "greeting": "Dear Petrosyan family"
+        },
+        "hakobyan": {
+          "name": "Hakobyan family",
+          "greeting": "Dear Hakobyan family"
+        },
+        "sargsyan": {
+          "name": "Sargsyan family",
+          "greeting": "Dear Sargsyan family"
+        },
+        "grigoryan": {
+          "name": "Grigoryan family",
+          "greeting": "Dear Grigoryan family"
+        }
+      }
+    }
+  },
+  "tools": {
+    "replies": {
+      "label": "Replies",
+      "coming_one": "{{count}} coming",
+      "coming_other": "{{count}} coming",
+      "waiting_one": "{{count}} still to answer",
+      "waiting_other": "{{count}} still to answer"
+    },
+    "seating": {
+      "label": "Table {{number}}",
+      "seats_one": "{{count}} seat",
+      "seats_other": "{{count}} seats"
+    },
+    "door": {
+      "label": "At the door",
+      "arrived": "arrived"
+    }
   },
   "invitation": {
     "label": "The invitation",
@@ -34,12 +126,18 @@
       }
     }
   },
-  "invited": {
-    "hy": "Հրավիրում ենք",
-    "ru": "Приглашаем вас",
-    "en": "You are invited"
+  "fan": {
+    "label": "The same invitation in Armenian, Russian and English"
   },
   "statement": "Your guests answer once. Everything else follows.",
+  "figures": {
+    "languages_one": "language, set with care",
+    "languages_other": "languages, each set with the same care",
+    "link": "personal link for each guest",
+    "exports_one": "ready-made export",
+    "exports_other": "ready-made exports, from place cards to the bar sheet",
+    "team": "team to talk to, from the first message to the last guest"
+  },
   "operations": {
     "label": "After the invitation",
     "heading": "The day, prepared quietly.",
@@ -69,6 +167,33 @@
         "body": "Guests share their photographs, and every household receives its thank-you."
       }
     }
+  },
+  "story": {
+    "chapters": {
+      "replies": "Replies",
+      "tables": "Tables",
+      "kitchen": "Kitchen and vendors",
+      "day": "The day"
+    },
+    "hall": "Six tables, from above",
+    "seated_one": "{{count}} seated",
+    "seated_other": "{{count}} seated",
+    "sheet": {
+      "label": "Catering sheet",
+      "vegetarian_one": "{{count}} vegetarian",
+      "vegetarian_other": "{{count}} vegetarian",
+      "noAlcohol_one": "{{count}} without alcohol",
+      "noAlcohol_other": "{{count}} without alcohol",
+      "songs_one": "{{count}} song requested",
+      "songs_other": "{{count}} songs requested"
+    },
+    "vendor": {
+      "label": "Vendor brief",
+      "who": "Caterer",
+      "guests_one": "{{count}} guest · the running order",
+      "guests_other": "{{count}} guests · the running order"
+    },
+    "photos": "Guests’ photographs"
   },
   "process": {
     "label": "How we work",

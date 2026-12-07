@@ -332,9 +332,9 @@ The Tailwind defaults, so the app's Tailwind 4 setup needs no custom screens.
 | `radius-arch` | 9999 px on the **top corners only** | The arch frame (R-5) |
 | `stroke-hairline` | 1 px | Separators, card edges, control edges, the frame around the arch. Its colour is `hairline`, `control-edge` or `ornament` by role |
 | Gold rule (a pattern, not a token) | 1 px of `ornament`, 48–96 px long | Section ornament, beside a lozenge. **⚠** The front page also sets it alone, under its headlines and beside its step numbers (PD-218) |
-| Lozenge (a pattern, not a token) | A 6 px square turned 45°, in `ornament` | The divider's centre, timeline markers. **⚠** On the front page, also the mark of a photograph's place while it waits for its file (PD-218) |
+| Lozenge (a pattern, not a token) | A 6 px square turned 45°, in `ornament` | The divider's centre, timeline markers. **⚠** On the front page, also the mark of a photograph's place while it waits for its file, the separator between the occasions, the mark on the Unsealing's round seal, the replies' sparks, and the story's programme rail, whose current lozenge is larger and glows (PD-218) |
 | `shadow-float` | `0 8px 24px -12px rgb(36 21 25 / 0.28)` | The reply bar and the floating music control |
-| `shadow-card` | `0 12px 32px -20px rgb(36 21 25 / 0.25)` | The personal card where it overlaps the cover |
+| `shadow-card` | `0 12px 32px -20px rgb(36 21 25 / 0.25)` | The personal card where it overlaps the cover. **⚠** On the front page, also the fanned sample invitations and the story's still pictures. In the hero, the deck and the tool cards cast a shadow of their own that falls away from the pointer's light, and the cards in the story's burgundy pictures a deeper one (PD-218) |
 
 **The arch (R-5):**
 
@@ -348,6 +348,12 @@ The Tailwind defaults, so the app's Tailwind 4 setup needs no custom screens.
 
 - Hairlines, the lozenge and the arch.
 - None of: drawn flourishes, florals, textures, gradients, glass effects or drop shadows on text.
+  **⚠** The front page's hero is paper at depth (PD-218): the sample invitations' names in a
+  gold-foil gradient, a fine paper grain, a glare and gold edges that catch the pointer's light, a
+  3D tilt of about 6° at most, and the Unsealing's drawn burgundy envelope. Its story's pictures add
+  a warm glow behind the arrivals, a soft glow on the replies' sparks and the rail's current
+  lozenge, and shaded doors, framed on the pinned stage by a gold hairline 8 px outside its 7:6
+  picture, the arch's line. Never on an invitation itself.
 
 ## 6. Imagery
 
@@ -436,8 +442,20 @@ The design system itself contains no third-party photographs.
 **Rules:**
 
 - **Content is complete at rest.** Motion adds a rise of 8 px at most, never a reveal from hidden.
+  **⚠** On the front page, gold rules and the statement's divider draw themselves in once: ornament
+  only, never content. Its Unsealing holds the hero's suite in an envelope for its first seconds,
+  once a load; its story's acts hand the stage on with a 0.6 s fade, and the catering sheet's lines
+  fade in with the scroll: decoration whose words stand complete beside it, and finished at rest
+  and under reduced motion (PD-218).
 - **Under `prefers-reduced-motion`,** nothing moves.
-- **No** parallax, bouncing or autoplaying video.
+- **No** parallax, bouncing or autoplaying video. **⚠** The front page alone has motion that goes
+  on: its hero's deck riffles every 4.6 s and the tool cards' numbers move with it; the suite tilts
+  toward the pointer and drifts without one; the names' foil catches a sheen; and its occasions
+  glide past once a minute. All of it has one pause, with a visible button beside each thing that moves (WCAG 2.2.2), stops
+  in a hidden tab and off the screen, and never runs under reduced motion. Its "After the
+  invitation" pins one stage the window's height beside its words, whose scenes play with the
+  scroll and rewind with it: nothing in it moves by itself, and it stands still and unpinned
+  under reduced motion (PD-218).
 - **Sound:** music only (R-20). It never starts on its own, has an explicit control, and pauses
   when the page is hidden.
 
@@ -454,7 +472,7 @@ both themes.
 | **Music control** | An icon and a word | Off, on, floating while on | A `button` with `aria-pressed`, 44 × 44 at least |
 | **Language switcher** | A globe icon, the current language's own name, a list | Closed, open | Only where switching works (R-17) |
 | **Label and heading** | An `eyebrow` in capitals, then a heading | Left-aligned, centred | Its structure follows the content; never a decorative number |
-| **Divider** | A hairline, a lozenge, a hairline, in `ornament` | Short (48 px rules), long (96 px) | At most twice a page |
+| **Divider** | A hairline, a lozenge, a hairline, in `ornament` | Short (48 px rules), long (96 px) | At most twice a page. **⚠** The front page sets one of its own; the sample invitations drawn on it carry theirs, as an invitation does (PD-218) |
 | **Arch frame** | A photograph in the arch, with a gold hairline 8 px outside | Cover, signature | §5. **⚠** The front page's sample invitation uses its hairline (`ARCH_HAIRLINE`) around a drawn cover (PD-218) |
 | **Personal card** | A label, the greeting, a sentence, seats and names, a status chip, a button | Not answered, answered | Porcelain, with a hairline and `shadow-card` |
 | **Venue card** | The role label, the name in `heading-2`, the address, the arrival time, the actions | Card, list row | The address is selectable; **Copy address** |

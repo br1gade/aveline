@@ -1,13 +1,17 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createI18n, LANGUAGES, type Language } from '@/lib/i18n';
+import { EXPORT_KINDS } from '@/features/exports';
+import { EVENT_TYPES } from '@/features/invitation-renderer';
+import { createI18n, LANGUAGES, OFFERED_LANGUAGES, type Language } from '@/lib/i18n';
 import { formatEventDay } from '@/lib/time';
 import { resources } from '@/locales';
 import hy from '@/locales/hy/landing.json';
 
+import { EXPORT_KIND_COUNT } from './components/bands';
+import { RIFFLE_MS } from './components/deck';
 import { LandingPage } from './components/landing-page';
 
 function show(language: Language = 'en') {
@@ -28,6 +32,9 @@ const SUPPORT = [
 ];
 
 const hrefOf = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
+const hero = () => screen.getByRole('img', { name: /^A sample:/ });
+/** The invitation in front of the hero's deck. */
+const frontCard = () => hero().querySelector('.deck-card[data-i="0"]');
 const sampleDay = (locale: Language) =>
   formatEventDay('2027-06-12T12:00:00.000Z', { locale, timeZone: 'Asia/Yerevan' });
 
@@ -86,25 +93,80 @@ describe('the front page, for hosts (PD-218)', () => {
   it('shows a sample invitation as one picture that says it is a sample, dated in the page’s language', () => {
     show('hy');
     const sample = screen.getByRole('img', { name: hy.sample.label });
-    expect(sample).toHaveTextContent(hy.sample.names);
+    expect(sample).toHaveTextContent(hy.samples.hy.names);
     expect(sample).toHaveTextContent(sampleDay('hy'));
   });
 
-  it('writes each invited line in its own language, whatever the page’s', () => {
+  it('shows in the same picture what follows the invitation: the replies, a table and the door', () => {
     show();
-    for (const [language, words] of Object.entries(hy.invited)) {
-      expect(screen.getByText(words).closest('li')).toHaveAttribute('lang', language);
+    const sample = screen.getByRole('img', {
+      name: resources.en.landing.sample.label,
+    });
+    for (const words of ['86 coming', '12 still to answer', 'Table 4', '3 seats', '64 / 86']) {
+      expect(sample).toHaveTextContent(words);
+    }
+  });
+
+  it('counts the sample in the grammar of the page’s language', () => {
+    show('ru');
+    const sample = screen.getByRole('img', { name: /^Пример:/ });
+    for (const words of ['86 придут', '12 ещё не ответили', 'Стол 4', '3 места']) {
+      expect(sample).toHaveTextContent(words);
+    }
+  });
+
+  it('greets and seats the same household, and rings the door at its share', () => {
+    show();
+    const sample = screen.getByRole('img', { name: /^A sample:/ });
+    expect(frontCard()).toHaveTextContent('Dear Petrosyan family');
+    expect(sample).toHaveTextContent('Table 4Petrosyan family3 seats');
+    const ring = sample.querySelector('circle[stroke-dasharray]');
+    // 64 of 86 in: the 22/86 of a 15-unit ring still to fill.
+    expect(Number(ring?.getAttribute('stroke-dashoffset'))).toBeCloseTo(24.11, 2);
+  });
+
+  it('fans the same invitation in Armenian, Russian and English, each in its own words and date', () => {
+    show('en');
+    const fan = screen.getByRole('img', {
+      name: 'The same invitation in Armenian, Russian and English',
+    });
+    for (const language of OFFERED_LANGUAGES) {
+      const card = fan.querySelector(`[lang="${language}"]`);
+      expect(card).toHaveTextContent(hy.samples[language].names);
+      expect(card).toHaveTextContent(sampleDay(language));
     }
   });
 
   it.each(LANGUAGES)(
-    'keeps the invited lines and the English tagline unchanged in %s (DQ-5)',
+    'keeps the samples and the English tagline the same in %s, as a page holds one language (DQ-5)',
     (language) => {
-      const { invited, hero } = resources[language].landing;
-      expect(invited).toEqual(resources.en.landing.invited);
+      const { samples, hero } = resources[language].landing;
+      expect(samples).toEqual(resources.en.landing.samples);
       expect(hero.tagline).toBe(resources.en.landing.hero.tagline);
     },
   );
+
+  it('names the occasions once to a screen reader, though the marquee draws them twice', () => {
+    show();
+    const occasions = screen.getByRole('list', { name: 'Occasions' });
+    expect(within(occasions).getAllByRole('listitem')).toHaveLength(EVENT_TYPES.length - 1);
+    expect(occasions).toHaveTextContent('Corporate event');
+    expect(occasions).not.toHaveTextContent('Celebration');
+    expect(occasions.nextElementSibling).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('counts what the product has: its languages and its exports', () => {
+    show();
+    expect(EXPORT_KIND_COUNT).toBe(EXPORT_KINDS.length);
+    const figures = screen.getByText(/ready-made exports/).closest('ul');
+    expect(figures).toHaveTextContent(`${OFFERED_LANGUAGES.length}languages`);
+    expect(figures).toHaveTextContent(`${EXPORT_KINDS.length}ready-made exports`);
+  });
+
+  it('offers a pause beside each thing that keeps moving', () => {
+    show();
+    expect(screen.getAllByRole('button', { name: 'Pause motion' })).toHaveLength(2);
+  });
 
   it('speaks the page’s language, with the tagline marked as the English it is (DQ-5)', () => {
     show('hy');
@@ -118,5 +180,73 @@ describe('the front page, for hosts (PD-218)', () => {
       within(screen.getByRole(landmark)).getByRole('img', { name: 'Aveline Events' });
     expect(logoIn('banner')).toHaveAttribute('loading', 'eager');
     expect(logoIn('contentinfo')).toHaveAttribute('loading', 'lazy');
+  });
+});
+
+describe('the front page in motion (PD-218, WCAG 2.2.2)', () => {
+  let isReduced = false;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    // jsdom answers neither: the visitor asks for no less motion, and the hero counts as on screen.
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('reduce') && isReduced,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    vi.stubGlobal('IntersectionObserver', undefined);
+  });
+
+  afterEach(() => {
+    isReduced = false;
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  /** The page once its Unsealing is over, which jsdom, playing nothing, ends at once. */
+  async function showOpened() {
+    show();
+    await act(async () => {});
+  }
+
+  const riffle = (times = 1) =>
+    act(() => {
+      vi.advanceTimersByTime(RIFFLE_MS * times);
+    });
+
+  it('riffles the next household to the front, and the tools follow it', async () => {
+    await showOpened();
+    riffle();
+    expect(frontCard()).toHaveTextContent('Dear Hakobyan family');
+    for (const words of ['87 coming', '11 still to answer', 'Table 7Hakobyan family2 seats']) {
+      expect(hero()).toHaveTextContent(words);
+    }
+    expect(hero()).toHaveTextContent('65 / 87');
+  });
+
+  it('holds everything that moves from either pause button, both then offering to play', async () => {
+    await showOpened();
+    const occasions = screen.getByRole('list', { name: 'Occasions' }).closest('section');
+    expect(hero()).not.toHaveClass('motion-paused');
+    expect(occasions).toHaveClass('is-gliding');
+    expect(occasions).not.toHaveClass('motion-paused');
+    const [underHero] = screen.getAllByRole('button', { name: 'Pause motion' });
+    if (!underHero) throw new Error('No pause under the hero');
+    fireEvent.click(underHero);
+    expect(screen.getAllByRole('button', { name: 'Play motion' })).toHaveLength(2);
+    expect(hero()).toHaveClass('motion-paused');
+    expect(occasions).toHaveClass('motion-paused');
+    riffle(3);
+    expect(hero()).toHaveTextContent('86 coming');
+  });
+
+  it('never riffles, nor glides the occasions, under reduced motion', async () => {
+    isReduced = true;
+    await showOpened();
+    riffle(3);
+    expect(hero()).toHaveTextContent('86 coming');
+    expect(frontCard()).toHaveTextContent('Dear Petrosyan family');
+    const occasions = screen.getByRole('list', { name: 'Occasions' }).closest('section');
+    expect(occasions).not.toHaveClass('is-gliding');
   });
 });

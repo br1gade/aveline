@@ -2,18 +2,116 @@
   "signIn": "Войти",
   "hero": {
     "tagline": "Your Dream Event Planner.",
-    "title": "Приглашения, достойные самого дня.",
-    "lead": "Каждый гость получает своё приглашение — на армянском, русском или английском, — а каждый ответ становится частью плана.",
+    "title": "От первого приглашения до последнего гостя у входа.",
+    "lead": "Личное приглашение для каждого гостя — на армянском, русском или английском, — и всё, что приводят в движение их ответы: число гостей, рассадка, сам день.",
     "talk": "Написать нам",
     "register": "Создать аккаунт"
   },
+  "motion": {
+    "pause": "Остановить движение",
+    "play": "Включить движение"
+  },
+  "occasions": {
+    "label": "События"
+  },
   "sample": {
-    "label": "Пример приглашения: свадьба Анны и Давида",
-    "caption": "Пример приглашения",
-    "occasion": "Свадьба",
-    "names": "Анна и Давид",
-    "greeting": "Дорогая семья Петросян",
-    "reply": "Ответить"
+    "label": "Пример: стопка приглашений для каждой семьи, ответы гостей, стол и встреча у входа",
+    "caption": "Пример приглашения и того, что следует за ним"
+  },
+  "samples": {
+    "hy": {
+      "occasion": "Հարսանիք",
+      "names": "Աննա և Դավիթ",
+      "reply": "Պատասխանել",
+      "households": {
+        "petrosyan": {
+          "name": "Պետրոսյանների ընտանիք",
+          "greeting": "Հարգելի Պետրոսյանների ընտանիք"
+        },
+        "hakobyan": {
+          "name": "Հակոբյանների ընտանիք",
+          "greeting": "Հարգելի Հակոբյանների ընտանիք"
+        },
+        "sargsyan": {
+          "name": "Սարգսյանների ընտանիք",
+          "greeting": "Հարգելի Սարգսյանների ընտանիք"
+        },
+        "grigoryan": {
+          "name": "Գրիգորյանների ընտանիք",
+          "greeting": "Հարգելի Գրիգորյանների ընտանիք"
+        }
+      }
+    },
+    "ru": {
+      "occasion": "Свадьба",
+      "names": "Анна и Давид",
+      "reply": "Ответить",
+      "households": {
+        "petrosyan": {
+          "name": "Семья Петросян",
+          "greeting": "Дорогая семья Петросян"
+        },
+        "hakobyan": {
+          "name": "Семья Акопян",
+          "greeting": "Дорогая семья Акопян"
+        },
+        "sargsyan": {
+          "name": "Семья Саргсян",
+          "greeting": "Дорогая семья Саргсян"
+        },
+        "grigoryan": {
+          "name": "Семья Григорян",
+          "greeting": "Дорогая семья Григорян"
+        }
+      }
+    },
+    "en": {
+      "occasion": "Wedding",
+      "names": "Anna & Davit",
+      "reply": "Reply",
+      "households": {
+        "petrosyan": {
+          "name": "Petrosyan family",
+          "greeting": "Dear Petrosyan family"
+        },
+        "hakobyan": {
+          "name": "Hakobyan family",
+          "greeting": "Dear Hakobyan family"
+        },
+        "sargsyan": {
+          "name": "Sargsyan family",
+          "greeting": "Dear Sargsyan family"
+        },
+        "grigoryan": {
+          "name": "Grigoryan family",
+          "greeting": "Dear Grigoryan family"
+        }
+      }
+    }
+  },
+  "tools": {
+    "replies": {
+      "label": "Ответы",
+      "coming_one": "{{count}} придёт",
+      "coming_few": "{{count}} придут",
+      "coming_many": "{{count}} придут",
+      "coming_other": "{{count}} придут",
+      "waiting_one": "{{count}} ещё не ответил",
+      "waiting_few": "{{count}} ещё не ответили",
+      "waiting_many": "{{count}} ещё не ответили",
+      "waiting_other": "{{count}} ещё не ответили"
+    },
+    "seating": {
+      "label": "Стол {{number}}",
+      "seats_one": "{{count}} место",
+      "seats_few": "{{count}} места",
+      "seats_many": "{{count}} мест",
+      "seats_other": "{{count}} места"
+    },
+    "door": {
+      "label": "У входа",
+      "arrived": "уже пришли"
+    }
   },
   "invitation": {
     "label": "Приглашение",
@@ -34,12 +132,22 @@
       }
     }
   },
-  "invited": {
-    "hy": "Հրավիրում ենք",
-    "ru": "Приглашаем вас",
-    "en": "You are invited"
+  "fan": {
+    "label": "Одно и то же приглашение на армянском, русском и английском"
   },
   "statement": "Гости отвечают один раз. Всё остальное следует само.",
+  "figures": {
+    "languages_one": "язык, с заботой",
+    "languages_few": "языка, каждый — с одинаковой заботой",
+    "languages_many": "языков, каждый — с одинаковой заботой",
+    "languages_other": "языка, каждый — с одинаковой заботой",
+    "link": "личная ссылка для каждого гостя",
+    "exports_one": "готовая выгрузка",
+    "exports_few": "готовые выгрузки",
+    "exports_many": "готовых выгрузок: от карточек рассадки до барной карты",
+    "exports_other": "готовой выгрузки",
+    "team": "команда — с первого сообщения до последнего гостя"
+  },
   "operations": {
     "label": "После приглашения",
     "heading": "День, подготовленный без суеты.",
@@ -69,6 +177,43 @@
         "body": "Гости делятся своими фотографиями, а каждая семья получает благодарность."
       }
     }
+  },
+  "story": {
+    "chapters": {
+      "replies": "Ответы",
+      "tables": "Столы",
+      "kitchen": "Кухня и подрядчики",
+      "day": "Сам день"
+    },
+    "hall": "Шесть столов сверху",
+    "seated_one": "{{count}} гость за столами",
+    "seated_few": "{{count}} гостя за столами",
+    "seated_many": "{{count}} гостей за столами",
+    "seated_other": "{{count}} гостя за столами",
+    "sheet": {
+      "label": "Лист для кейтеринга",
+      "vegetarian_one": "{{count}} вегетарианец",
+      "vegetarian_few": "{{count}} вегетарианца",
+      "vegetarian_many": "{{count}} вегетарианцев",
+      "vegetarian_other": "{{count}} вегетарианца",
+      "noAlcohol_one": "{{count}} без алкоголя",
+      "noAlcohol_few": "{{count}} без алкоголя",
+      "noAlcohol_many": "{{count}} без алкоголя",
+      "noAlcohol_other": "{{count}} без алкоголя",
+      "songs_one": "{{count}} песня по заявкам",
+      "songs_few": "{{count}} песни по заявкам",
+      "songs_many": "{{count}} песен по заявкам",
+      "songs_other": "{{count}} песни по заявкам"
+    },
+    "vendor": {
+      "label": "Задание подрядчику",
+      "who": "Кейтеринг",
+      "guests_one": "{{count}} гость · программа",
+      "guests_few": "{{count}} гостя · программа",
+      "guests_many": "{{count}} гостей · программа",
+      "guests_other": "{{count}} гостя · программа"
+    },
+    "photos": "Фотографии гостей"
   },
   "process": {
     "label": "Как мы работаем",
