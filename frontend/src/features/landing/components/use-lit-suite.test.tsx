@@ -88,11 +88,25 @@ class FakeCSSAnimation {
   ) {}
 }
 
-function deckPlaying(...animations: FakeCSSAnimation[]) {
+function picturePlaying(...animations: FakeCSSAnimation[]) {
   vi.stubGlobal('CSSAnimation', FakeCSSAnimation);
-  const deck = document.createElement('div');
-  Object.defineProperty(deck, 'getAnimations', { value: () => animations });
-  return renderHook(() => useOpened(useRef(deck)));
+  const picture = document.createElement('div');
+  // The opening's moves are all on the picture's descendants, so only a look into the subtree sees them.
+  Object.defineProperty(picture, 'getAnimations', {
+    value: (options?: GetAnimationsOptions) => (options?.subtree ? animations : []),
+  });
+  return renderHook(() => useOpened(useRef(picture)));
+}
+
+/** An animation's end, which the test brings about: run to its close or cut short. */
+function ending() {
+  let end = () => {};
+  let cut = () => {};
+  const finished = new Promise<void>((done, cancel) => {
+    end = done;
+    cut = () => cancel(new Error('cancelled'));
+  });
+  return { finished, end, cut };
 }
 
 const settle = () => act(async () => {});
@@ -104,32 +118,51 @@ describe('the Unsealing’s end', () => {
     expect(result.current).toBe(true);
   });
 
-  it('never counts as open without a deck', async () => {
+  it('never counts as open without a picture', async () => {
     const { result } = renderHook(() => useOpened(useRef<HTMLDivElement>(null)));
     await settle();
     expect(result.current).toBe(false);
   });
 
-  it('waits for the cards’ rise, not the foil’s endless sheen', async () => {
-    let rise = () => {};
-    const rising = new Promise<void>((done) => {
-      rise = done;
-    });
-    const { result } = deckPlaying(
-      new FakeCSSAnimation('card-rise', rising),
-      new FakeCSSAnimation('sheen', new Promise(() => {})),
+  it.each([
+    ['card-rise', 'unfold'],
+    ['unfold', 'card-rise'],
+  ])(
+    'waits for both the cards’ rise and the tools’ unfold (%s ending first), never the foil’s endless sheen',
+    async (first, second) => {
+      const moves = { [first]: ending(), [second]: ending() };
+      const { result } = picturePlaying(
+        ...Object.entries(moves).map(([name, move]) => new FakeCSSAnimation(name, move.finished)),
+        new FakeCSSAnimation('sheen', new Promise(() => {})),
+      );
+      moves[first]?.end();
+      await settle();
+      expect(result.current).toBe(false);
+      moves[second]?.end();
+      await settle();
+      expect(result.current).toBe(true);
+    },
+  );
+
+  it('counts a move cut short as ended, but still waits for the others', async () => {
+    const rise = ending();
+    const unfold = ending();
+    const { result } = picturePlaying(
+      new FakeCSSAnimation('card-rise', rise.finished),
+      new FakeCSSAnimation('unfold', unfold.finished),
     );
+    unfold.cut();
     await settle();
     expect(result.current).toBe(false);
-    rise();
+    rise.end();
     await settle();
     expect(result.current).toBe(true);
   });
 
-  it('opens all the same when the rise is cut short', async () => {
-    const { result } = deckPlaying(
-      new FakeCSSAnimation('card-rise', Promise.reject(new Error('cancelled'))),
-    );
+  it('opens all the same when every move is cut short', async () => {
+    const rise = ending();
+    const { result } = picturePlaying(new FakeCSSAnimation('card-rise', rise.finished));
+    rise.cut();
     await settle();
     expect(result.current).toBe(true);
   });

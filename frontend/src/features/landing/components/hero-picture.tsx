@@ -110,20 +110,21 @@ function StoryCards({ frame, household, language }: StoryCardsProps) {
 
 /**
  * The invitation and what follows it (design PD-218). As the page opens, the Unsealing: the seal
- * parts, the flap lifts, the deck of invitations rises out of the envelope and the three tools
- * unfold (CSS, once). Then the suite is paper at depth, lit by the visitor: the pointer leans it and
- * moves the light across its gold foil, or the light drifts (`useLitSuite`); and every few seconds
- * the front invitation goes to the back, the next household's comes forward, and the tools follow
- * (`useRiffle`, one step of `storyAt` each). All of it holds when the motion may not run. One
- * picture to a screen reader, named as a sample, whose words therefore never announce a change.
+ * parts, the flap lifts, the deck of invitations rises out of the envelope as one stack and the
+ * three tools unfold (CSS, once). Then the suite settles into depth, the deck fanning out behind
+ * its front invitation, and is paper at depth, lit by the visitor: the pointer leans it and moves
+ * the light across its gold foil, or the light drifts (`useLitSuite`); and every few seconds the
+ * front invitation lifts away out of focus, the next household's comes forward with the tools
+ * changing as it is uncovered, and the first settles at the back (`useRiffle`, one step of
+ * `storyAt` each). All of it holds when the motion may not run. One picture to a screen reader,
+ * named as a sample, whose words therefore never announce a change.
  */
 export function HeroPicture({ language }: { language: Language }) {
   const { t } = useTranslation('landing');
   const picture = useRef<HTMLDivElement>(null);
-  const deck = useRef<HTMLDivElement>(null);
   const isRunning = useAmbientMotion(picture);
-  const isOpen = useOpened(deck);
-  const { order, step, dealing, onDealt } = useRiffle(isRunning && isOpen);
+  const isOpen = useOpened(picture);
+  const { order, step, dealing, onLifted, onSettled } = useRiffle(isRunning && isOpen);
   useLitSuite(picture, isRunning && isOpen);
   const front = HOUSEHOLDS[order[0] ?? 0] ?? HOUSEHOLDS[0];
   return (
@@ -146,8 +147,8 @@ export function HeroPicture({ language }: { language: Language }) {
               language={language}
               order={order}
               dealing={dealing}
-              onDealt={onDealt}
-              deckRef={deck}
+              onLifted={onLifted}
+              onSettled={onSettled}
             />
             <StoryCards frame={storyAt(step)} household={front} language={language} />
           </div>

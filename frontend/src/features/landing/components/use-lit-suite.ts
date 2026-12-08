@@ -86,32 +86,37 @@ export function useLitSuite(stage: RefObject<HTMLElement | null>, isActive: bool
   }, [stage, isActive]);
 }
 
+/** The Unsealing's last moves: the deck's cards rising out of the envelope, the tools unfolding. */
+const OPENING = new Set(['card-rise', 'unfold']);
+
 /**
- * Whether the Unsealing is over: when the deck's cards have finished rising (`card-rise`), or at
- * once where nothing plays (reduced motion, a browser without the Web Animations API).
+ * Whether the Unsealing is over: when the deck's cards have risen (`card-rise`) and the tools have
+ * unfolded (`unfold`), never waiting on the foil's endless sheen; a move cut short (a tool hidden
+ * as the window crosses a breakpoint) counts as ended, but never ends the others' wait. At once
+ * where nothing plays (reduced motion, a browser without the Web Animations API).
  */
-export function useOpened(deck: RefObject<HTMLElement | null>): boolean {
+export function useOpened(picture: RefObject<HTMLElement | null>): boolean {
   const [isOpen, setOpen] = useState(false);
   useEffect(() => {
-    const element = deck.current;
+    const element = picture.current;
     if (!element) return undefined;
-    const rises =
+    const moves =
       typeof element.getAnimations === 'function'
         ? element
             .getAnimations({ subtree: true })
             .filter(
               (animation) =>
-                animation instanceof CSSAnimation && animation.animationName === 'card-rise',
+                animation instanceof CSSAnimation && OPENING.has(animation.animationName),
             )
         : [];
     let isCurrent = true;
     const open = () => {
       if (isCurrent) setOpen(true);
     };
-    void Promise.all(rises.map((animation) => animation.finished)).then(open, open);
+    void Promise.allSettled(moves.map((animation) => animation.finished)).then(open);
     return () => {
       isCurrent = false;
     };
-  }, [deck]);
+  }, [picture]);
   return isOpen;
 }

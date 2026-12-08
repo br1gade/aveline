@@ -90,7 +90,7 @@ export function useAmbientMotion(region: RefObject<HTMLElement | null>): boolean
   return !isPaused && !isReduced && isVisible && isOnScreen;
 }
 
-/** Holds a region's CSS motion (the marquee, the foil's sheen, a deal) while it may not run. */
+/** Holds a region's ongoing CSS motion (the marquee, the foil's sheen) while it may not run. */
 export function motionClass(isRunning: boolean): string | false {
   return !isRunning && 'motion-paused';
 }

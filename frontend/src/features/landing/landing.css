@@ -433,7 +433,8 @@
   }
 
   /* The Unsealing, once as the page opens (about 4 s): the seal parts, the flap opens and passes
-     behind the deck, the deck rises out and settles, the envelope sinks away and the tools unfold.
+     behind the deck, the deck rises out as one stack, the envelope sinks away and the tools unfold;
+     once the suite is open, the deck fans out behind its front invitation.
      The envelope's layers are the deck's siblings. The deck keeps its own order (the front card on
      top) while the pocket, edge, flap and seal start above it and drop behind as each opens. */
   .env-part {
@@ -536,21 +537,20 @@
     animation: seal-right 0.7s cubic-bezier(0.4, 0, 0.6, 1) 0.6s both;
   }
 
-  /* Each card waits small inside the envelope, rises out above it, then eases to its place in the
-     stack, the last keyframe being its own resting transform. Only until the suite is open, so a
-     riffle never starts it again. */
+  /* The envelope is gone once the suite is open. */
   .hero-stage.is-open .env-part {
     display: none;
   }
 
-  /* Depth once the opening is done, where the suite will tilt; until then the envelope relies on
-     stacking order. The photograph and the deck ease into it; the tools, still unfolding, turn to it. */
+  /* Depth once the opening is done, the tools unfolded, where the suite will tilt; until then the
+     envelope relies on stacking order. The photograph, the deck and the tools ease into it. */
   .hero-stage.is-open .hero-suite {
     transform-style: preserve-3d;
   }
 
   .hero-photo,
-  .hero-deck {
+  .hero-deck,
+  .hero-tool {
     transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
@@ -566,9 +566,21 @@
     transform: translateZ(60px);
   }
 
+  /* The cards wait small inside the envelope and rise out above it, pivoting on their top edge.
+     Only until open, so a riffle never starts the rise again. */
   .hero-stage:not(.is-open) .hero-deck .deck-card {
     transform-origin: 50% 0;
     animation: card-rise 1.9s cubic-bezier(0.45, 0, 0.2, 1) 1.35s backwards;
+  }
+
+  /* Where script will open the suite, they rise as one square stack, the last keyframe being that
+     stack, and once open fan out behind the front invitation by their own transition, turning about
+     their centres as a riffle does, so nothing jumps between the rise's pivot and theirs. Without
+     script nothing opens it, so the rise ends in the fan and rests there. */
+  @media (scripting: enabled) {
+    .hero-stage:not(.is-open) .hero-deck .deck-card {
+      transform: none;
+    }
   }
 
   .hero-tool.tool-1 {
@@ -697,27 +709,38 @@
     }
   }
 
-  /* The riffle: the front invitation lifts, tips back and returns to the back of the stack, while
-     the rest step forward (`deck-card` transitions). */
-  .deck-card.is-dealing {
-    animation: deal 1.15s cubic-bezier(0.45, 0, 0.25, 1);
+  /* The riffle in two moves. The front invitation lifts toward the visitor and falls out of focus,
+     going soft before it turns see-through so its words never print over the next card's, and is
+     held unseen at the end (`deal-lift`). Unseen, it takes its place at the back, below the rest,
+     as the next comes forward and the tools change with it (`useRiffle`); then it comes back into
+     focus behind the stack as it settles there (`deal-settle`). */
+  .deck-card.is-lifting {
+    animation: deal-lift 0.6s cubic-bezier(0.3, 0, 0.6, 1) forwards;
   }
 
-  @keyframes deal {
-    0% {
-      z-index: 20;
-      transform: none;
+  .deck-card.is-settling {
+    animation: deal-settle 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  @keyframes deal-lift {
+    55% {
+      filter: blur(0);
     }
-    35% {
-      z-index: 20;
-      transform: translate(-1cqw, -16cqw) rotate(-5deg);
+    65% {
+      opacity: 1;
     }
-    62% {
-      z-index: 20;
-      transform: translate(3cqw, -10cqw) rotate(-9deg);
+    to {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translate(-4cqw, -18cqw) rotate(-6deg) scale(1.06);
     }
-    63% {
-      z-index: 0;
+  }
+
+  @keyframes deal-settle {
+    from {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translate(-4cqw, -18cqw) rotate(-6deg) scale(1.06);
     }
   }
 
@@ -737,9 +760,10 @@
     }
   }
 
+  /* A move of the riffle under way is let finish (1.3 s at most), so a pause never holds a half-gone
+     invitation over the next; no new one starts (`useRiffle`). */
   .motion-paused .ambient-marquee,
-  .motion-paused .foil-names,
-  .motion-paused .deck-card.is-dealing {
+  .motion-paused .foil-names {
     animation-play-state: paused;
   }
 

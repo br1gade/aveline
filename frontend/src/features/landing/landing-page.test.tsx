@@ -199,6 +199,7 @@ describe('the front page in motion (PD-218, WCAG 2.2.2)', () => {
 
   afterEach(() => {
     isReduced = false;
+    Reflect.deleteProperty(Element.prototype, 'getAnimations');
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
@@ -214,14 +215,68 @@ describe('the front page in motion (PD-218, WCAG 2.2.2)', () => {
       vi.advanceTimersByTime(RIFFLE_MS * times);
     });
 
-  it('riffles the next household to the front, and the tools follow it', async () => {
+  /**
+   * Ends a CSS animation as a browser would. jsdom has no AnimationEvent, so React listens for the
+   * prefixed name there; a browser hears the plain one. Both are sent, and React hears one.
+   */
+  function endAnimation(element: Element | null, animationName: string) {
+    if (!element) throw new Error(`Nothing to end ${animationName} on`);
+    for (const type of ['animationend', 'webkitAnimationEnd']) {
+      const event = new Event(type, { bubbles: true });
+      Object.defineProperty(event, 'animationName', { value: animationName });
+      act(() => {
+        element.dispatchEvent(event);
+      });
+    }
+  }
+
+  const lifting = () => hero().querySelector('.deck-card.is-lifting');
+
+  it('lifts the front invitation away, then brings the next household forward and the tools with it', async () => {
     await showOpened();
     riffle();
+    expect(lifting()).toBe(frontCard());
+    expect(frontCard()).toHaveTextContent('Dear Petrosyan family');
+    expect(hero()).toHaveTextContent('86 coming');
+    const petrosyan = lifting();
+    endAnimation(petrosyan, 'deal-lift');
     expect(frontCard()).toHaveTextContent('Dear Hakobyan family');
     for (const words of ['87 coming', '11 still to answer', 'Table 7Hakobyan family2 seats']) {
       expect(hero()).toHaveTextContent(words);
     }
     expect(hero()).toHaveTextContent('65 / 87');
+    expect(petrosyan).toHaveClass('is-settling');
+    endAnimation(petrosyan, 'deal-settle');
+    expect(hero().querySelector('.is-lifting, .is-settling')).toBeNull();
+  });
+
+  it('waits for its opening to end before it opens, lights the suite or riffles', async () => {
+    let unfolded = () => {};
+    const unfolding = new Promise<void>((done) => {
+      unfolded = done;
+    });
+    // jsdom plays nothing: the tools' unfold is the one move under way, seen by a look into the subtree.
+    class FakeCSSAnimation {
+      readonly animationName = 'unfold';
+      readonly finished = unfolding;
+    }
+    vi.stubGlobal('CSSAnimation', FakeCSSAnimation);
+    const unfold = new FakeCSSAnimation();
+    Object.defineProperty(Element.prototype, 'getAnimations', {
+      configurable: true,
+      value: (options?: GetAnimationsOptions) => (options?.subtree ? [unfold] : []),
+    });
+    await showOpened();
+    riffle();
+    expect(hero()).not.toHaveClass('is-open');
+    expect(lifting()).toBeNull();
+    expect(hero().style.getPropertyValue('--ry')).toBe('');
+    unfolded();
+    await act(async () => {});
+    expect(hero()).toHaveClass('is-open');
+    riffle();
+    expect(lifting()).toBe(frontCard());
+    expect(hero().style.getPropertyValue('--ry')).not.toBe('');
   });
 
   it('holds everything that moves from either pause button, both then offering to play', async () => {
@@ -237,6 +292,7 @@ describe('the front page in motion (PD-218, WCAG 2.2.2)', () => {
     expect(hero()).toHaveClass('motion-paused');
     expect(occasions).toHaveClass('motion-paused');
     riffle(3);
+    expect(lifting()).toBeNull();
     expect(hero()).toHaveTextContent('86 coming');
   });
 
@@ -244,6 +300,7 @@ describe('the front page in motion (PD-218, WCAG 2.2.2)', () => {
     isReduced = true;
     await showOpened();
     riffle(3);
+    expect(lifting()).toBeNull();
     expect(hero()).toHaveTextContent('86 coming');
     expect(frontCard()).toHaveTextContent('Dear Petrosyan family');
     const occasions = screen.getByRole('list', { name: 'Occasions' }).closest('section');
