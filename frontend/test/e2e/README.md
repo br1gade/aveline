@@ -21,6 +21,7 @@ makes its own data through the API as a host would (setup proposal §12): a fres
 | `vendors.spec.ts` | A vendor's brief in the vendor's language with the event's words marked in the event's (FR-104), and closed when paused |
 | `suppressions.spec.ts` | A spaced phone stored compact, and the same number typed another way known as listed (FR-99) |
 | `a11y.spec.ts` | Twenty guest, public and app pages in hy, ru and en (French is not offered for the pilot): axe (WCAG 2.2 AA; serious and critical fail), 44 px targets on a phone, no sideways scroll, `<html lang>`, no raw translation key |
+| `landing.spec.ts` | The front page's riffle (PD-218), held where the drawn invitation goes behind: clear of every other card, the page not widened, the hero's words uncovered and the caption showing, in hy, ru and en at 767, 768, 1024 and 1440 px on the desktop project; the caption with reduced motion. Needs only the client, not the backend |
 | `ssr.spec.ts` | An event page's title, Open Graph and robots rule in its server HTML; the capability links' `no-referrer`, `private, no-store` and `noindex` headers, and no token in their HTML |
 
 Each test runs three times: on a 360 px touch phone in Chrome, on a 390 px iPhone in WebKit

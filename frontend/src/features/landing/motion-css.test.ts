@@ -46,24 +46,23 @@ const FRONT_PAGE_MOTION = [
   '.ambient-marquee',
   '.deck-card.is-lifting',
   '.deck-card.is-settling',
+  '.hero-deck.is-parting',
   '.story.is-pinned',
   '.story-stage',
 ];
 
 /**
  * The only things that fade or wait folded away (⚠ DESIGN_SYSTEM §8): the Unsealing's envelope and
- * seal, the hero's tool cards until the deck has risen out of it (`unfold`), the riffle's front
- * invitation as it lifts away and settles behind the stack, and the scroll story's scenes as one
- * act hands the stage to the next. All are decoration, inside a picture named for screen readers
- * or hidden from them, finished at rest and under reduced motion.
+ * seal, the hero's tool cards until the deck has risen out of it (`unfold`), and the scroll story's
+ * scenes as one act hands the stage to the next. All are decoration, inside a picture named for
+ * screen readers or hidden from them, finished at rest and under reduced motion. The riffle hides
+ * nothing: its invitation goes behind the others where none covers it.
  */
 const HIDING = [
   '@keyframes env-life',
   '@keyframes seal-left',
   '@keyframes seal-right',
   '@keyframes unfold',
-  '@keyframes deal-lift',
-  '@keyframes deal-settle',
   '.stage-scene {',
   '.stage-scene.is-current {',
 ];
@@ -82,11 +81,20 @@ describe('the front page’s motion rules (PD-218)', () => {
     expect(motion).toContain(`.motion-paused ${selector}`);
   });
 
+  it('gilds the envelope’s sides and foot, not the fold at its top, so no line crosses the rising cards', () => {
+    // The fold is the back's top edge, and a fold is not gilded.
+    expect(ruleOf('.env-back {')).not.toMatch(/border/);
+    // Of every rule that names the edge, in order, the last border declaration leaves its top bare.
+    const edge = [...motion.matchAll(/\.env-edge \{[^}]*\}/g)].map(([rule]) => rule).join('\n');
+    const borders = edge.match(/border[\w-]*:[^;]*;/g) ?? [];
+    expect(borders.at(-1)).toBe('border-width: 0 1px 1px;');
+  });
+
   it('shows no envelope at all unless motion is welcome', () => {
     expect(elsewhere).toMatch(/\.env-part \{\s*display: none;/);
   });
 
-  it('hides only the envelope, its seal, the folded tools, the riffle’s lifted invitation and the story’s scenes, so no content waits', () => {
+  it('hides only the envelope, its seal, the folded tools and the story’s scenes, so no content waits', () => {
     const rest = HIDING.reduce((text, name) => text.replace(ruleOf(name), ''), motion);
     expect(rest).not.toMatch(/opacity|visibility|scale:\s*0;|scale\(0\)/);
   });
@@ -98,8 +106,8 @@ describe('the front page’s motion rules (PD-218)', () => {
     expect(ruleOf('.hero-stage:not(.is-open) .hero-deck .deck-card {')).not.toMatch(/transform:/);
   });
 
-  it('lets a riffle’s move under way finish through a pause, so no half-gone invitation is held', () => {
-    expect(motion).not.toMatch(/\.motion-paused \.deck-card/);
+  it('lets a riffle’s move under way finish through a pause, so the deck is never held parted', () => {
+    expect(motion).not.toMatch(/\.motion-paused[^{,]*(deck|is-lifting|is-settling|is-parting)/);
   });
 
   it('eases the photograph, the deck and the tools into their depth', () => {
@@ -108,10 +116,24 @@ describe('the front page’s motion rules (PD-218)', () => {
     expect(depth).toMatch(/transition: transform/);
   });
 
-  it('turns the stack over unseen: the lift ends invisible and held, the settle starts so', () => {
+  it('parts the deck so the drawn invitation changes place clear of the others, held there till then', () => {
     expect(ruleOf('.deck-card.is-lifting {')).toMatch(/ forwards;/);
-    expect(ruleOf('@keyframes deal-lift')).toMatch(/to \{\s*opacity: 0;/);
-    expect(ruleOf('@keyframes deal-settle')).toMatch(/from \{\s*opacity: 0;/);
+    // One pose, the lift's end and the settle's start, so the swap moves nothing.
+    expect(motion).toMatch(
+      /--drawn: translate\(calc\(var\(--side\) \* var\(--card-out\)\), -2cqw\)/,
+    );
+    expect(ruleOf('@keyframes deal-lift')).toMatch(/to \{\s*transform: var\(--drawn\);/);
+    expect(ruleOf('@keyframes deal-settle')).toMatch(/from \{\s*transform: var\(--drawn\);/);
+    expect(ruleOf('.hero-deck.is-parting .deck-card:not(.is-lifting) {')).toMatch(
+      /translate: calc\(var\(--side\) \* -1 \* var\(--deck-out\)\) 0;/,
+    );
+    expect(ruleOf('@media (min-width: 768px)')).toMatch(/--side: -1;/);
+  });
+
+  it('keeps a card drawn past a phone’s edge from widening the page', () => {
+    expect(ruleOf('section:has(> .hero-band) {')).toMatch(/overflow-x: clip;/);
+    // Only while motion is welcome, where a card is ever drawn aside.
+    expect(elsewhere).not.toContain('.hero-band');
   });
 
   it('animates nothing outside the motion block', () => {

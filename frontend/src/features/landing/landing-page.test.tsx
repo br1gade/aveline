@@ -174,6 +174,12 @@ describe('the front page, for hosts (PD-218)', () => {
     expect(screen.getByText(hy.hero.tagline)).toHaveAttribute('lang', 'en');
   });
 
+  it('lays the hero out as its band’s own content, which the band clips at the window’s edge', () => {
+    show();
+    // `section:has(> .hero-band)` in landing.css clips only a band whose content is its direct child.
+    expect(hero().closest('section > .hero-band')).not.toBeNull();
+  });
+
   it('shows the logo at the top at once, and at the foot when near', () => {
     show();
     const logoIn = (landmark: 'banner' | 'contentinfo') =>
@@ -232,14 +238,19 @@ describe('the front page in motion (PD-218, WCAG 2.2.2)', () => {
 
   const lifting = () => hero().querySelector('.deck-card.is-lifting');
 
-  it('lifts the front invitation away, then brings the next household forward and the tools with it', async () => {
+  const deck = () => hero().querySelector('.hero-deck');
+
+  it('parts the deck to draw the front invitation aside, brings the next household forward and closes over it', async () => {
     await showOpened();
+    expect(deck()).not.toHaveClass('is-parting');
     riffle();
     expect(lifting()).toBe(frontCard());
+    expect(deck()).toHaveClass('is-parting');
     expect(frontCard()).toHaveTextContent('Dear Petrosyan family');
     expect(hero()).toHaveTextContent('86 coming');
     const petrosyan = lifting();
     endAnimation(petrosyan, 'deal-lift');
+    expect(deck()).not.toHaveClass('is-parting');
     expect(frontCard()).toHaveTextContent('Dear Hakobyan family');
     for (const words of ['87 coming', '11 still to answer', 'Table 7Hakobyan family2 seats']) {
       expect(hero()).toHaveTextContent(words);
@@ -248,6 +259,23 @@ describe('the front page in motion (PD-218, WCAG 2.2.2)', () => {
     expect(petrosyan).toHaveClass('is-settling');
     endAnimation(petrosyan, 'deal-settle');
     expect(hero().querySelector('.is-lifting, .is-settling')).toBeNull();
+    expect(deck()).not.toHaveClass('is-parting');
+  });
+
+  it('lets a riffle under way finish through a pause, the deck closed and nothing more drawn aside', async () => {
+    await showOpened();
+    riffle();
+    const petrosyan = lifting();
+    const [underHero] = screen.getAllByRole('button', { name: 'Pause motion' });
+    if (!underHero) throw new Error('No pause under the hero');
+    fireEvent.click(underHero);
+    endAnimation(petrosyan, 'deal-lift');
+    expect(deck()).not.toHaveClass('is-parting');
+    expect(frontCard()).toHaveTextContent('Dear Hakobyan family');
+    endAnimation(petrosyan, 'deal-settle');
+    expect(hero().querySelector('.is-lifting, .is-settling')).toBeNull();
+    riffle(3);
+    expect(lifting()).toBeNull();
   });
 
   it('waits for its opening to end before it opens, lights the suite or riffles', async () => {

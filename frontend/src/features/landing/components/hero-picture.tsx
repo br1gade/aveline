@@ -114,10 +114,10 @@ function StoryCards({ frame, household, language }: StoryCardsProps) {
  * three tools unfold (CSS, once). Then the suite settles into depth, the deck fanning out behind
  * its front invitation, and is paper at depth, lit by the visitor: the pointer leans it and moves
  * the light across its gold foil, or the light drifts (`useLitSuite`); and every few seconds the
- * front invitation lifts away out of focus, the next household's comes forward with the tools
- * changing as it is uncovered, and the first settles at the back (`useRiffle`, one step of
- * `storyAt` each). All of it holds when the motion may not run. One picture to a screen reader,
- * named as a sample, whose words therefore never announce a change.
+ * deck parts, the front invitation drawn aside, the next household's comes forward with the tools
+ * changing as it is uncovered, and the others close over the first as it slides in at the back
+ * (`useRiffle`, one step of `storyAt` each). All of it holds when the motion may not run. One
+ * picture to a screen reader, named as a sample, whose words therefore never announce a change.
  */
 export function HeroPicture({ language }: { language: Language }) {
   const { t } = useTranslation('landing');

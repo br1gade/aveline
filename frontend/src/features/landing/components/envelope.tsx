@@ -1,8 +1,9 @@
 /**
  * The envelope the hero's invitations come out of (design PD-218, the Unsealing): its back, its
- * pocket, its flap, its gold edge and its seal, each a sibling of the deck's cards, so a card can
- * wait between the back and the pocket. Decoration only, drawn and moved by `landing.css`, and only
- * while the page opens: with no motion there is no envelope.
+ * pocket, its flap, its gold edge round the sides and foot (the top is the fold, not gilded) and
+ * its seal, each a sibling of the deck's cards, so a card can wait between the back and the
+ * pocket. Decoration only, drawn and moved by `landing.css`, and only while the page opens: with
+ * no motion there is no envelope.
  */
 export function Envelope() {
   return (

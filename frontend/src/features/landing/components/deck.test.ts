@@ -13,7 +13,7 @@ const wait = (ms: number) =>
 
 /** Waits as long as the CSS moves take, roughly; any wait under an interval would do. */
 const LIFTING_MS = 600;
-const SETTLING_MS = 700;
+const SETTLING_MS = 850;
 
 /** The riffle, free to run unless told otherwise. */
 const riffling = (isActive = true) =>

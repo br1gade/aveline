@@ -52,7 +52,7 @@ export function Hero({ language }: { language: Language }) {
   return (
     <Band
       theme="bordeaux"
-      className="grid items-start gap-16 pt-12 lg:grid-cols-12 lg:gap-8 lg:pt-20"
+      className="hero-band grid items-start gap-16 pt-12 lg:grid-cols-12 lg:gap-8 lg:pt-20"
     >
       <div className="cover-rise flex flex-col gap-7 lg:col-span-6">
         {/* The tagline exists in English only (C-1, DQ-5), so it is marked as English. */}

@@ -444,16 +444,15 @@ The design system itself contains no third-party photographs.
 - **Content is complete at rest.** Motion adds a rise of 8 px at most, never a reveal from hidden.
   **⚠** On the front page, gold rules and the statement's divider draw themselves in once: ornament
   only, never content. Its Unsealing holds the hero's suite in an envelope for its first seconds,
-  once a load; its riffle's front invitation blurs and fades as it lifts away, and returns into
-  focus at the back of the stack; its story's acts hand the stage on with a 0.6 s fade, and the
-  catering sheet's lines fade in with the scroll: decoration whose words stand complete beside it,
-  and finished at rest and under reduced motion (PD-218).
+  once a load; its story's acts hand the stage on with a 0.6 s fade, and the catering sheet's lines
+  fade in with the scroll: decoration whose words stand complete beside it, and finished at rest
+  and under reduced motion (PD-218).
 - **Under `prefers-reduced-motion`,** nothing moves.
 - **No** parallax, bouncing or autoplaying video. **⚠** The front page alone has motion that goes
   on: its hero's deck riffles every 4.6 s and the tool cards' numbers move with it; the suite tilts
   toward the pointer and drifts without one; the names' foil catches a sheen; and its occasions
   glide past once a minute. All of it has one pause, with a visible button beside each thing that
-  moves (WCAG 2.2.2), which lets a riffle under way finish (1.3 s at most) so the deck rests whole;
+  moves (WCAG 2.2.2), which lets a riffle under way finish (1.5 s at most) so the deck rests whole;
   it stops in a hidden tab and off the screen, and never runs under reduced motion. Its "After the
   invitation" pins one stage the window's height beside its words, whose scenes play with the
   scroll and rewind with it: nothing in it moves by itself, and it stands still and unpinned

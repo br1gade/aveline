@@ -10,8 +10,11 @@
   container-type: inline-size;
 }
 
+/* The margin is room for the fanned deck, which reaches up to 25 px below the picture, so the
+   caption under it shows whole; with motion its depth brings it further (below). */
 .hero-stage {
   perspective: 140cqw;
+  margin-bottom: 1rem;
   --rx: 0deg;
   --ry: 0deg;
   --lx: 0.3;
@@ -34,9 +37,13 @@
   display: grid;
 }
 
+/* A card moves to its new place in the stack, and the deck parts and closes for a riffle
+   (`is-parting`, with the motion below), each by its own transition. */
 .deck-card {
   grid-area: 1 / 1;
-  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+  transition:
+    transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1),
+    translate 0.65s cubic-bezier(0.45, 0, 0.25, 1);
 }
 
 .deck-card[data-i='0'] {
@@ -436,7 +443,9 @@
      behind the deck, the deck rises out as one stack, the envelope sinks away and the tools unfold;
      once the suite is open, the deck fans out behind its front invitation.
      The envelope's layers are the deck's siblings. The deck keeps its own order (the front card on
-     top) while the pocket, edge, flap and seal start above it and drop behind as each opens. */
+     top) while the pocket, edge, flap and seal start above it and drop behind as each opens. The
+     gold edge runs round the envelope's sides and foot only: its top is the fold where the flap
+     bends, and a fold is not gilded, so no line crosses the cards as they rise. */
   .env-part {
     display: block;
     position: absolute;
@@ -488,6 +497,7 @@
   .env-edge {
     z-index: 9;
     border: 1px solid var(--ornament);
+    border-width: 0 1px 1px;
   }
 
   .env-sealwrap {
@@ -560,6 +570,12 @@
 
   .hero-stage.is-open .hero-deck {
     transform: translateZ(30px);
+  }
+
+  /* Brought forward, the fanned deck reaches up to 63 px below the picture: more room for the
+     caption, from the first paint, so nothing moves as the suite opens. */
+  .hero-stage {
+    margin-bottom: 3.5rem;
   }
 
   .hero-stage.is-open .hero-tool {
@@ -709,38 +725,61 @@
     }
   }
 
-  /* The riffle in two moves. The front invitation lifts toward the visitor and falls out of focus,
-     going soft before it turns see-through so its words never print over the next card's, and is
-     held unseen at the end (`deal-lift`). Unseen, it takes its place at the back, below the rest,
-     as the next comes forward and the tools change with it (`useRiffle`); then it comes back into
-     focus behind the stack as it settles there (`deal-settle`). */
+  /* The riffle slides the front invitation under the rest. The deck parts: the front invitation is
+     drawn aside and a little toward the visitor, held there (`deal-lift`), while the others shift
+     the other way (`is-parting`), until no card covers another. There it takes its place at the
+     back (`useRiffle`), unseen as nothing overlaps it, as the next comes forward and the tools
+     change with it; then the others close back over it as it slides into its place behind them
+     (`deal-settle`, which ends on that place's own pose). It goes left from md, where the picture
+     has room on its left, the others shifting right under the tool cards; below that it goes right,
+     and on a phone the drawn card passes the window's right edge as the others pass its left. On a
+     screen just wide enough for the words beside the picture, the others may reach the window's
+     edge. The hero's band clips all of it. */
+  .deck-card {
+    --side: 1;
+    --card-out: 90%;
+    --deck-out: 26%;
+    /* Where the drawn invitation is held: the lift's end and the settle's start, one pose, so the
+       swap between them moves nothing. */
+    --drawn: translate(calc(var(--side) * var(--card-out)), -2cqw)
+      rotate(calc(var(--side) * 1.5deg)) scale(1.02);
+  }
+
+  @media (min-width: 768px) {
+    .deck-card {
+      --side: -1;
+      --card-out: 35%;
+      --deck-out: 75%;
+    }
+  }
+
+  /* The hero's band, the width of the window, clips what passes the window's edge, so a parted
+     card never widens the page; `clip` leaves the suite's depth and the page's scrolling alone. */
+  section:has(> .hero-band) {
+    overflow-x: clip;
+  }
+
+  .hero-deck.is-parting .deck-card:not(.is-lifting) {
+    translate: calc(var(--side) * -1 * var(--deck-out)) 0;
+  }
+
   .deck-card.is-lifting {
-    animation: deal-lift 0.6s cubic-bezier(0.3, 0, 0.6, 1) forwards;
+    animation: deal-lift 0.6s cubic-bezier(0.45, 0, 0.25, 1) forwards;
   }
 
   .deck-card.is-settling {
-    animation: deal-settle 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+    animation: deal-settle 0.85s cubic-bezier(0.45, 0, 0.25, 1);
   }
 
   @keyframes deal-lift {
-    55% {
-      filter: blur(0);
-    }
-    65% {
-      opacity: 1;
-    }
     to {
-      opacity: 0;
-      filter: blur(8px);
-      transform: translate(-4cqw, -18cqw) rotate(-6deg) scale(1.06);
+      transform: var(--drawn);
     }
   }
 
   @keyframes deal-settle {
     from {
-      opacity: 0;
-      filter: blur(8px);
-      transform: translate(-4cqw, -18cqw) rotate(-6deg) scale(1.06);
+      transform: var(--drawn);
     }
   }
 
@@ -760,8 +799,8 @@
     }
   }
 
-  /* A move of the riffle under way is let finish (1.3 s at most), so a pause never holds a half-gone
-     invitation over the next; no new one starts (`useRiffle`). */
+  /* A move of the riffle under way is let finish (1.5 s at most), so a pause never holds the deck
+     parted; no new one starts (`useRiffle`). */
   .motion-paused .ambient-marquee,
   .motion-paused .foil-names {
     animation-play-state: paused;
