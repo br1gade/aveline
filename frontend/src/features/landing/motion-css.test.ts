@@ -49,6 +49,7 @@ const FRONT_PAGE_MOTION = [
   '.hero-deck.is-parting',
   '.story.is-pinned',
   '.story-stage',
+  ".story-step[data-act='tables']",
 ];
 
 /**

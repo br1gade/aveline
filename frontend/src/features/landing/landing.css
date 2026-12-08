@@ -270,21 +270,131 @@
   stroke: var(--ornament);
 }
 
-.hall-token circle {
-  fill: var(--text);
+/* The hall's drawing (PD-218): every colour a token of the scene's theme; the cards carry the
+   ivory theme. Every frame is set from the act's progress, so nothing here moves by itself. */
+.hall-wall {
+  fill: none;
+  stroke: var(--ornament);
+  stroke-opacity: 0.45;
+}
+
+.hall-halo {
+  fill: none;
   stroke: var(--ornament);
 }
 
-.hall-token text {
-  fill: var(--surface);
+.hall-dot {
+  fill: var(--ornament);
+}
+
+.hall-trail,
+.hall-arc,
+.hall-ring-lit,
+.hall-ripple {
+  fill: none;
+  stroke: var(--ornament);
+  stroke-linecap: round;
+}
+
+.hall-trail {
+  stroke-width: 1.6;
+}
+
+.hall-arc {
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+
+.hall-ring-lit {
+  stroke: color-mix(in srgb, var(--ornament) 60%, var(--text));
+  stroke-width: 2;
+}
+
+.hall-ripple {
+  stroke-width: 1.5;
+}
+
+.hall-lozenge {
+  fill: color-mix(in srgb, var(--ornament) 16%, transparent);
+  stroke: var(--ornament);
+}
+
+.hall-glow-stop {
+  stop-color: var(--ornament);
+}
+
+.hall-shadow {
+  flood-color: var(--ink);
+}
+
+.hall-number,
+.hall-couple,
+.hall-card text {
   font-family: var(--family-serif);
-  font-size: 16px;
   text-anchor: middle;
 }
 
+/* Safari does not pass the baseline from a text to its spans, so the spans name it too. */
+.hall-number,
+.hall-card :is(text, tspan) {
+  dominant-baseline: central;
+}
+
+.hall-number {
+  font-size: 17px;
+}
+
+.hall-couple {
+  font-size: 15px;
+  fill: var(--heading);
+}
+
+.hall-card rect {
+  fill: var(--surface-raised);
+  stroke: var(--ornament);
+  stroke-width: 0.8;
+}
+
+.hall-card-full {
+  font-size: 12.5px;
+}
+
+.hall-card-name {
+  fill: var(--heading);
+}
+
+.hall-card-seats,
+.hall-card-short {
+  fill: var(--label);
+}
+
+.hall-card-short {
+  display: none;
+  font-size: 22px;
+}
+
+/* A phone's stage is too small for a name: the card shows its count, and the numbers grow. */
+@container (max-width: 34rem) {
+  .hall-card-full {
+    display: none;
+  }
+
+  .hall-card-short {
+    display: inline;
+  }
+
+  .hall-number {
+    font-size: 24px;
+  }
+
+  .hall-couple {
+    font-size: 22px;
+  }
+}
+
 .scene-label,
-.scene-count {
-  position: absolute;
+.hall-label,
+.hall-caption {
   margin: 0;
   font-size: max(10px, 1.8cqw);
   font-weight: 500;
@@ -294,13 +404,52 @@
 }
 
 .scene-label {
+  position: absolute;
   left: 5cqw;
   bottom: 4cqw;
 }
 
-.scene-count {
+/* "Six tables, from above" gives way to "Every table set" in the same place. */
+.hall-label {
+  position: absolute;
+  left: 5cqw;
+  top: 3.4cqw;
+  display: grid;
+}
+
+.hall-label > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.hall-count {
+  position: absolute;
+  margin: 0;
   right: 5cqw;
-  top: 3cqw;
+  top: 2.4cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2em;
+}
+
+.hall-figure {
+  overflow: hidden;
+  padding-block: 0.08em;
+  font-family: var(--family-serif);
+  font-weight: 300;
+  font-size: max(18px, 4.6cqw);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--heading);
+}
+
+.hall-rise {
+  display: inline-block;
+}
+
+.hall-of {
+  color: var(--text-muted);
 }
 
 .scene-glow {
@@ -943,6 +1092,11 @@
     align-items: center;
   }
 
+  /* The seating act is longer, so each of its twelve households has room to walk in and sit. */
+  .story-step[data-act='tables'] {
+    min-height: 80svh;
+  }
+
   .story-step :is(h3, p, .story-numeral) {
     transition: color 0.4s;
   }
@@ -980,6 +1134,10 @@
 
     .story-step {
       min-height: 75svh;
+    }
+
+    .story-step[data-act='tables'] {
+      min-height: 120svh;
     }
   }
 }

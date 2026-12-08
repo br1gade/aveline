@@ -40,6 +40,20 @@
           "name": "Գրիգորյանների ընտանիք",
           "greeting": "Հարգելի Գրիգորյանների ընտանիք"
         }
+      },
+      "families": {
+        "sargsyan": "Սարգսյան",
+        "avetisyan": "Ավետիսյան",
+        "vardanyan": "Վարդանյան",
+        "babayan": "Բաբայան",
+        "petrosyan": "Պետրոսյան",
+        "ghazaryan": "Ղազարյան",
+        "grigoryan": "Գրիգորյան",
+        "manukyan": "Մանուկյան",
+        "avagyan": "Ավագյան",
+        "simonyan": "Սիմոնյան",
+        "hakobyan": "Հակոբյան",
+        "arakelyan": "Առաքելյան"
       }
     },
     "ru": {
@@ -63,6 +77,20 @@
           "name": "Семья Григорян",
           "greeting": "Дорогая семья Григорян"
         }
+      },
+      "families": {
+        "sargsyan": "Саргсян",
+        "avetisyan": "Аветисян",
+        "vardanyan": "Варданян",
+        "babayan": "Бабаян",
+        "petrosyan": "Петросян",
+        "ghazaryan": "Казарян",
+        "grigoryan": "Григорян",
+        "manukyan": "Манукян",
+        "avagyan": "Авагян",
+        "simonyan": "Симонян",
+        "hakobyan": "Акопян",
+        "arakelyan": "Аракелян"
       }
     },
     "en": {
@@ -86,6 +114,20 @@
           "name": "Grigoryan family",
           "greeting": "Dear Grigoryan family"
         }
+      },
+      "families": {
+        "sargsyan": "Sargsyan",
+        "avetisyan": "Avetisyan",
+        "vardanyan": "Vardanyan",
+        "babayan": "Babayan",
+        "petrosyan": "Petrosyan",
+        "ghazaryan": "Ghazaryan",
+        "grigoryan": "Grigoryan",
+        "manukyan": "Manukyan",
+        "avagyan": "Avagyan",
+        "simonyan": "Simonyan",
+        "hakobyan": "Hakobyan",
+        "arakelyan": "Arakelyan"
       }
     }
   },
@@ -176,8 +218,8 @@
       "day": "The day"
     },
     "hall": "Six tables, from above",
-    "seated_one": "{{count}} seated",
-    "seated_other": "{{count}} seated",
+    "seated": "seated",
+    "everyTableSet": "Every table set",
     "sheet": {
       "label": "Catering sheet",
       "vegetarian_one": "{{count}} vegetarian",

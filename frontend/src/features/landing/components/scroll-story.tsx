@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { memo, useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cx, Eyebrow } from '@/ui';
@@ -6,13 +6,17 @@ import { cx, Eyebrow } from '@/ui';
 import { usePrefersReducedMotion } from '../motion';
 import { CHAPTERS, currentAct, stepProgress, type Chapter } from '../scroll-story';
 import { GOLD_RULE, PAGE_WIDTH } from './band';
-import { DayScene, KitchenScene, RepliesScene, TablesScene } from './story-scenes';
+import { TablesScene } from './hall-scene';
+import { DayScene, KitchenScene, RepliesScene } from './story-scenes';
 
 /** Every act yet to begin: the pinned story's first frame, before it is measured. */
 const UNBEGUN = CHAPTERS.map(() => 0);
 
-/** Two hundred steps an act is finer than the eye and spares most redraws. */
-const quantize = (value: number) => Math.round(value * 200) / 200;
+/**
+ * A thousand steps an act, about a pixel of scroll each: fine enough that a card walking the hall
+ * moves smoothly (at two hundred it jumped some 38 of the hall's units a step).
+ */
+const quantize = (value: number) => Math.round(value * 1000) / 1000;
 
 /** Each act's progress, from where the focus line (the sticky marker's top) crosses its step. */
 function measure(focus: HTMLElement | null, steps: Array<HTMLElement | null>): number[] {
@@ -55,7 +59,8 @@ function useActProgress(
   return progress;
 }
 
-function Scene({ chapter, local }: { chapter: Chapter; local: number }) {
+/** An act's picture, drawn again only when its own progress changes, so only the playing act redraws. */
+const Scene = memo(function Scene({ chapter, local }: { chapter: Chapter; local: number }) {
   switch (chapter.key) {
     case 'replies':
       return <RepliesScene local={local} />;
@@ -66,7 +71,7 @@ function Scene({ chapter, local }: { chapter: Chapter; local: number }) {
     default:
       return <DayScene local={local} />;
   }
-}
+});
 
 /** An act's words: its number on a gold rule, its label, then each tool it shows, named as in the list. */
 function Captions({ chapter, index }: { chapter: Chapter; index: number }) {
@@ -147,6 +152,7 @@ function PinnedStory() {
             ref={(element) => {
               steps.current[index] = element;
             }}
+            data-act={chapter.key}
             className={cx('story-step', index === act && 'is-current')}
           >
             <Captions chapter={chapter} index={index} />

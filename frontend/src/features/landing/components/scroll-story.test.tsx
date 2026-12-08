@@ -17,6 +17,7 @@ const story = (
 
 const ITEMS = resources.en.landing.operations.items;
 const HALL = resources.en.landing.story.hall;
+const EVERY_TABLE_SET = resources.en.landing.story.everyTableSet;
 /** The focus line, and each act's step: 600 px tall, one under another from the line down. */
 const FOCUS = 400;
 const STEP = 600;
@@ -74,6 +75,8 @@ const scrollTo = (distance: number) => {
 const sceneOf = (text: string) => screen.getByText(text).closest('.stage-scene');
 /** Scrolled just past the start of the second act's step, by more than a quantum of progress. */
 const INTO_TABLES = STEP + 10;
+/** The hall's count on the stage, "seated / everyone". */
+const hallCount = () => document.querySelector('.stage-scene .hall-figure')?.textContent;
 
 describe('the scroll story (PD-218)', () => {
   it('names every tool the operations list has, as headings under its act', () => {
@@ -89,7 +92,10 @@ describe('the scroll story (PD-218)', () => {
     const html = renderToString(story);
     expect(html).not.toContain('story-stage');
     expect(html.match(/class="story-scene"/g)).toHaveLength(CHAPTERS.length);
-    expect(html).toContain('32 seated');
+    const page = document.createElement('div');
+    page.innerHTML = html;
+    expect(page).toHaveTextContent('48 / 48');
+    expect(page).toHaveTextContent(EVERY_TABLE_SET);
     expect(html).toContain(ITEMS.photos.title);
   });
 
@@ -100,7 +106,8 @@ describe('the scroll story (PD-218)', () => {
     for (const words of [
       '86 coming',
       '12 still to answer',
-      '32 seated',
+      '48 / 48',
+      EVERY_TABLE_SET,
       '9 vegetarian',
       '14 without alcohol',
       '23 songs requested',
@@ -146,13 +153,20 @@ describe('the scroll story (PD-218)', () => {
     expect(sceneOf(HALL)).not.toHaveClass('is-current');
   });
 
-  it('plays the hall with the scroll and rewinds it', () => {
+  it('plays the hall with the scroll, seating all forty-eight, and rewinds it', () => {
     render(story);
     scrollTo(INTO_TABLES);
-    expect(screen.getByText('0 seated')).toBeInTheDocument();
+    expect(hallCount()).toBe('0 / 48');
     scrollTo(STEP + STEP * 0.9);
-    expect(screen.getByText('32 seated')).toBeInTheDocument();
+    expect(hallCount()).toBe('48 / 48');
     scrollTo(INTO_TABLES);
-    expect(screen.getByText('0 seated')).toBeInTheDocument();
+    expect(hallCount()).toBe('0 / 48');
+  });
+
+  it('gives each act its own step, so the seating act can be the longer one', () => {
+    render(story);
+    expect(screen.getAllByRole('listitem').map((step) => step.dataset.act)).toEqual(
+      CHAPTERS.map((chapter) => chapter.key),
+    );
   });
 });

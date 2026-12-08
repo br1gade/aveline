@@ -3,16 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Eyebrow } from '@/ui';
 
-import {
-  between,
-  countAt,
-  glideAt,
-  guestsSeatedAt,
-  HALL_ENTRANCE,
-  HALL_GUESTS,
-  HALL_TABLES,
-  seatedAt,
-} from '../scroll-story';
+import { between, countAt } from '../scroll-story';
 import { SAMPLE_START } from '../story';
 import { DoorRing } from './story-visuals';
 
@@ -68,57 +59,6 @@ export function RepliesScene({ local }: { local: number }) {
         <p className="scene-value">{t('tools.replies.coming', { count: coming })}</p>
         <p className="scene-detail">{t('tools.replies.waiting', { count: INVITED - coming })}</p>
       </SceneCard>
-    </>
-  );
-}
-
-/** Tables: the hall from above; households come in and sit, and their chairs fill in gold. */
-export function TablesScene({ local }: { local: number }) {
-  const { t } = useTranslation('landing');
-  const seated = seatedAt(local);
-  return (
-    <>
-      <svg viewBox="0 0 700 600" className="scene-hall">
-        <rect x="235" y="72" width="230" height="20" className="hall-line" />
-        <path d={`M310 ${HALL_ENTRANCE.y * 600 + 14} h80`} className="hall-line" />
-        {HALL_TABLES.map((table, index) => (
-          <g
-            key={`${table.x}-${table.y}`}
-            transform={`translate(${table.x * 700} ${table.y * 600})`}
-          >
-            <circle r="38" className="hall-line" />
-            {Array.from({ length: 8 }, (_, chair) => {
-              const angle = (chair / 8) * Math.PI * 2 - Math.PI / 2;
-              const isTaken = chair < (seated[index] ?? 0);
-              return (
-                <circle
-                  key={chair}
-                  cx={56 * Math.cos(angle)}
-                  cy={56 * Math.sin(angle)}
-                  r="8"
-                  className={isTaken ? 'hall-chair is-taken' : 'hall-chair'}
-                />
-              );
-            })}
-          </g>
-        ))}
-        {HALL_GUESTS.map((guest, index) => {
-          const glide = glideAt(local, index);
-          if (glide.p <= 0 || glide.p >= 1) return null;
-          return (
-            <g
-              key={index}
-              className="hall-token"
-              transform={`translate(${glide.x * 700} ${glide.y * 600})`}
-            >
-              <circle r="16" />
-              <text dy="5">{guest.seats}</text>
-            </g>
-          );
-        })}
-      </svg>
-      <p className="scene-label">{t('story.hall')}</p>
-      <p className="scene-count">{t('story.seated', { count: guestsSeatedAt(local) })}</p>
     </>
   );
 }
