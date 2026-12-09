@@ -444,9 +444,8 @@ The design system itself contains no third-party photographs.
 - **Content is complete at rest.** Motion adds a rise of 8 px at most, never a reveal from hidden.
   **⚠** On the front page, gold rules and the statement's divider draw themselves in once: ornament
   only, never content. Its Unsealing holds the hero's suite in an envelope for its first seconds,
-  once a load; its story's acts hand the stage on with a 0.6 s fade, the seating plan draws itself
-  and its escort cards come, open and go with the scroll, and the catering sheet's lines fade in
-  with the scroll: decoration whose words stand complete beside it, and finished at rest
+  once a load; its story's acts hand the stage on with a 0.6 s fade, and their pictures draw
+  themselves while their cards, leaves, slips and photographs come and go with the scroll: decoration whose words stand complete beside it, and finished at rest
   and under reduced motion (PD-218).
 - **Under `prefers-reduced-motion`,** nothing moves.
 - **No** parallax, bouncing or autoplaying video. **⚠** The front page alone has motion that goes

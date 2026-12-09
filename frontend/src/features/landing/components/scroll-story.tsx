@@ -7,7 +7,9 @@ import { usePrefersReducedMotion } from '../motion';
 import { CHAPTERS, currentAct, stepProgress, type Chapter } from '../scroll-story';
 import { GOLD_RULE, PAGE_WIDTH } from './band';
 import { TablesScene } from './hall-scene';
-import { DayScene, KitchenScene, RepliesScene } from './story-scenes';
+import { RepliesScene } from './replies-scene';
+import { KitchenScene } from './kitchen-scene';
+import { DayScene } from './day-scene';
 
 /** Every act yet to begin: the pinned story's first frame, before it is measured. */
 const UNBEGUN = CHAPTERS.map(() => 0);

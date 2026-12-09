@@ -53,7 +53,15 @@
         "avagyan": "Ավագյան",
         "simonyan": "Սիմոնյան",
         "hakobyan": "Հակոբյան",
-        "arakelyan": "Առաքելյան"
+        "arakelyan": "Առաքելյան",
+        "karapetyan": "Կարապետյան",
+        "khachatryan": "Խաչատրյան",
+        "galstyan": "Գալստյան",
+        "mkrtchyan": "Մկրտչյան",
+        "gasparyan": "Գասպարյան",
+        "poghosyan": "Պողոսյան",
+        "stepanyan": "Ստեփանյան",
+        "melkonyan": "Մելքոնյան"
       }
     },
     "ru": {
@@ -90,7 +98,15 @@
         "avagyan": "Авагян",
         "simonyan": "Симонян",
         "hakobyan": "Акопян",
-        "arakelyan": "Аракелян"
+        "arakelyan": "Аракелян",
+        "karapetyan": "Карапетян",
+        "khachatryan": "Хачатрян",
+        "galstyan": "Галстян",
+        "mkrtchyan": "Мкртчян",
+        "gasparyan": "Гаспарян",
+        "poghosyan": "Погосян",
+        "stepanyan": "Степанян",
+        "melkonyan": "Мелконян"
       }
     },
     "en": {
@@ -127,7 +143,15 @@
         "avagyan": "Avagyan",
         "simonyan": "Simonyan",
         "hakobyan": "Hakobyan",
-        "arakelyan": "Arakelyan"
+        "arakelyan": "Arakelyan",
+        "karapetyan": "Karapetyan",
+        "khachatryan": "Khachatryan",
+        "galstyan": "Galstyan",
+        "mkrtchyan": "Mkrtchyan",
+        "gasparyan": "Gasparyan",
+        "poghosyan": "Poghosyan",
+        "stepanyan": "Stepanyan",
+        "melkonyan": "Melkonyan"
       }
     }
   },
@@ -217,23 +241,27 @@
       "kitchen": "Խոհանոց և մատակարարներ",
       "day": "Հենց օրը"
     },
+    "invited_one": "Հրավիրված է՝ {{count}}",
+    "invited_other": "Հրավիրված են՝ {{count}}",
     "hall": "Վեց սեղան՝ վերևից",
     "seated": "նստած",
     "everyTableSet": "Բոլոր սեղանները լի են",
     "sheet": {
       "label": "Քեյթերինգի ցուցակ",
-      "vegetarian_one": "Բուսակեր՝ {{count}}",
-      "vegetarian_other": "Բուսակեր՝ {{count}}",
-      "noAlcohol_one": "Առանց ալկոհոլի՝ {{count}}",
-      "noAlcohol_other": "Առանց ալկոհոլի՝ {{count}}",
-      "songs_one": "Երգի խնդրանք՝ {{count}}",
-      "songs_other": "Երգի խնդրանք՝ {{count}}"
+      "vegetarian_one": "Բուսակեր",
+      "vegetarian_other": "Բուսակեր",
+      "noAlcohol_one": "Առանց ալկոհոլի",
+      "noAlcohol_other": "Առանց ալկոհոլի",
+      "songs_one": "Երգի խնդրանք",
+      "songs_other": "Երգի խնդրանք",
+      "guests_one": "{{count}} հյուր · ծրագիրը",
+      "guests_other": "{{count}} հյուր · ծրագիրը",
+      "briefs": "Մեկ ցուցակ, երեք առաջադրանք"
     },
     "vendor": {
-      "label": "Առաջադրանք մատակարարին",
-      "who": "Քեյթերինգ",
-      "guests_one": "{{count}} հյուր · ծրագիրը",
-      "guests_other": "{{count}} հյուր · ծրագիրը"
+      "caterer": "Քեյթերինգ",
+      "bar": "Բար",
+      "musicians": "Երաժիշտներ"
     },
     "photos": "Հյուրերի լուսանկարները"
   },

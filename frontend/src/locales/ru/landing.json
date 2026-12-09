@@ -53,7 +53,15 @@
         "avagyan": "Ավագյան",
         "simonyan": "Սիմոնյան",
         "hakobyan": "Հակոբյան",
-        "arakelyan": "Առաքելյան"
+        "arakelyan": "Առաքելյան",
+        "karapetyan": "Կարապետյան",
+        "khachatryan": "Խաչատրյան",
+        "galstyan": "Գալստյան",
+        "mkrtchyan": "Մկրտչյան",
+        "gasparyan": "Գասպարյան",
+        "poghosyan": "Պողոսյան",
+        "stepanyan": "Ստեփանյան",
+        "melkonyan": "Մելքոնյան"
       }
     },
     "ru": {
@@ -90,7 +98,15 @@
         "avagyan": "Авагян",
         "simonyan": "Симонян",
         "hakobyan": "Акопян",
-        "arakelyan": "Аракелян"
+        "arakelyan": "Аракелян",
+        "karapetyan": "Карапетян",
+        "khachatryan": "Хачатрян",
+        "galstyan": "Галстян",
+        "mkrtchyan": "Мкртчян",
+        "gasparyan": "Гаспарян",
+        "poghosyan": "Погосян",
+        "stepanyan": "Степанян",
+        "melkonyan": "Мелконян"
       }
     },
     "en": {
@@ -127,7 +143,15 @@
         "avagyan": "Avagyan",
         "simonyan": "Simonyan",
         "hakobyan": "Hakobyan",
-        "arakelyan": "Arakelyan"
+        "arakelyan": "Arakelyan",
+        "karapetyan": "Karapetyan",
+        "khachatryan": "Khachatryan",
+        "galstyan": "Galstyan",
+        "mkrtchyan": "Mkrtchyan",
+        "gasparyan": "Gasparyan",
+        "poghosyan": "Poghosyan",
+        "stepanyan": "Stepanyan",
+        "melkonyan": "Melkonyan"
       }
     }
   },
@@ -227,31 +251,37 @@
       "kitchen": "Кухня и подрядчики",
       "day": "Сам день"
     },
+    "invited_one": "{{count}} приглашённый",
+    "invited_few": "{{count}} приглашённых",
+    "invited_many": "{{count}} приглашённых",
+    "invited_other": "{{count}} приглашённых",
     "hall": "Шесть столов сверху",
     "seated": "за столами",
     "everyTableSet": "Все столы заполнены",
     "sheet": {
       "label": "Лист для кейтеринга",
-      "vegetarian_one": "{{count}} вегетарианец",
-      "vegetarian_few": "{{count}} вегетарианца",
-      "vegetarian_many": "{{count}} вегетарианцев",
-      "vegetarian_other": "{{count}} вегетарианца",
-      "noAlcohol_one": "{{count}} без алкоголя",
-      "noAlcohol_few": "{{count}} без алкоголя",
-      "noAlcohol_many": "{{count}} без алкоголя",
-      "noAlcohol_other": "{{count}} без алкоголя",
-      "songs_one": "{{count}} песня по заявкам",
-      "songs_few": "{{count}} песни по заявкам",
-      "songs_many": "{{count}} песен по заявкам",
-      "songs_other": "{{count}} песни по заявкам"
-    },
-    "vendor": {
-      "label": "Задание подрядчику",
-      "who": "Кейтеринг",
+      "vegetarian_one": "вегетарианец",
+      "vegetarian_few": "вегетарианца",
+      "vegetarian_many": "вегетарианцев",
+      "vegetarian_other": "вегетарианца",
+      "noAlcohol_one": "без алкоголя",
+      "noAlcohol_few": "без алкоголя",
+      "noAlcohol_many": "без алкоголя",
+      "noAlcohol_other": "без алкоголя",
+      "songs_one": "песня по заявкам",
+      "songs_few": "песни по заявкам",
+      "songs_many": "песен по заявкам",
+      "songs_other": "песни по заявкам",
       "guests_one": "{{count}} гость · программа",
       "guests_few": "{{count}} гостя · программа",
       "guests_many": "{{count}} гостей · программа",
-      "guests_other": "{{count}} гостя · программа"
+      "guests_other": "{{count}} гостя · программа",
+      "briefs": "Один лист — три задания"
+    },
+    "vendor": {
+      "caterer": "Кейтеринг",
+      "bar": "Бар",
+      "musicians": "Музыканты"
     },
     "photos": "Фотографии гостей"
   },

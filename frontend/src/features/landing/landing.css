@@ -191,71 +191,134 @@
   box-shadow: var(--shadow-card);
 }
 
-.scene-card {
-  position: absolute;
-  width: 46%;
-  padding: 4cqw;
-  background: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid var(--hairline);
-  box-shadow: 0 2.4cqw 5cqw -2.4cqw color-mix(in srgb, var(--text) 70%, transparent);
+/* Act 3, kitchen and vendors: one sheet torn into three slips, each sealed for its vendor. */
+.kitchen-mark,
+.kitchen-perforation,
+.kitchen-thread {
+  fill: none;
+  stroke: var(--ornament);
+  stroke-linecap: round;
 }
 
-.scene-card-centre {
-  left: 27%;
-  top: 34%;
+.kitchen-mark {
+  stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 
-.scene-card-sheet {
-  left: 7%;
-  top: 14%;
+.kitchen-perforation {
+  stroke-width: 1.3;
+  stroke-dasharray: 2 5;
 }
 
-.scene-card-brief {
-  right: 7%;
-  bottom: 12%;
-  width: 40%;
+.kitchen-thread {
+  stroke-width: 0.8;
+  stroke-opacity: 0.7;
 }
 
-.scene-value {
-  margin: 0.8cqw 0 0;
+.kitchen-spark {
+  fill: var(--ornament);
+}
+
+.kitchen-head,
+.kitchen-figure,
+.kitchen-words,
+.kitchen-tab {
   font-family: var(--family-serif);
-  font-size: max(15px, 4.4cqw);
-  line-height: 1.2;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--heading);
+}
+
+.kitchen-head {
+  font-size: 15px;
+}
+
+.kitchen-figure {
+  font-size: 40px;
+  font-weight: 300;
+}
+
+.kitchen-words {
+  font-family: var(--family-sans);
+  font-size: 12.5px;
+  fill: var(--text-muted);
+}
+
+.kitchen-tab {
+  font-size: 13px;
+}
+
+/* A phone's stage is small: the sheet's words and the vendors' names grow. */
+@container (max-width: 34rem) {
+  .kitchen-head {
+    font-size: 22px;
+  }
+
+  .kitchen-words {
+    font-size: 20px;
+  }
+
+  .kitchen-tab {
+    font-size: 19px;
+  }
+}
+
+/* Act 1, the replies: a laurel wreath on the invitation's arch, the count in its dome. */
+.replies-stem,
+.replies-keystone,
+.replies-leaf-open {
+  fill: none;
+  stroke: var(--ornament);
+}
+
+.replies-stem {
+  stroke-width: 1.4;
+}
+
+.replies-leaf-open {
+  stroke-width: 0.9;
+}
+
+.replies-leaf {
+  fill: var(--ornament);
+}
+
+.replies-count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5cqw;
+  text-align: center;
+}
+
+.replies-count-figure {
+  overflow: hidden;
+  padding-block: 0.06em;
+  font-family: var(--family-serif);
+  font-weight: 300;
+  font-size: max(20px, 5.4cqw);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
   color: var(--heading);
 }
 
-.scene-detail,
-.scene-line {
-  margin: 0.8cqw 0 0;
-  font-size: max(12px, 2.4cqw);
+.replies-count-detail {
+  font-size: max(10px, 1.7cqw);
   color: var(--text-muted);
 }
 
-.scene-line {
-  font-family: var(--family-serif);
-  font-size: max(13px, 3cqw);
-  color: var(--heading);
-}
-
-.scene-spark {
-  position: absolute;
-  width: 1.8cqw;
-  height: 1.8cqw;
-  margin: -0.9cqw 0 0 -0.9cqw;
-  background: var(--ornament);
-  rotate: 45deg;
-  box-shadow: 0 0 2.4cqw color-mix(in srgb, var(--ornament) 70%, transparent);
-}
-
-.scene-hall {
+.scene-picture {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.hall-line {
+.scene-line {
   fill: none;
   stroke: var(--ornament);
 }
@@ -278,7 +341,7 @@
   stroke-opacity: 0.45;
 }
 
-.hall-halo {
+.scene-halo {
   fill: none;
   stroke: var(--ornament);
 }
@@ -289,7 +352,7 @@
 
 .hall-trail,
 .hall-arc,
-.hall-ring-lit,
+.scene-traced,
 .hall-ripple {
   fill: none;
   stroke: var(--ornament);
@@ -305,7 +368,7 @@
   opacity: 0.75;
 }
 
-.hall-ring-lit {
+.scene-traced {
   stroke: color-mix(in srgb, var(--ornament) 60%, var(--text));
   stroke-width: 2;
 }
@@ -314,29 +377,40 @@
   stroke-width: 1.5;
 }
 
-.hall-lozenge {
+.scene-lozenge {
   fill: color-mix(in srgb, var(--ornament) 16%, transparent);
   stroke: var(--ornament);
 }
 
-.hall-glow-stop {
+.scene-glow-stop {
   stop-color: var(--ornament);
 }
 
-.hall-shadow {
+.scene-shadow {
   flood-color: var(--ink);
+}
+
+/* The hero's gold seal, pressed on paper. */
+.scene-seal {
+  fill: var(--ornament);
+}
+
+.scene-seal-mark {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 1.3;
 }
 
 .hall-number,
 .hall-couple,
-.hall-card text {
+.escort-card text {
   font-family: var(--family-serif);
   text-anchor: middle;
 }
 
 /* Safari does not pass the baseline from a text to its spans, so the spans name it too. */
 .hall-number,
-.hall-card :is(text, tspan) {
+.escort-card :is(text, tspan) {
   dominant-baseline: central;
 }
 
@@ -349,37 +423,37 @@
   fill: var(--heading);
 }
 
-.hall-card rect {
+.scene-paper {
   fill: var(--surface-raised);
   stroke: var(--ornament);
   stroke-width: 0.8;
 }
 
-.hall-card-full {
+.escort-card-full {
   font-size: 12.5px;
 }
 
-.hall-card-name {
+.escort-card-name {
   fill: var(--heading);
 }
 
-.hall-card-seats,
-.hall-card-short {
+.escort-card-seats,
+.escort-card-short {
   fill: var(--label);
 }
 
-.hall-card-short {
+.escort-card-short {
   display: none;
   font-size: 22px;
 }
 
 /* A phone's stage is too small for a name: the card shows its count, and the numbers grow. */
 @container (max-width: 34rem) {
-  .hall-card-full {
+  .escort-card-full {
     display: none;
   }
 
-  .hall-card-short {
+  .escort-card-short {
     display: inline;
   }
 
@@ -392,9 +466,8 @@
   }
 }
 
-.scene-label,
-.hall-label,
-.hall-caption {
+.scene-legend,
+.scene-count-caption {
   margin: 0;
   font-size: max(10px, 1.8cqw);
   font-weight: 500;
@@ -403,26 +476,20 @@
   color: var(--label);
 }
 
-.scene-label {
-  position: absolute;
-  left: 5cqw;
-  bottom: 4cqw;
-}
-
-/* "Six tables, from above" gives way to "Every table set" in the same place. */
-.hall-label {
+/* An act's legend: one phrase gives way to the next in the same place. */
+.scene-legend {
   position: absolute;
   left: 5cqw;
   top: 3.4cqw;
   display: grid;
 }
 
-.hall-label > span {
+.scene-legend > span {
   grid-area: 1 / 1;
   white-space: nowrap;
 }
 
-.hall-count {
+.scene-count {
   position: absolute;
   margin: 0;
   right: 5cqw;
@@ -433,7 +500,7 @@
   gap: 0.2em;
 }
 
-.hall-figure {
+.scene-count-figure {
   overflow: hidden;
   padding-block: 0.08em;
   font-family: var(--family-serif);
@@ -444,92 +511,94 @@
   color: var(--heading);
 }
 
-.hall-rise {
+.scene-count-rise {
   display: inline-block;
 }
 
-.hall-of {
+.scene-count-of {
   color: var(--text-muted);
 }
 
-.scene-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    60% 55% at 50% 45%,
-    color-mix(in srgb, var(--ornament) 40%, transparent),
-    color-mix(in srgb, var(--ornament) 10%, transparent) 55%,
-    transparent 75%
-  );
+/* Act 4, the day: the doors, the room beyond, the phone at the door and the photographs. */
+.day-floor {
+  fill: none;
+  stroke: var(--ornament);
+  stroke-opacity: 0.45;
 }
 
-.scene-arrivals {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 20%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.4cqw;
+.day-dusk-top {
+  stop-color: var(--surface-raised);
 }
 
-.scene-arrivals svg {
-  width: 9cqw;
-  height: 9cqw;
+.day-dusk-bottom {
+  stop-color: var(--surface-sunken);
 }
 
-.scene-big {
-  margin: 0;
+.day-light {
+  fill: var(--ornament);
+}
+
+.day-leaf {
+  fill: var(--surface-raised);
+  stroke: var(--ornament);
+  stroke-width: 1.2;
+}
+
+.day-panel,
+.day-rule,
+.day-bar,
+.day-sketch {
+  fill: none;
+  stroke: var(--ornament);
+}
+
+.day-panel {
+  stroke-width: 0.8;
+  stroke-opacity: 0.75;
+}
+
+.day-rule {
+  stroke-width: 0.8;
+  stroke-opacity: 0.6;
+}
+
+.day-bar {
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.day-sketch {
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.day-screen,
+.day-photo-ground {
+  fill: var(--heading);
+}
+
+.day-row-name,
+.day-row-seats {
   font-family: var(--family-serif);
-  font-weight: 300;
-  font-size: max(28px, 9cqw);
-  line-height: 1;
-  color: var(--heading);
+  font-size: 9.5px;
+  dominant-baseline: central;
+  fill: var(--ornament);
 }
 
-.scene-label-centre {
-  margin: 0;
-  font-size: max(10px, 1.8cqw);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--label);
+.day-row-seats {
+  text-anchor: end;
 }
 
-.scene-photo {
-  position: absolute;
-  bottom: 14%;
-  width: 18%;
-  aspect-ratio: 4 / 5;
-  background: color-mix(in srgb, var(--ornament) 30%, var(--surface-raised));
-  border: 1.4cqw solid var(--text);
-  box-shadow: 0 2cqw 4cqw -2cqw color-mix(in srgb, var(--surface-sunken) 90%, transparent);
-}
+/* A phone's stage is small: the list keeps its ticks and counts, larger, without the names. */
+@container (max-width: 34rem) {
+  .day-row-name {
+    display: none;
+  }
 
-/* The doors' depth, read against the picture's width (on the picture itself, the window's). */
-.scene-doorway {
-  position: absolute;
-  inset: 0;
-  perspective: 120cqw;
-}
-
-.scene-door {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
-  border: 1px solid var(--ornament);
-}
-
-.scene-door.is-left {
-  left: 0;
-  transform-origin: 0 50%;
-}
-
-.scene-door.is-right {
-  right: 0;
-  transform-origin: 100% 50%;
+  .day-row-seats {
+    font-size: 17px;
+  }
 }
 
 /* The occasions' copy, and the mark after their last, wait for the script to let them glide. */
@@ -1086,15 +1155,28 @@
     padding-block: 10svh 6svh;
   }
 
+  /* Each act's step is a share of a base (50svh on a phone, 75svh from 1024 px), as long as its
+     picture needs to play at a reading pace: the seating act, with twelve households, the longest. */
   .story-step {
-    min-height: 50svh;
+    min-height: calc(var(--act-length, 1) * 50svh);
     display: flex;
     align-items: center;
   }
 
-  /* The seating act is longer, so each of its twelve households has room to walk in and sit. */
+  .story-step[data-act='replies'] {
+    --act-length: 3;
+  }
+
   .story-step[data-act='tables'] {
-    min-height: 80svh;
+    --act-length: 4.8;
+  }
+
+  .story-step[data-act='kitchen'] {
+    --act-length: 3.8;
+  }
+
+  .story-step[data-act='day'] {
+    --act-length: 3.5;
   }
 
   .story-step :is(h3, p, .story-numeral) {
@@ -1133,11 +1215,7 @@
     }
 
     .story-step {
-      min-height: 75svh;
-    }
-
-    .story-step[data-act='tables'] {
-      min-height: 120svh;
+      min-height: calc(var(--act-length, 1) * 75svh);
     }
   }
 }

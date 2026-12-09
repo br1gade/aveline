@@ -53,7 +53,15 @@
         "avagyan": "Ավագյան",
         "simonyan": "Սիմոնյան",
         "hakobyan": "Հակոբյան",
-        "arakelyan": "Առաքելյան"
+        "arakelyan": "Առաքելյան",
+        "karapetyan": "Կարապետյան",
+        "khachatryan": "Խաչատրյան",
+        "galstyan": "Գալստյան",
+        "mkrtchyan": "Մկրտչյան",
+        "gasparyan": "Գասպարյան",
+        "poghosyan": "Պողոսյան",
+        "stepanyan": "Ստեփանյան",
+        "melkonyan": "Մելքոնյան"
       }
     },
     "ru": {
@@ -90,7 +98,15 @@
         "avagyan": "Авагян",
         "simonyan": "Симонян",
         "hakobyan": "Акопян",
-        "arakelyan": "Аракелян"
+        "arakelyan": "Аракелян",
+        "karapetyan": "Карапетян",
+        "khachatryan": "Хачатрян",
+        "galstyan": "Галстян",
+        "mkrtchyan": "Мкртчян",
+        "gasparyan": "Гаспарян",
+        "poghosyan": "Погосян",
+        "stepanyan": "Степанян",
+        "melkonyan": "Мелконян"
       }
     },
     "en": {
@@ -127,7 +143,15 @@
         "avagyan": "Avagyan",
         "simonyan": "Simonyan",
         "hakobyan": "Hakobyan",
-        "arakelyan": "Arakelyan"
+        "arakelyan": "Arakelyan",
+        "karapetyan": "Karapetyan",
+        "khachatryan": "Khachatryan",
+        "galstyan": "Galstyan",
+        "mkrtchyan": "Mkrtchyan",
+        "gasparyan": "Gasparyan",
+        "poghosyan": "Poghosyan",
+        "stepanyan": "Stepanyan",
+        "melkonyan": "Melkonyan"
       }
     }
   },
@@ -222,27 +246,32 @@
       "kitchen": "Cuisine et prestataires",
       "day": "Le jour même"
     },
+    "invited_one": "{{count}} invité",
+    "invited_many": "{{count}} invités",
+    "invited_other": "{{count}} invités",
     "hall": "Six tables, vues d’en haut",
     "seated": "à table",
     "everyTableSet": "Chaque table au complet",
     "sheet": {
       "label": "Fiche traiteur",
-      "vegetarian_one": "{{count}} végétarien",
-      "vegetarian_many": "{{count}} végétariens",
-      "vegetarian_other": "{{count}} végétariens",
-      "noAlcohol_one": "{{count}} sans alcool",
-      "noAlcohol_many": "{{count}} sans alcool",
-      "noAlcohol_other": "{{count}} sans alcool",
-      "songs_one": "{{count}} chanson demandée",
-      "songs_many": "{{count}} chansons demandées",
-      "songs_other": "{{count}} chansons demandées"
-    },
-    "vendor": {
-      "label": "Consignes au prestataire",
-      "who": "Traiteur",
+      "vegetarian_one": "végétarien",
+      "vegetarian_many": "végétariens",
+      "vegetarian_other": "végétariens",
+      "noAlcohol_one": "sans alcool",
+      "noAlcohol_many": "sans alcool",
+      "noAlcohol_other": "sans alcool",
+      "songs_one": "chanson demandée",
+      "songs_many": "chansons demandées",
+      "songs_other": "chansons demandées",
       "guests_one": "{{count}} invité · le déroulé",
       "guests_many": "{{count}} invités · le déroulé",
-      "guests_other": "{{count}} invités · le déroulé"
+      "guests_other": "{{count}} invités · le déroulé",
+      "briefs": "Une fiche, trois consignes"
+    },
+    "vendor": {
+      "caterer": "Traiteur",
+      "bar": "Bar",
+      "musicians": "Musiciens"
     },
     "photos": "Les photos des invités"
   },

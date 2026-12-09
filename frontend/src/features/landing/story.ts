@@ -12,6 +12,13 @@ export const HOUSEHOLDS = [
 
 export type Household = (typeof HOUSEHOLDS)[number];
 
+/** One of the four households, by its key, with the table and seats its cards give it. */
+export function heroHousehold(key: Household['key']): Household {
+  const household = HOUSEHOLDS.find((each) => each.key === key);
+  if (!household) throw new Error(`The sample has no ${key} household`);
+  return household;
+}
+
 /** Where the sample starts: who is coming, who is still to answer, who is in at the door. */
 export const SAMPLE_START = { coming: 86, waiting: 12, arrived: 64 };
 

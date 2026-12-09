@@ -5,7 +5,6 @@ import { isOfferedLanguage } from '@/lib/i18n';
 import { cx } from '@/ui';
 
 import {
-  CARD,
   chairsAt,
   COUPLE_SEATS,
   everyTableSetAt,
@@ -26,58 +25,39 @@ import {
   tableAt,
   trailAt,
   walkAt,
-  type Halo,
   type HallHousehold,
-  type HallPoint,
   type HallTable,
-} from '../scroll-story';
+} from '../act-hall';
+import type { Halo as HaloShape, ScenePoint } from '../scene-motion';
+import {
+  drawn,
+  EscortCard,
+  Halo,
+  lozengePath,
+  roundPath,
+  SceneCount,
+  SceneDefs,
+  sceneIds,
+  SceneLegend,
+  tenth,
+} from './scene-drawing';
 
-/** The glow under a finished table and the cards' shadow; one hall is drawn at a time. */
-const GLOW = 'hall-glow';
-const SHADOW = 'hall-shadow';
-const LOZENGE = 'M0 -19 L19 0 L0 19 L-19 0 Z';
+const IDS = sceneIds('hall');
 
 type NameOf = (key: HallHousehold['key']) => string;
 
-const tenth = (value: number) => Math.round(value * 10) / 10;
-
-/** A line drawn along its length, `share` of it so far. */
-function drawn(share: number) {
-  return { pathLength: 1, strokeDasharray: '1 1', strokeDashoffset: 1 - share };
-}
-
-/** A circle as a path from its top, clockwise, so it draws from there. */
-function roundPath(radius: number): string {
-  return `M0 ${-radius} A${radius} ${radius} 0 1 1 0 ${radius} A${radius} ${radius} 0 1 1 0 ${-radius}`;
-}
-
-function arcPath(centre: HallPoint, from: number, to: number): string {
+function arcPath(centre: ScenePoint, from: number, to: number): string {
   const at = (angle: number) =>
     `${tenth(centre.x + TABLE.arc * Math.cos(angle))} ${tenth(centre.y + TABLE.arc * Math.sin(angle))}`;
   const isLarge = to - from > Math.PI ? 1 : 0;
   return `M${at(from)} A${TABLE.arc} ${TABLE.arc} 0 ${isLarge} 1 ${at(to)}`;
 }
 
-function HallDefs() {
-  return (
-    <defs>
-      <radialGradient id={GLOW}>
-        <stop offset="0" stopOpacity="0.42" className="hall-glow-stop" />
-        <stop offset="0.55" stopOpacity="0.12" className="hall-glow-stop" />
-        <stop offset="1" stopOpacity="0" className="hall-glow-stop" />
-      </radialGradient>
-      <filter id={SHADOW} x="-30%" y="-60%" width="160%" height="240%">
-        <feDropShadow dx="0" dy="3" stdDeviation="3" floodOpacity="0.45" className="hall-shadow" />
-      </filter>
-    </defs>
-  );
-}
-
 interface ChairProps {
-  at: HallPoint;
+  at: ScenePoint;
   size: number;
   isTaken: boolean;
-  halo: Halo | null;
+  halo: HaloShape | null;
 }
 
 /** A chair, gold once its guest sits, with the soft ring of their sitting down. */
@@ -90,15 +70,7 @@ function Chair({ at, size, isTaken, halo }: ChairProps) {
         r={tenth(size)}
         className={cx('hall-chair', isTaken && 'is-taken')}
       />
-      {halo && (
-        <circle
-          cx={tenth(at.x)}
-          cy={tenth(at.y)}
-          r={tenth(halo.radius)}
-          className="hall-halo"
-          strokeOpacity={halo.opacity}
-        />
-      )}
+      <Halo at={at} halo={halo} />
     </>
   );
 }
@@ -110,7 +82,7 @@ function HallRoom({ local, couple }: { local: number; couple: string }) {
   return (
     <>
       <path d={HALL_WALLS} className="hall-wall" {...drawn(room.walls)} />
-      <path d={head} className="hall-line" {...drawn(room.head)} />
+      <path d={head} className="scene-line" {...drawn(room.head)} />
       {COUPLE_SEATS.map((seat) => (
         <Chair
           key={seat.x}
@@ -148,12 +120,12 @@ function HallTableDrawing({
   const frame = tableAt(local, index);
   return (
     <g transform={`translate(${table.x} ${table.y})`}>
-      {frame.glow > 0 && <circle r="86" fill={`url(#${GLOW})`} opacity={0.85 * frame.glow} />}
-      <path d={roundPath(TABLE.radius)} className="hall-line" {...drawn(frame.ring)} />
+      {frame.glow > 0 && <circle r="86" fill={`url(#${IDS.glow})`} opacity={0.85 * frame.glow} />}
+      <path d={roundPath(TABLE.radius)} className="scene-line" {...drawn(frame.ring)} />
       {frame.trace > 0 && (
         <path
           d={roundPath(TABLE.radius)}
-          className="hall-ring-lit"
+          className="scene-traced"
           opacity={frame.traced}
           {...drawn(frame.trace)}
         />
@@ -168,7 +140,7 @@ function HallTableDrawing({
         />
       ))}
       {frame.bloom > 0 && (
-        <path d={LOZENGE} className="hall-lozenge" transform={`scale(${frame.bloom})`} />
+        <path d={lozengePath(19)} className="scene-lozenge" transform={`scale(${frame.bloom})`} />
       )}
       <text className="hall-number" opacity={frame.number} style={numberStyle(frame.gold)}>
         {table.number}
@@ -193,48 +165,6 @@ function HouseholdArcs({ local }: { local: number }) {
   });
 }
 
-interface EscortCardProps {
-  at: HallPoint;
-  name: string;
-  seats: number;
-  opacity: number;
-  part?: number;
-}
-
-/**
- * An ivory escort card: the household's name and how many it seats, or on a phone the count alone.
- * Closed it is one card; opening, its halves part.
- */
-function EscortCard({ at, name, seats, opacity, part = 0 }: EscortCardProps) {
-  const half = CARD.height / 2;
-  const left = -CARD.width / 2;
-  return (
-    <g
-      data-theme="ivory"
-      className="hall-card"
-      filter={`url(#${SHADOW})`}
-      opacity={opacity}
-      transform={`translate(${tenth(at.x)} ${tenth(at.y)})`}
-    >
-      {part > 0 ? (
-        <>
-          <rect x={left} y={-half - part} width={CARD.width} height={half} />
-          <rect x={left} y={part} width={CARD.width} height={half} />
-        </>
-      ) : (
-        <rect x={left} y={-half} width={CARD.width} height={CARD.height} />
-      )}
-      <text className="hall-card-full" y={-part}>
-        <tspan className="hall-card-name">{name}</tspan>
-        <tspan className="hall-card-seats">{` · ${seats}`}</tspan>
-      </text>
-      <text className="hall-card-short" y={-part}>
-        {seats}
-      </text>
-    </g>
-  );
-}
-
 /** The cards waiting at the door, the later ones beneath. */
 function WaitingRow({ local, nameOf }: { local: number; nameOf: NameOf }) {
   return HALL_HOUSEHOLDS.map((household, index) => ({ household, spot: queueSpotAt(local, index) }))
@@ -242,6 +172,7 @@ function WaitingRow({ local, nameOf }: { local: number; nameOf: NameOf }) {
     .map(({ household, spot }) =>
       spot ? (
         <EscortCard
+          shadow={IDS.shadow}
           key={household.key}
           at={spot}
           name={nameOf(household.key)}
@@ -276,6 +207,7 @@ function Arrivals({ local, nameOf }: { local: number; nameOf: NameOf }) {
     if (!card) return null;
     return (
       <EscortCard
+        shadow={IDS.shadow}
         key={`open-${household.key}`}
         at={card.at}
         part={card.part}
@@ -301,6 +233,7 @@ function Arrivals({ local, nameOf }: { local: number; nameOf: NameOf }) {
     if (!at) return null;
     return (
       <EscortCard
+        shadow={IDS.shadow}
         key={`walk-${household.key}`}
         at={at}
         name={nameOf(household.key)}
@@ -326,26 +259,6 @@ function Ripples({ local }: { local: number }) {
   ));
 }
 
-/** "N / 48" in serif, the last figure rising into place as each guest sits, as the hero's tools count. */
-function HallCount({ local }: { local: number }) {
-  const { t } = useTranslation('landing');
-  const { count, rise, shown } = hallCountAt(local);
-  return (
-    <p className="hall-count" style={{ opacity: shown }}>
-      <span className="hall-figure">
-        <span
-          className="hall-rise"
-          style={{ translate: `0 ${(1 - rise) * 0.5}em`, opacity: 0.25 + 0.75 * rise }}
-        >
-          {count}
-        </span>
-        <span className="hall-of">{` / ${HALL_GUESTS}`}</span>
-      </span>
-      <span className="hall-caption">{t('story.seated')}</span>
-    </p>
-  );
-}
-
 /**
  * Tables: the hall from above, as a printed seating chart. The room draws itself; escort cards leave
  * a row at the door one at a time and walk the aisles; each opens below its table and its guests
@@ -358,10 +271,15 @@ export function TablesScene({ local }: { local: number }) {
   const own = isOfferedLanguage(i18n.language) ? i18n.language : 'en';
   const nameOf: NameOf = (key) => t(`samples.${own}.families.${key}`);
   const set = everyTableSetAt(local);
+  const count = hallCountAt(local);
   return (
     <>
-      <svg viewBox={`0 0 ${HALL_VIEW.width} ${HALL_VIEW.height}`} lang={own} className="scene-hall">
-        <HallDefs />
+      <svg
+        viewBox={`0 0 ${HALL_VIEW.width} ${HALL_VIEW.height}`}
+        lang={own}
+        className="scene-picture"
+      >
+        <SceneDefs scene="hall" />
         <HallRoom local={local} couple={t(`samples.${own}.names`)} />
         {HALL_TABLES.map((table, index) => (
           <HallTableDrawing key={table.number} local={local} table={table} index={index} />
@@ -372,11 +290,19 @@ export function TablesScene({ local }: { local: number }) {
         <Arrivals local={local} nameOf={nameOf} />
         <Ripples local={local} />
       </svg>
-      <p className="hall-label">
-        <span style={{ opacity: 1 - set }}>{t('story.hall')}</span>
-        <span style={{ opacity: set }}>{t('story.everyTableSet')}</span>
-      </p>
-      <HallCount local={local} />
+      <SceneLegend
+        phrases={[
+          { text: t('story.hall'), shown: 1 - set },
+          { text: t('story.everyTableSet'), shown: set },
+        ]}
+      />
+      <SceneCount
+        count={count.count}
+        total={HALL_GUESTS}
+        rise={count.rise}
+        shown={count.shown}
+        caption={t('story.seated')}
+      />
     </>
   );
 }

@@ -18,6 +18,8 @@ const story = (
 const ITEMS = resources.en.landing.operations.items;
 const HALL = resources.en.landing.story.hall;
 const EVERY_TABLE_SET = resources.en.landing.story.everyTableSet;
+/** The replies' legend: everyone invited. */
+const INVITED = resources.en.landing.story.invited_other.replace('{{count}}', '98');
 /** The focus line, and each act's step: 600 px tall, one under another from the line down. */
 const FOCUS = 400;
 const STEP = 600;
@@ -76,7 +78,7 @@ const sceneOf = (text: string) => screen.getByText(text).closest('.stage-scene')
 /** Scrolled just past the start of the second act's step, by more than a quantum of progress. */
 const INTO_TABLES = STEP + 10;
 /** The hall's count on the stage, "seated / everyone". */
-const hallCount = () => document.querySelector('.stage-scene .hall-figure')?.textContent;
+const hallCount = () => document.querySelector('.stage-scene .scene-count-figure')?.textContent;
 
 describe('the scroll story (PD-218)', () => {
   it('names every tool the operations list has, as headings under its act', () => {
@@ -108,13 +110,24 @@ describe('the scroll story (PD-218)', () => {
       '12 still to answer',
       '48 / 48',
       EVERY_TABLE_SET,
-      '9 vegetarian',
-      '14 without alcohol',
-      '23 songs requested',
+      '86 guests · the running order',
+      'Caterer',
+      'Bar',
+      'Musicians',
       '86 / 86',
     ]) {
       expect(container).toHaveTextContent(words);
     }
+    // The sheet's lines, each its figure over its words, carried each on its own slip.
+    const lines = [...container.querySelectorAll('.kitchen-figure')].map((figure) => [
+      figure.textContent,
+      figure.nextElementSibling?.textContent,
+    ]);
+    expect(lines).toEqual([
+      ['9', 'vegetarian'],
+      ['14', 'without alcohol'],
+      ['23', 'songs requested'],
+    ]);
   });
 
   it('keeps the still acts for a visit that wakes with the story already on screen or passed', () => {
@@ -137,7 +150,8 @@ describe('the scroll story (PD-218)', () => {
     const stage = screen.getByText(HALL).closest('.story-stage');
     expect(stage).toHaveAttribute('aria-hidden', 'true');
     expect(stage?.querySelectorAll('.stage-scene')).toHaveLength(CHAPTERS.length);
-    expect(sceneOf('0 coming')).toHaveClass('is-current');
+    expect(sceneOf(INVITED)).toHaveClass('is-current');
+    expect(stage?.querySelector('.replies-count-figure')).toHaveTextContent('0 coming');
     expect(sceneOf(HALL)).not.toHaveClass('is-current');
   });
 
