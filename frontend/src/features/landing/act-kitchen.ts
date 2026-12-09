@@ -23,9 +23,12 @@ export type SheetLine = (typeof LINES)[number];
 /** The sheet: its left edge, width, top, the headcount strip's height and the whole height. */
 export const SHEET = { x: 70, width: 560, top: 120, head: 44, height: 212 } as const;
 
-/** A slip, one column of the sheet, and the vendor's tab behind it. */
+/**
+ * A slip, one column of the sheet, and the vendor's tab behind it: wide enough for the longest
+ * vendor's name at a phone's size ("Երաժիշտներ", which ran past a narrower tab in WebKit).
+ */
 export const SLIP = { width: SHEET.width / 3, height: SHEET.height - SHEET.head } as const;
-export const TAB = { width: 116, height: 25 } as const;
+export const TAB = { width: 140, height: 25 } as const;
 
 /** Where the strip with the headcount comes to rest once the sheet has torn. */
 const HEAD_AT_REST = 92;
