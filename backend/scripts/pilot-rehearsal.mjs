@@ -15,6 +15,7 @@ const image = process.env.PILOT_REHEARSAL_IMAGE ?? 'aveline-api:pilot-readiness'
 const directory = await mkdtemp(join(tmpdir(), 'aveline-rehearsal-'));
 const containers = [];
 let wasNetworkCreated = false;
+let stage = 'production setup';
 const reserve = createServer();
 await new Promise((resolve) => reserve.listen(0, '127.0.0.1', resolve));
 const port = reserve.address().port;
@@ -65,14 +66,17 @@ try {
     if (!isApiReady) await new Promise((resolve) => setTimeout(resolve, 500));
   }
   assert.ok(isApiReady, 'Disposable production API must become ready');
+  stage = 'native Mongo smoke';
   const mongo = await docker('run', '--rm', '--network', scope, ...settings, image, 'node', 'scripts/mongo-smoke.mjs');
   console.log(mongo.stdout.trim());
+  stage = 'pilot HTTP smoke';
   const result = await execute(process.execPath, [new URL('pilot-smoke.mjs', import.meta.url).pathname], {
     env: { ...process.env, PILOT_SMOKE_URL: `http://127.0.0.1:${port}`, PILOT_SMOKE_GUESTS: '400', PILOT_SMOKE_LOAD: 'true' }, timeout: 120000,
   });
   console.log(result.stdout.trim());
   const schema = await fetch(`http://127.0.0.1:${port}/docs`);
   assert.equal(schema.status, 404, 'Production must not publish Swagger');
+  stage = 'optional dependency recovery';
   for (const dependency of ['mongo', 'redis']) {
     await docker('stop', `${scope}-${dependency}`);
     const degraded = await fetch(`http://127.0.0.1:${port}/api/v1/health/ready`);
@@ -92,7 +96,9 @@ try {
   console.log('Disposable production image: migrations, idempotent seed, smoke journey and production guards passed.');
 } catch (error) {
   // Child errors carry their command arguments, including temporary secrets.
-  console.error(error instanceof assert.AssertionError ? error.message : 'Rehearsal failed; inspect the relevant stage without printing environment values.');
+  const diagnostic = String(error.stderr ?? '').split('\n').find((line) => line.startsWith('Native Mongo smoke failed at '));
+  if (diagnostic) console.error(diagnostic);
+  console.error(error instanceof assert.AssertionError ? error.message : `Rehearsal failed during ${stage}; inspect sanitized logs without printing environment values.`);
   process.exitCode = 1;
 } finally {
   await Promise.all(containers.map((name) => docker('rm', '-f', '-v', name).catch(() => undefined)));
