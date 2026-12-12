@@ -1,3 +1,4 @@
+import { requireCompletedRecovery } from './recovery.mjs';
 import { releasePlan, WRITERS } from './plan.mjs';
 import { context, compose, docker, run, backend, readState, record, withDeploymentLock } from './runtime.mjs';
 import { prepareJournal, bootstrapStorage } from './storage.mjs';
@@ -7,7 +8,10 @@ export async function applyRelease(profile, images, confirmation, options = {}) 
   if (confirmation !== profile.settings.project) throw new Error('Apply requires --confirm with the exact project name');
   releasePlan(profile, images);
   const ctx = context(profile, images, options);
-  return withDeploymentLock(ctx, () => deploy(ctx));
+  return withDeploymentLock(ctx, async () => {
+    await requireCompletedRecovery(profile);
+    return deploy(ctx);
+  });
 }
 async function deploy(ctx) {
   const previous = await readState(ctx.profile);
@@ -66,7 +70,10 @@ async function startDependencies(ctx) {
 export function captureBackup(ctx, release = 'unrecorded', resumeOnly = false) {
   const env = { ...ctx.env, BACKUP_RELEASE: release, BACKUP_LOCAL_ONLY: ctx.profile.settings.mode === 'local' ? 'true' : 'false' };
   if (!resumeOnly && ctx.profile.settings.mode === 'production' && (!ctx.profile.env.RESTIC_REPOSITORY || !ctx.profile.env.RESTIC_PASSWORD)) throw new Error('Populated production deployments require configured off-host backups');
-  return run('bash', [join(backend, 'scripts/capture-backup.sh'), ...(resumeOnly ? ['--resume-only'] : [])], { env, timeout: 1800000, stage: 'coordinated backup', profile: ctx.profile });
+  return requireCompletedRecovery(ctx.profile).then(() =>
+    run('bash', [join(backend, 'scripts/capture-backup.sh'), ...(resumeOnly ? ['--resume-only'] : [])], { env, timeout: 1800000, stage: 'coordinated backup', profile: ctx.profile },
+    ),
+  );
 }
 
 async function verifyPublicReadiness(ctx) {

@@ -174,7 +174,7 @@ async function withFakeDocker(project, script, use) {
     await writeFile(join(root, 'bin/docker'), `#!/bin/sh\nprintf '%s\\n' "$*" >> "$OPS_COMMAND_LOG"\n${script}\n`, { mode: 0o700 });
     const ops = (...args) => execute(process.execPath, [new URL('ops.mjs', import.meta.url).pathname, ...args, '--directory', profile], { env: { ...childEnv, PATH: `${root}/bin:${process.env.PATH}`, OPS_COMMAND_LOG: join(root, 'commands') } });
     const commands = async () => (await readFile(join(root, 'commands'), 'utf8')).trim().split('\n');
-    return await use({ ops, commands });
+    return await use({ ops, commands, profile });
   } finally { await rm(root, { recursive: true, force: true }); }
 }
 
@@ -198,5 +198,163 @@ test('a refused staff change tells the operator why instead of withholding it', 
     const failure = await ops('staff-grant', '--email', 'ani@aveline.am', '--role', 'ADMIN').then(() => null, (error) => error);
     assert.ok(failure, 'expected the command to fail');
     assert.match(failure.stderr, new RegExp(`Operation failed: change staff roles: ${refusal}`));
+  });
+});
+
+test('restore requires independently verified journal evidence before any Docker mutation', async () => {
+  await withFakeDocker('aveline-restore-evidence', '', async ({ ops }) => {
+    const error = await ops('restore', '--confirm', 'aveline-restore-evidence').then(
+      () => null,
+      (failure) => failure,
+    );
+    assert.match(error.stderr, /latest.*sequence/i);
+  });
+});
+
+test('restore refuses running application writers before reading or changing recovery targets', async () => {
+  await withFakeDocker('aveline-restore-running', 'printf "api\\n"', async ({ ops, commands }) => {
+    const error = await ops(
+      'restore',
+      '--confirm',
+      'aveline-restore-running',
+      '--run-id',
+      'synthetic',
+      '--confirm-db',
+      'aveline',
+      '--latest-verified',
+      '--sequence',
+      '0',
+    ).then(
+      () => null,
+      (failure) => failure,
+    );
+    assert.match(error.stderr, /stop.*services/i);
+    assert.equal(
+      (await commands()).some(
+        (command) => command.includes(' up ') || command.includes('volume create'),
+      ),
+      false,
+    );
+  });
+});
+
+async function recoveryFixture(profile, project, overrides = {}) {
+  const { mkdir } = await import('node:fs/promises');
+  const { arch } = await import('node:os');
+  const directory = join(profile, 'recovery', 'synthetic', 'backups', 'synthetic');
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  const metadata = {
+    formatVersion: 1,
+    runId: 'synthetic',
+    database: 'aveline',
+    architecture: arch() === 'x64' ? 'x86_64' : 'aarch64',
+    garageVersion: 'v2.1.0',
+    ...overrides,
+  };
+  await writeFile(join(directory, 'manifest.json'), JSON.stringify(metadata), { mode: 0o600 });
+  await writeFile(join(directory, 'env.production'), await readFile(join(profile, '.env')), {
+    mode: 0o600,
+  });
+  await writeFile(join(directory, 'garage.toml'), await readFile(join(profile, 'garage.toml')), {
+    mode: 0o600,
+  });
+  return [
+    'restore',
+    '--confirm',
+    project,
+    '--run-id',
+    'synthetic',
+    '--confirm-db',
+    'aveline',
+    '--latest-verified',
+    '--sequence',
+    '0',
+  ];
+}
+test('recovery binds fresh data volumes, preserves the journal and blocks startup until explicit acceptance', async () => {
+  const project = 'aveline-restore-fresh';
+  await withFakeDocker(project, '', async ({ ops, commands, profile }) => {
+    const before = await readProfile(profile);
+    await ops(...(await recoveryFixture(profile, project)));
+    const after = await readProfile(profile);
+    for (const key of ['POSTGRES_VOLUME', 'GARAGE_DATA_VOLUME', 'GARAGE_META_VOLUME'])
+      assert.match(after.env[key], /-restore-/);
+    assert.equal(after.env.PRIVACY_JOURNAL_VOLUME, before.env.PRIVACY_JOURNAL_VOLUME);
+    assert.equal(after.env.JWT_SECRET, before.env.JWT_SECRET);
+    assert.equal(
+      JSON.parse(await readFile(join(profile, 'recovery-state.json'))).status,
+      'awaiting-acceptance',
+    );
+    await assert.rejects(
+      ops('apply', '--prebuilt', '--confirm', project),
+      /Recovery is incomplete/,
+    );
+    await assert.rejects(
+      ops('backup', '--resume-only', '--confirm', project),
+      /Recovery is incomplete/,
+    );
+    const calls = await commands();
+    assert.ok(
+      calls.some(
+        (call) =>
+          call.includes('RESTORE_DATABASE_CONFIRMATION=aveline') &&
+          call.includes(':/recovery-set:ro restore'),
+      ),
+    );
+    assert.equal(
+      calls.some(
+        (call) => call.includes('volume rm') || (call.includes(' up ') && call.includes(' api')),
+      ),
+      false,
+    );
+    await ops('restore-accept', '--confirm', project, '--run-id', 'synthetic');
+    assert.equal(
+      JSON.parse(await readFile(join(profile, 'recovery-state.json'))).status,
+      'accepted',
+    );
+  });
+});
+
+test('recovery stops the disposable cache before restoring an older database timeline', async () => {
+  await withFakeDocker('aveline-restore-cache', '', async ({ ops, commands }) => {
+    await ops('stop-for-restore', '--confirm', 'aveline-restore-cache');
+    assert.ok((await commands()).some((command) => /stop .*\bredis\b/.test(command)));
+  });
+});
+test('failed byte restoration remains offline and retains the old profile and recovery evidence', async () => {
+  const project = 'aveline-restore-failed';
+  await withFakeDocker(
+    project,
+    'case "$*" in *" restore /recovery-set") exit 42;; esac',
+    async ({ ops, profile }) => {
+      await assert.rejects(ops(...(await recoveryFixture(profile, project))));
+      assert.equal(
+        JSON.parse(await readFile(join(profile, 'recovery-state.json'))).status,
+        'restoring',
+      );
+      await assert.rejects(
+        ops('restore-accept', '--confirm', project, '--run-id', 'synthetic'),
+        /No matching fully restored recovery/,
+      );
+      await assert.rejects(
+        ops('apply', '--prebuilt', '--confirm', project),
+        /Recovery is incomplete/,
+      );
+    },
+  );
+});
+test('a snapshot for another architecture is refused before volume bindings change', async () => {
+  const project = 'aveline-restore-wrong';
+  await withFakeDocker(project, '', async ({ ops, profile, commands }) => {
+    const before = (await readProfile(profile)).env;
+    await assert.rejects(
+      ops(...(await recoveryFixture(profile, project, { architecture: 'incompatible' }))),
+      /compatible CPU/,
+    );
+    assert.deepEqual((await readProfile(profile)).env, before);
+    assert.equal(
+      (await commands()).some((call) => call.includes(' up ')),
+      false,
+    );
   });
 });

@@ -147,3 +147,26 @@ describe('createApiFetch', () => {
     expect(fetchMock.mock.calls[1]?.[0].headers.has('accept-language')).toBe(false);
   });
 });
+
+it.each(['before-refresh', 'during-refresh'])(
+  'does not retry a request from a replaced session %s',
+  async (change) => {
+    let sessionId = 'old-session';
+    const fetchMock = vi.fn(() => Promise.resolve(respond(401)));
+    vi.stubGlobal('fetch', fetchMock);
+    const refreshSession = vi.fn(() => {
+      sessionId = 'replacement';
+      return Promise.resolve(true);
+    });
+    const pending = createApiFetch({
+      getSessionId: () => sessionId,
+      getAccessToken: () => sessionId,
+      refreshSession,
+    })(new Request('http://api.test/api/v1/events', { method: 'POST', body: '{}' }));
+    if (change === 'before-refresh') sessionId = 'replacement';
+    expect((await pending).status).toBe(401);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(refreshSession).toHaveBeenCalledTimes(change === 'before-refresh' ? 0 : 1);
+    vi.unstubAllGlobals();
+  },
+);

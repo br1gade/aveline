@@ -31,8 +31,16 @@ let store: TokenStore;
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 beforeEach(() => {
   let access: string | undefined;
+  let generation = 1;
+  let sessionId: string | undefined = 'session-1';
   let refresh: string | undefined;
   store = {
+    getSessionId: () => sessionId,
+    start(pair) {
+      sessionId = `session-${++generation}`;
+      access = pair.accessToken;
+      refresh = pair.refreshToken;
+    },
     getAccessToken: () => access,
     getRefreshToken: () => refresh,
     save(pair) {
@@ -40,6 +48,7 @@ beforeEach(() => {
       refresh = pair.refreshToken;
     },
     clear() {
+      sessionId = undefined;
       access = undefined;
       refresh = undefined;
     },

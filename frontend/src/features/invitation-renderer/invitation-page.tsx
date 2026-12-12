@@ -21,7 +21,7 @@ import { COLUMN, GUTTERS, Section } from './components/section';
 import { useStatusText } from './components/status-text';
 import type { ArtworkLoader } from './private-artwork';
 import { preloadFonts } from './fonts';
-import { invitationPalette } from './theme';
+import { invitationAppearance } from './theme';
 import type { Invitation, InvitationBlock } from './types';
 
 /** The personal card's Reply, watched by the reply bar (PD-31). */
@@ -134,6 +134,7 @@ function FullBleedHeader({ cover, action, languageHref, label }: HeaderProps) {
   return (
     <header
       aria-label={label}
+      data-photo-cover="true"
       data-theme="bordeaux"
       className="bg-surface text-text relative flex min-h-svh flex-col lg:sticky lg:top-0 lg:row-span-2 lg:h-svh lg:overflow-y-auto"
     >
@@ -313,13 +314,18 @@ export function InvitationPage({
   artwork,
 }: InvitationPageProps) {
   const zone = { timeZone: invitation.event.timezone, locale: invitation.locale };
-  const palette = invitationPalette(invitation.theme);
+  const appearance = invitationAppearance(invitation);
   const summary = reply === undefined ? replyFromInvitation(invitation) : reply;
   preloadFonts(invitation.locale);
   return (
     <InvitationProvider value={{ invitation, zone, renderReply, replyHeading, artwork }}>
       <MusicProvider url={invitation.musicUrl}>
-        <div data-palette={palette.name} data-theme={palette.letterTheme}>
+        <div
+          data-palette={appearance.name}
+          data-theme="ivory"
+          data-invitation-theme={appearance.hasPalette || undefined}
+          style={appearance.style}
+        >
           <Layout
             invitation={invitation}
             reply={summary}

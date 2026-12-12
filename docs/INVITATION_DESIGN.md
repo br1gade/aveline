@@ -36,6 +36,15 @@ effective theme = { ...template.defaultTheme, ...invitation.theme }
 A partially configured invitation therefore always has a complete token set.
 Live pages and preview payloads share `buildInvitationContent`.
 
+The free pilot uses the four self-hosted Noto families (approved 12 December
+2026). Legacy Inter/Mardoto choices present as Noto Sans Armenian and Cormorant
+Garamond as Noto Serif Armenian; immutable template versions are preserved.
+The built-in classic palette declares background/accent/text positions and
+minimal declares background/text/muted. The backend resolves named roles from
+the pinned palette plus custom colors, and the client renders these roles.
+Unknown legacy layouts do not acquire guessed roles. Reply cards retain their
+reviewed light surfaces; custom text colors get a readable contrast fallback.
+
 ---
 
 ## 2. Blocks and arrangement

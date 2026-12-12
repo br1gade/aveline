@@ -2,10 +2,10 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { createBrowserSession } from './browser-session';
+import { createBrowserSession, type BrowserSessionDependencies } from './browser-session';
 import type { SessionChannel } from './channel';
 import { organizationChoice } from './organization';
-import type { TokenStore } from './token-store';
+import { createTokenStore, type TokenStore } from './token-store';
 
 const ORIGIN = 'http://api.test';
 const server = setupServer();
@@ -16,8 +16,16 @@ afterAll(() => server.close());
 
 function memoryStore(refreshToken?: string): TokenStore {
   let access: string | undefined;
+  let generation = 1;
+  let sessionId: string | undefined = 'session-1';
   let refresh = refreshToken;
   return {
+    getSessionId: () => sessionId,
+    start(pair) {
+      sessionId = `session-${++generation}`;
+      access = pair.accessToken;
+      refresh = pair.refreshToken;
+    },
     getAccessToken: () => access,
     getRefreshToken: () => refresh,
     save(pair) {
@@ -25,6 +33,7 @@ function memoryStore(refreshToken?: string): TokenStore {
       refresh = pair.refreshToken;
     },
     clear() {
+      sessionId = undefined;
       access = undefined;
       refresh = undefined;
     },
@@ -33,7 +42,7 @@ function memoryStore(refreshToken?: string): TokenStore {
 
 /** A channel whose other tabs the test plays: `fromAnotherTab` delivers their logout. */
 function testChannel() {
-  let deliver: (() => void) | undefined;
+  let deliver: ((sessionId: string | undefined) => void) | undefined;
   const announced = vi.fn();
   const channel: SessionChannel = {
     announceLogout: announced,
@@ -42,7 +51,7 @@ function testChannel() {
       return () => undefined;
     },
   };
-  return { channel, announced, fromAnotherTab: () => deliver?.() };
+  return { channel, announced, fromAnotherTab: (sessionId = 'session-2') => deliver?.(sessionId) };
 }
 
 /** Records what the session scheduled, so a test can run it. */
@@ -59,7 +68,7 @@ function manualSchedule() {
 
 const TOKENS = { accessToken: 'a1', refreshToken: 'r1', tokenType: 'Bearer', expiresIn: 900 };
 
-function setUp(refreshToken?: string) {
+function setUp(refreshToken?: string, options: Partial<BrowserSessionDependencies> = {}) {
   const store = memoryStore(refreshToken);
   const channel = testChannel();
   const timers = manualSchedule();
@@ -68,13 +77,14 @@ function setUp(refreshToken?: string) {
     store,
     channel: channel.channel,
     schedule: timers.schedule,
+    ...options,
   });
   const signedOut = vi.fn();
   session.onSignedOut(signedOut);
   return { session, store, signedOut, ...channel, ...timers };
 }
 
-function refreshAnswers(response: () => Response) {
+function refreshAnswers(response: () => Response | Promise<Response>) {
   const presented: unknown[] = [];
   server.use(
     http.post(`${ORIGIN}/api/v1/auth/refresh`, async ({ request }) => {
@@ -86,6 +96,40 @@ function refreshAnswers(response: () => Response) {
 }
 
 describe('createBrowserSession', () => {
+  it.each([200, 401])(
+    'preserves a replacement login after a delayed refresh returns %s',
+    async (status) => {
+      let answer: (response: Response) => void = () => undefined;
+      let entered: () => void = () => undefined;
+      const started = new Promise<void>((resolve) => {
+        entered = resolve;
+      });
+      refreshAnswers(() => {
+        entered();
+        return new Promise((resolve) => {
+          answer = resolve;
+        });
+      });
+      const { session, store, signedOut, announced } = setUp('r1');
+      const pending = session.ensureSignedIn();
+      await started;
+      session.start({ ...TOKENS, accessToken: 'new-account', refreshToken: 'new-refresh' });
+      answer(
+        HttpResponse.json(
+          status === 200
+            ? { ...TOKENS, accessToken: 'stale', refreshToken: 'stale-refresh' }
+            : { message: 'revoked' },
+          { status },
+        ),
+      );
+      await pending;
+      expect(store.getAccessToken()).toBe('new-account');
+      expect(store.getRefreshToken()).toBe('new-refresh');
+      expect(signedOut).not.toHaveBeenCalled();
+      expect(announced).not.toHaveBeenCalled();
+    },
+  );
+
   it('keeps a login and refreshes a minute before the access token expires', () => {
     const { session, store, scheduled } = setUp();
 
@@ -206,7 +250,7 @@ describe('createBrowserSession', () => {
 
     it('is forgotten when another tab signs out', () => {
       const { fromAnotherTab } = chosen();
-      fromAnotherTab();
+      fromAnotherTab('session-1');
       expect(organizationChoice.read()).toBeUndefined();
     });
 
@@ -228,4 +272,151 @@ describe('createBrowserSession', () => {
       expect(seen).toEqual({ scoped: 'o2', event: null });
     });
   });
+});
+
+function deferred<T>() {
+  let resolve: (value: T) => void = () => undefined;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+function serialLocks(): Pick<LockManager, 'request'> {
+  let queue: Promise<unknown> = Promise.resolve();
+  return {
+    request: (_name: string, callback: () => Promise<unknown>) => {
+      const pending = queue.then(callback);
+      queue = pending.catch(() => undefined);
+      return pending;
+    },
+  } as unknown as Pick<LockManager, 'request'>;
+}
+describe('session changes while requests are pending', () => {
+  it('waits for a rotating refresh and revokes its successor under the shared lock', async () => {
+    const entered = deferred<void>();
+    const answer = deferred<Response>();
+    refreshAnswers(() => {
+      entered.resolve();
+      return answer.promise;
+    });
+    const revoked: unknown[] = [];
+    server.use(
+      http.post(`${ORIGIN}/api/v1/auth/logout`, async ({ request }) => {
+        revoked.push(await request.json());
+        return HttpResponse.json({});
+      }),
+    );
+    const { session, store } = setUp('r1', { locks: serialLocks() });
+    const refresh = session.ensureSignedIn();
+    await entered.promise;
+    const logout = session.signOut();
+    answer.resolve(HttpResponse.json({ ...TOKENS, refreshToken: 'r2' }));
+    await Promise.all([refresh, logout]);
+    expect(revoked).toEqual([{ refreshToken: 'r2' }]);
+    expect(store.getRefreshToken()).toBeUndefined();
+  });
+  it('preserves a replacement login while the old logout waits for its response', async () => {
+    const entered = deferred<void>();
+    const answer = deferred<Response>();
+    server.use(
+      http.post(`${ORIGIN}/api/v1/auth/logout`, () => {
+        entered.resolve();
+        return answer.promise;
+      }),
+    );
+    const { session, store } = setUp('r1');
+    const logout = session.signOut();
+    await entered.promise;
+    session.start({ ...TOKENS, accessToken: 'new-account', refreshToken: 'new-refresh' });
+    answer.resolve(HttpResponse.json({}));
+    await logout;
+    expect(store.getAccessToken()).toBe('new-account');
+  });
+  it('ignores a delayed sign-out announcement for an older login', () => {
+    const { session, store, fromAnotherTab } = setUp('r1');
+    session.start(TOKENS);
+    fromAnotherTab('session-1');
+    expect(store.getRefreshToken()).toBe('r1');
+    expect(store.getAccessToken()).toBe('a1');
+  });
+  it.each(['local', 'remote'] as const)(
+    'discards and revokes a late successor after %s logout without locks',
+    async (source) => {
+      const entered = deferred<void>();
+      const answer = deferred<Response>();
+      refreshAnswers(() => {
+        entered.resolve();
+        return answer.promise;
+      });
+      const revoked: unknown[] = [];
+      server.use(
+        http.post(`${ORIGIN}/api/v1/auth/logout`, async ({ request }) => {
+          revoked.push(await request.json());
+          return HttpResponse.json({});
+        }),
+      );
+      const { session, store, fromAnotherTab } = setUp('r1');
+      const refresh = session.ensureSignedIn();
+      await entered.promise;
+      if (source === 'local') await session.signOut();
+      else fromAnotherTab('session-1');
+      answer.resolve(HttpResponse.json({ ...TOKENS, refreshToken: 'r2' }));
+      expect(await refresh).toBe(false);
+      expect(store.getRefreshToken()).toBeUndefined();
+      expect(revoked).toContainEqual({ refreshToken: 'r2' });
+    },
+  );
+});
+
+it('notifies a real second tab after logout has removed the shared storage identity', async () => {
+  localStorage.clear();
+  server.use(http.post(`${ORIGIN}/api/v1/auth/logout`, () => HttpResponse.json({})));
+  const first = createTokenStore();
+  first.start(TOKENS);
+  const oldSessionId = first.getSessionId();
+  const second = createTokenStore();
+  second.save(TOKENS);
+  const { session: source } = setUp(undefined, { store: first });
+  const remote = setUp(undefined, { store: second });
+  await source.signOut();
+  remote.fromAnotherTab(oldSessionId);
+  expect(remote.signedOut).toHaveBeenCalledOnce();
+  expect(second.getAccessToken()).toBeUndefined();
+  localStorage.clear();
+});
+
+it('never replays an old account mutation using a replacement login', async () => {
+  const entered = deferred<void>();
+  const answer = deferred<Response>();
+  refreshAnswers(() => {
+    entered.resolve();
+    return answer.promise;
+  });
+  const attempts: (string | null)[] = [];
+  server.use(
+    http.delete(`${ORIGIN}/api/v1/events/old-event`, ({ request }) => {
+      attempts.push(request.headers.get('authorization'));
+      return attempts.length === 1
+        ? HttpResponse.json({ message: 'expired' }, { status: 401 })
+        : new HttpResponse(null, { status: 204 });
+    }),
+    http.post(`${ORIGIN}/api/v1/auth/logout`, () => HttpResponse.json({})),
+  );
+  const { session } = setUp();
+  session.start(TOKENS);
+  const pending = session.api.DELETE('/api/v1/events/{id}', {
+    params: { path: { id: 'old-event' } },
+  });
+  await entered.promise;
+  session.start({ ...TOKENS, accessToken: 'other-account', refreshToken: 'other-refresh' });
+  answer.resolve(
+    HttpResponse.json({
+      ...TOKENS,
+      accessToken: 'old-successor',
+      refreshToken: 'old-successor-refresh',
+    }),
+  );
+  const result = await pending;
+  expect(attempts).toEqual(['Bearer a1']);
+  expect(result.response.status).toBe(401);
 });

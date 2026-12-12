@@ -19,7 +19,8 @@ import { WhatsAppReceiptSweepService } from './whatsapp-receipt-sweep.service';
  * SalesPrivacySweepService is deliberately absent: it relies on database
  * batch locks, not Redis. HealthWatchService only reads.
  */
-interface Job { name: string; ttlSeconds: number; crontab: string }
+interface Job { name: string; ttlSeconds: number; crontab: string;
+}
 type SweepClass = new (...dependencies: never[]) => object;
 
 const SCHEDULE: Record<string, { crontab: string; intervalSeconds: number }> = {
@@ -47,7 +48,8 @@ function collaborator(): { calls: () => number; value: unknown } {
 function cronMethods(sweep: SweepClass): { method: string; cron: string }[] {
   return Object.getOwnPropertyNames(sweep.prototype).flatMap((method) => {
     const handler = (sweep.prototype as Record<string, unknown>)[method];
-    const options = typeof handler === 'function' ? Reflect.getMetadata(SCHEDULE_CRON_OPTIONS, handler) as { cronTime: string } | undefined : undefined;
+    const options = typeof handler === 'function' ? (Reflect.getMetadata(SCHEDULE_CRON_OPTIONS, handler) as { cronTime: string } | undefined)
+        : undefined;
     return options ? [{ method, cron: options.cronTime }] : [];
   });
 }
@@ -64,8 +66,8 @@ async function runSweep(sweep: SweepClass, method: string, isLockAcquired: boole
 const CASES = SWEEPS.flatMap((sweep) => cronMethods(sweep).map((entry) => ({ label: `${sweep.name}.${entry.method}`, sweep, ...entry })));
 
 describe('scheduled sweep locking', () => {
-  it('finds all eleven locked sweeps', () => {
-    expect(CASES).toHaveLength(11);
+  it('finds all twelve locked sweeps', () => {
+    expect(CASES).toHaveLength(12);
   });
 
   it.each(CASES)('$label does no work when another instance holds the lock', async ({ sweep, method }) => {

@@ -66,6 +66,10 @@ export async function eraseSubject(tx: Tx, email: string, now: Date, enquirySubj
   const { guests, addresses } = await findGuests(tx, email);
   const guestIds = guests.map((guest) => guest.id);
   const fileUrls = await signatureFiles(tx, guestIds);
+  const privateMedia = await tx.guestMedia.findMany({
+    where: { uploaderGuestId: { in: guestIds }, clearedAt: null },
+    select: { id: true },
+  });
   const buyerOrganizationIds = await organizationsSoldTo(tx, email);
 
   const ticketAttendeesAnonymised = await eraseAttendees(tx, { email, guestIds, now });
@@ -94,7 +98,8 @@ export async function eraseSubject(tx: Tx, email: string, now: Date, enquirySubj
       invitesWithdrawn,
       accountsClosed: closedUserId ? 1 : 0,
     },
-    afterwards: { guestIds, fileUrls, userId: closedUserId },
+    afterwards: { guestIds, fileUrls,
+      privateMediaIds: privateMedia.map((media) => media.id), userId: closedUserId },
   };
 }
 

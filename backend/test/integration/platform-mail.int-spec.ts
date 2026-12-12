@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { MessageChannel, MessageStatus, PrismaClient } from '@prisma/client';
+import { AccountMail } from '../../src/infra/auth/account-mail';
 import { AccountService } from '../../src/infra/auth/account.service';
 import { ConsoleTransport } from '../../src/modules/communications/channels/console.transport';
 import { MessageTransport } from '../../src/modules/communications/channels/message-channel';
@@ -75,6 +76,28 @@ describe('platform mail (integration)', () => {
     prisma.message.findFirst({ where: { toAddress }, orderBy: { createdAt: 'desc' } });
 
   describe('a password reset', () => {
+    it('admits one credential email for concurrent requests and keeps its token usable', async () => {
+      const user = await aUser();
+      await Promise.all(
+        Array.from({ length: 8 }, () => accounts.requestPasswordReset(user.email, 'hy')),
+      );
+      expect(await prisma.message.count({ where: { toAddress: user.email } })).toBe(1);
+      expect(
+        await prisma.verificationToken.count({ where: { userId: user.id, usedAt: null } }),
+      ).toBe(1);
+    });
+
+    it('does not dispatch a credential email after its token has been consumed', async () => {
+      const user = await aUser();
+      await accounts.requestPasswordReset(user.email, 'hy');
+      await prisma.verificationToken.updateMany({
+        where: { userId: user.id },
+        data: { usedAt: new Date() },
+      });
+      await communications.dispatchDue();
+      expect((await mailTo(user.email))?.status).toBe('CANCELLED');
+    });
+
     it('queues an email carrying the reset link', async () => {
       const user = await aUser();
 
@@ -156,6 +179,69 @@ describe('platform mail (integration)', () => {
 
       expect((await mailTo(user.email))?.status).toBe(MessageStatus.SUPPRESSED);
     });
+  });
+
+  it.each([
+    { hourly: 4, daily: 4, isAllowed: true },
+    { hourly: 5, daily: 5, isAllowed: false },
+    { hourly: 0, daily: 9, isAllowed: true },
+    { hourly: 0, daily: 10, isAllowed: false },
+  ])(
+    'shares recipient caps across purposes at $hourly/hour and $daily/day',
+    async ({ hourly, daily, isAllowed }) => {
+      const user = await aUser();
+      const now = Date.now();
+      await prisma.message.createMany({
+        data: Array.from({ length: daily }, (_, index) => ({
+          channel: MessageChannel.EMAIL,
+          toAddress: user.email,
+          body: 'Synthetic',
+          templateKey: index % 2 ? 'account.verify-email' : 'account.already-registered',
+          createdAt: new Date(now - (index < hourly ? 120_000 : 7_200_000)),
+        })),
+      });
+      const mail = new AccountMail(
+        prisma as unknown as PrismaService,
+        communications,
+        'https://aveline.test',
+      );
+      const result = await mail.issue(user.id, 'PASSWORD_RESET', 'hy');
+      expect(Boolean(result)).toBe(isAllowed);
+      expect(await prisma.verificationToken.count({ where: { userId: user.id } })).toBe(
+        isAllowed ? 1 : 0,
+      );
+    },
+  );
+
+  it('rolls back credential replacement and cancellation when the outbox write fails', async () => {
+    const user = await aUser();
+    const mail = new AccountMail(
+      prisma as unknown as PrismaService,
+      communications,
+      'https://aveline.test',
+    );
+    await mail.issue(user.id, 'PASSWORD_RESET', 'hy');
+    const original = await prisma.verificationToken.findFirstOrThrow({
+      where: { userId: user.id },
+    });
+    await prisma.message.updateMany({
+      where: { toAddress: user.email },
+      data: { createdAt: new Date(Date.now() - 120_000) },
+    });
+    const write = jest
+      .spyOn(communications, 'enqueueInTransaction')
+      .mockRejectedValueOnce(new Error('outbox unavailable'));
+    try {
+      expect(await mail.issue(user.id, 'PASSWORD_RESET', 'hy')).toBeUndefined();
+    } finally {
+      write.mockRestore();
+    }
+    expect(await prisma.verificationToken.findFirstOrThrow({ where: { userId: user.id } })).toEqual(
+      original,
+    );
+    expect(await prisma.message.count({ where: { toAddress: user.email, status: 'QUEUED' } })).toBe(
+      1,
+    );
   });
 
   describe('an email verification', () => {

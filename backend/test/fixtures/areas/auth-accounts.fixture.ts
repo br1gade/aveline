@@ -1,3 +1,4 @@
+import { MESSAGE_COPY } from '../../../src/seed/message-copy';
 import type { Server } from 'node:http';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -27,6 +28,13 @@ export function tokenFrom(body: unknown): string {
   const { devLink } = body as { devLink?: string };
   if (!devLink) throw new Error('expected a devLink outside production');
   return new URL(devLink).searchParams.get('token') ?? '';
+}
+
+/** Credential/outbox admission uses the same seeded platform copy as production. */
+export async function seedCredentialTemplates(prisma: PrismaClient): Promise<void> {
+  await prisma.messageTemplate.createMany({ data: MESSAGE_COPY
+    .filter((copy) => ['account.password-reset', 'account.verify-email'].includes(copy.key))
+    .map((copy) => ({ ...copy, organizationId: null })) });
 }
 
 /** Platform copy the invite flows render; without it the outbox write fails the invite. */

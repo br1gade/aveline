@@ -763,3 +763,30 @@ vendors, billing and sales modules beyond confirming the client does not call th
 | Reworded backend sentences | Every sentence the client recognises (checkout, ticket sales, orders, guests, seating, sending, venues, gallery) is still in the backend at `34ac1e6`. The reworded "sales" `400`s are staff enquiries, not ticket sales |
 | Organization selection (`X-Aveline-Organization-Id`), member management, enquiries, template versions (`templateVersionId`, `templateSetup`), the post-pilot plans | Not used. One membership stays the default, and no screen chooses a template version. Three things are not merely additive: the no-organization 403 now has `ORGANIZATION_ACCESS_DENIED` and a new message (the client no longer reads it); staff with no membership get a 409 from `GET /organizations/current`, which the client no longer reads; and an authored template's key-only choice is `409 TEMPLATE_PREVIEW_REQUIRED`. What each needs before its gate opens is in [ARCHITECTURE §12](ARCHITECTURE.md#12-not-yet-built) |
 | Ticketing | The services behind FR-62 to FR-69 are unchanged (`ticket-notifier.service.ts` changed in its recovery sweep only), so their stand-ins stay |
+
+26 November 2026 — FR-110(d/e) implemented and adopted: valid app-owned invoice
+and organization identity survives sign-in while bank query parameters are removed.
+Confirm/retry pin that organization explicitly and never select the newest invoice.
+Renew is an explicit quoted purchase; prepaid next-period dates are shown separately
+from the current period. Invoice retry preserves its intent. Automatic charging,
+bank acceptance, native-copy review and fiscal-document decisions remain separate.
+
+
+### Free-pilot build answers — 12 December 2026
+
+- **FR-162:** implemented recipient cooldown/rolling caps, atomic credential/outbox
+  replacement, pre-send validity and a separate account-mail allowance.
+- **FR-163:** implemented durable external cleanup, scheduled retry/lease fencing,
+  truthful pending completion and observability write fences/redaction tombstones.
+- **FR-165:** implemented controller fetch/restore, fresh volume selection,
+  independent journal replay, blocked startup and explicit acceptance.
+- **FR-164:** conditional existing-installation mail-copy upgrade remains deferred;
+  a fresh pilot seeds the current approved copy.
+- **FR-166:** still requires actual-host proxy/SSR load acceptance.
+- **FR-9 / FR-42 / BQ-1–3, built-in pilot portion:** backend supplies explicit
+  classic/minimal palette roles and the client renders them. The user approved
+  four bundled Noto fonts; retired legacy font values no longer pass new edits.
+  Unknown legacy layouts and authored publication have separate gates.
+
+These answers supersede older open-item descriptions above; none constitutes
+real-provider, staging or production-host acceptance.

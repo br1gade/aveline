@@ -1,3 +1,4 @@
+import { legacyFonts, presentedTheme } from './pilot-theme';
 import { readTemplateDefaultMedia } from './templates/template-materialization';
 import { projectTemplateAssetPaths } from './templates/template-asset-paths';
 import { pinnedTemplate } from './templates/template-content';
@@ -90,7 +91,7 @@ export class DraftReaderService {
     const defaults = await readTemplateDefaultMedia(this.prisma, { invitationId: draft.id, versionId: draft.templateVersionId });
     const blocks = draft.blocks.map((block) => ({
       ...block,
-      media: block.assetIds.length ? block.assetIds.flatMap((id) => media.get(id) ?? []) : defaults.media.get(block.type) ?? [],
+      media: block.assetIds.length ? block.assetIds.flatMap((id) => media.get(id) ?? []) : (defaults.media.get(block.type) ?? []),
     }));
 
     return projectTemplateAssetPaths({
@@ -99,12 +100,12 @@ export class DraftReaderService {
       firstPublishedAt: draft.firstPublishedAt, lifetimeDays: draft.lifetimeDays, lifetimeSource: draft.lifetimeSource,
       lifetimePlanKey: draft.lifetimePlanKey, expiresAt: draft.expiresAt, isExpired: hasInvitationExpired(draft),
       event: { ...draft.event, venues: undefined },
-      template: { key: draft.template.key, name: draft.template.name, allowedFonts: draft.template.allowedFonts, palettes: draft.template.palettes, supportedBlocks: draft.template.supportedBlocks, blockVariants: draft.template.blockVariants, versionId: draft.templateVersion.id, versionNumber: draft.templateVersion.versionNumber },
+      template: { key: draft.template.key, name: draft.template.name, allowedFonts: legacyFonts(draft.templateVersion), palettes: draft.template.palettes, supportedBlocks: draft.template.supportedBlocks, blockVariants: draft.template.blockVariants, versionId: draft.templateVersion.id, versionNumber: draft.templateVersion.versionNumber },
       designRevision: String(draft.designRevision),
       theme: draft.theme,
       rsvpFields: Object.fromEntries(BUILT_IN_FIELDS.map((field) => [field, fieldOf(draft.rsvpFields, field)])),
       // What the page actually renders with: the template's defaults under the host's choices.
-      effectiveTheme: { ...asRecord(draft.template.defaultTheme), ...asRecord(draft.theme) },
+      effectiveTheme: presentedTheme(draft.templateVersion, { ...asRecord(draft.template.defaultTheme), ...asRecord(draft.theme) }),
       coverUrl: firstMediaUrl(blocks, BlockType.HERO),
       musicUrl: firstMediaUrl(blocks, BlockType.MUSIC),
       blocks,

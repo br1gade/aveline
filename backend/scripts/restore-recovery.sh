@@ -32,8 +32,8 @@ echo "This replaces database '$POSTGRES_DB' on '$POSTGRES_HOST' and fills the fr
 if [ "${NODE_ENV:-}" = test ] && [ "${RESTORE_DISPOSABLE:-}" = true ]; then
   case "$POSTGRES_DB" in *_test|*_test_*) ;; *) echo 'Automated restore requires a disposable *_test database' >&2; exit 1;; esac
 else
-  printf 'Type the database name to confirm: '
-  read -r confirmed
+  if [ -n "${RESTORE_DATABASE_CONFIRMATION:-}" ]; then confirmed=$RESTORE_DATABASE_CONFIRMATION
+  else printf 'Type the database name to confirm: '; read -r confirmed; fi
   [ "$confirmed" = "$POSTGRES_DB" ] || { echo 'Aborted' >&2; exit 1; }
 fi
 work=$(mktemp -d)

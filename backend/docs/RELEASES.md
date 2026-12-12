@@ -118,3 +118,10 @@ Official platform references: [Compose raw env files](https://docs.docker.com/re
 Not yet completed: release/deploy Actions execution, actual reviewer/secret/registry setup,
 provisioning, external alerting and remote restore/production acceptance.
 Multi-host orchestration and zero-downtime rollout remain outside this stack.
+
+
+Free-pilot release update (12 December 2026): publishing now depends on both
+reusable backend and frontend verification workflows for the same revision.
+Deploy the coordinated Noto-theme client/backend change with reader floor 6.
+Recovery acceptance records the exact API, backup and web images used for
+migration/replay; old release state cannot silently select another candidate.

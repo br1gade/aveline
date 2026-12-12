@@ -28,7 +28,83 @@ describe('durable shared email budget', () => {
     const quota = new EmailQuotaService(prisma as unknown as PrismaService);
     const reservations = await Promise.all(Array.from({ length: 10 }, () => quota.reserve()));
     expect(reservations.filter((next) => next === null)).toHaveLength(1);
-    expect((await prisma.emailSendQuota.findUniqueOrThrow({ where: { scope: 'email' } })).usedToday).toBe(1);
+    expect((await prisma.emailSendQuota.findUniqueOrThrow({ where: { scope: 'email' } })).usedToday,
+    ).toBe(1);
+  });
+
+  it('keeps invitation capacity when the account-mail allowance is exhausted', async () => {
+    process.env.EMAIL_SENDS_PER_MINUTE = '600';
+    process.env.EMAIL_SENDS_PER_DAY = '3';
+    process.env.EMAIL_SEND_BURST = '3';
+    const data = ['account.password-reset', 'account.verify-email', 'invitation.send'].map(
+      (templateKey) => ({
+        channel: MessageChannel.EMAIL,
+        toAddress: `${templateKey}@example.test`,
+        templateKey,
+        body: 'Synthetic',
+        priority: templateKey.startsWith('account.') ? 10 : 0,
+      }),
+    );
+    await prisma.message.createMany({ data });
+    const send = jest.fn().mockResolvedValue({ isDelivered: false });
+    const database = prisma as unknown as PrismaService;
+    await new CommunicationsService(
+      database,
+      new Map([[MessageChannel.EMAIL, { channel: MessageChannel.EMAIL, send }]]),
+      new SuppressionService(database),
+    ).dispatchDue();
+    expect(
+      await prisma.message.count({
+        where: { status: 'SENT', templateKey: { startsWith: 'account.' } },
+      }),
+    ).toBe(1);
+    expect(
+      await prisma.message.count({ where: { status: 'SENT', templateKey: 'invitation.send' } }),
+    ).toBe(1);
+    expect(await prisma.message.count({ where: { status: 'QUEUED', attempts: 0 } })).toBe(1);
+  });
+
+  it('defers a failed credential check without starving invitations or spending allowance', async () => {
+    process.env.EMAIL_SENDS_PER_MINUTE = '600';
+    process.env.EMAIL_SEND_BURST = '3';
+    const blocked = await prisma.message.create({
+      data: {
+        channel: 'EMAIL',
+        toAddress: 'account@example.test',
+        body: 'Synthetic',
+        templateKey: 'account.password-reset',
+        priority: 10,
+      },
+    });
+    const invitation = await prisma.message.create({
+      data: {
+        channel: 'EMAIL',
+        toAddress: 'guest@example.test',
+        body: 'Synthetic',
+        templateKey: 'invitation.send',
+      },
+    });
+    const send = jest.fn().mockResolvedValue({ isDelivered: false });
+    const database = prisma as unknown as PrismaService;
+    const communications = new CommunicationsService(
+      database,
+      new Map([[MessageChannel.EMAIL, { channel: MessageChannel.EMAIL, send }]]),
+      new SuppressionService(database),
+    );
+    communications.checkBeforeSending('account.password-reset', () =>
+      Promise.reject(new Error('credential store unavailable')),
+    );
+    await expect(communications.dispatchDue()).resolves.toMatchObject({ sent: 1, retrying: 1 });
+    expect(await prisma.message.findUniqueOrThrow({ where: { id: blocked.id } })).toMatchObject({
+      status: 'QUEUED',
+      attempts: 0,
+    });
+    expect(await prisma.message.findUniqueOrThrow({ where: { id: invitation.id } })).toMatchObject({
+      status: 'SENT',
+    });
+    expect(
+      (await prisma.emailSendQuota.findUniqueOrThrow({ where: { scope: 'email' } })).usedToday,
+    ).toBe(1);
   });
 
   it('retains the budget when the dispatcher is reconstructed', async () => {

@@ -57,7 +57,7 @@ describe('Invitation design (e2e)', () => {
     await reviseTemplateFixture(prisma, {
       where: { key: 'test-template' },
       data: {
-        allowedFonts: ['Inter', 'Noto Serif Armenian'],
+        allowedFonts: ['Noto Sans Armenian', 'Noto Serif Armenian'],
         palettes: [
           { name: 'blush', colors: ['#f5e1e0', '#b76e79'] },
           { name: 'olive', colors: ['#3f4b3b'] },
@@ -103,7 +103,7 @@ describe('Invitation design (e2e)', () => {
         .expect(200);
 
       expect(body[0]).toMatchObject({ key: 'test-template' });
-      expect(body[0].allowedFonts).toContain('Inter');
+      expect(body[0].allowedFonts).toContain('Noto Sans Armenian');
       expect(body[0].supportedBlocks).toEqual([BlockType.HERO, BlockType.RSVP]);
       expect(body[0].blockVariants).toEqual({ HERO: ['full-bleed', 'split'], RSVP: ['split', 'stacked'] });
       expect(body[0]).toMatchObject({ provenance: 'SEED_RELEASE', requiresAdoptionPreview: true });
@@ -161,7 +161,7 @@ describe('Invitation design (e2e)', () => {
         const { slug, authorization } = await designer();
         await editBlock(slug, authorization, 'HERO', { variant: 'split' }).expect(200);
         await prisma.designTemplate.create({
-          data: { key: 'plain', name: 'Plain', allowedFonts: ['Inter'], supportedBlocks: [BlockType.HERO, BlockType.RSVP], blockVariants: { HERO: ['full-bleed'] } },
+          data: { key: 'plain', name: 'Plain', allowedFonts: ['Noto Sans Armenian'], supportedBlocks: [BlockType.HERO, BlockType.RSVP], blockVariants: { HERO: ['full-bleed'] } },
         });
 
         await http().post(`/api/v1/invitations/${slug}/template`).set('Authorization', authorization).send({ templateKey: 'plain' }).expect(201);
@@ -199,9 +199,9 @@ describe('Invitation design (e2e)', () => {
         data: {
           key: 'minimal',
           name: 'Minimal',
-          allowedFonts: ['Inter'],
+          allowedFonts: ['Noto Sans Armenian'],
           supportedBlocks: [BlockType.HERO],
-          defaultTheme: { bodyFont: 'Inter' },
+          defaultTheme: { bodyFont: 'Noto Sans Armenian' },
         },
       });
 
@@ -271,9 +271,9 @@ describe('Invitation design (e2e)', () => {
       const { slug, authorization } = await designer();
       await patchTheme(slug, authorization, { palette: 'blush' }).expect(200);
 
-      const { body } = await patchTheme(slug, authorization, { bodyFont: 'Inter' }).expect(200);
+      const { body } = await patchTheme(slug, authorization, { bodyFont: 'Noto Sans Armenian' }).expect(200);
 
-      expect(body.theme).toMatchObject({ palette: 'blush', bodyFont: 'Inter' });
+      expect(body.theme).toMatchObject({ palette: 'blush', bodyFont: 'Noto Sans Armenian' });
     });
 
     it('reports every problem at once', async () => {

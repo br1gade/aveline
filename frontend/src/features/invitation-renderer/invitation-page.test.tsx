@@ -44,6 +44,26 @@ afterEach(() => {
 });
 
 describe('InvitationPage', () => {
+  it('renders resolved palette roles and the chosen bundled fonts on the invitation', () => {
+    const invitation = {
+      ...invitationFixture(),
+      resolvedTheme: {
+        headingFont: 'Noto Sans Armenian',
+        bodyFont: 'Noto Serif Armenian',
+        palette: {
+          name: 'sage',
+          roles: { background: '#EDF1EA', accent: '#7A8B74', text: '#2E2A26' },
+        },
+      },
+    };
+    const { container } = renderPage({ invitation });
+    const themed = container.querySelector('[data-invitation-theme]');
+    expect(themed).toHaveAttribute('data-palette', 'sage');
+    expect(themed).toHaveStyle('--inv-surface: #EDF1EA');
+    expect(themed).toHaveStyle('--inv-text: #2E2A26');
+    expect(themed?.getAttribute('style')).toContain('Noto Sans Armenian Variable');
+  });
+
   it('has one h1, the hosts, and renders the blocks in the order given', () => {
     const invitation = invitationFixture({
       blocks: [

@@ -5,8 +5,7 @@ import { normalizeAddress } from './address-form';
 import { isUniqueViolation } from '../../common/prisma-errors';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { MessageChannel, MessageStatus, Prisma,
-  SuppressionReason,
-} from '@prisma/client';
+  SuppressionReason } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   MAX_DELIVERY_ATTEMPTS,
@@ -23,7 +22,9 @@ import { renderTemplate } from './message-renderer';
 import { mailLocale } from './mail-locale';
 import { appPage } from '../../common/app-url';
 import { unsubscribeSecret, unsubscribeUrlFor } from './email-unsubscribe';
-import { EmailQuotaService, EmailQuotaWaitError } from './email-quota.service';
+import {
+  AccountEmailQuotaWaitError,
+  EmailQuotaService, EmailQuotaWaitError } from './email-quota.service';
 
 export interface EnqueueParams {
   /** Null for platform mail — a reset link, a verification, an org invite. */
@@ -78,7 +79,10 @@ const STRANDED_AFTER_MS = 15 * 60 * 1000;
 type DueMessage = Prisma.MessageGetPayload<object>;
 
 /** Whether a queued message still says something true, asked just before it is sent. */
-export type StillWanted = (message: { id?: string; guestId: string | null; eventId: string | null; toAddress: string }) => Promise<boolean>;
+export type StillWanted = (message: { id?: string;
+  dedupeKey?: string | null;
+  guestId: string | null; eventId: string | null; toAddress: string;
+}) => Promise<boolean>;
 
 @Injectable()
 export class CommunicationsService {
@@ -249,14 +253,47 @@ export class CommunicationsService {
     // Budget infrastructure failures must reach the sweep monitor. No claim
     // or delivery attempt happens until a durable allowance is available.
     if (message.channel === MessageChannel.EMAIL) {
-      const retryAt = await this.emailQuota.reserve();
+      const preflight = await this.checkEmail(message);
+      if (preflight !== 'READY') return preflight === 'DEFERRED' ? 'RETRYING' : 'TAKEN';
+      try {
+        const retryAt = await this.emailQuota.reserve(message.templateKey);
       if (retryAt) return new EmailQuotaWaitError(retryAt);
+      } catch (error) {
+        if (!(error instanceof AccountEmailQuotaWaitError)) throw error;
+        await this.prisma.message.updateMany({
+          where: { id: message.id, status: MessageStatus.QUEUED },
+          data: { scheduledFor: error.retryAt },
+        });
+        return 'RETRYING';
+      }
     }
     try { return await this.dispatchOne(message); }
     catch (error) {
       if (error instanceof SentButUnrecordedError) return this.leaveSent(error);
       return this.requeueAfterError(message.id, error);
     }
+  }
+
+  private async checkEmail(message: DueMessage): Promise<'READY' | 'CANCELLED' | 'DEFERRED'> {
+    let isWanted: boolean;
+    try {
+      isWanted = await this.isStillWanted(message);
+    } catch {
+      await this.prisma.message.updateMany({
+        where: { id: message.id, status: MessageStatus.QUEUED },
+        data: {
+          scheduledFor: new Date(Date.now() + 60_000),
+          failureReason: 'Pre-send check unavailable',
+        },
+      });
+      return 'DEFERRED';
+    }
+    if (isWanted) return 'READY';
+    await this.prisma.message.updateMany({
+      where: { id: message.id, status: MessageStatus.QUEUED },
+      data: { status: MessageStatus.CANCELLED, failureReason: 'No longer applied when it was due to be sent' },
+    });
+    return 'CANCELLED';
   }
 
   private async dispatchOne(message: DueMessage): Promise<DispatchOutcome> {
@@ -550,8 +587,7 @@ export class CommunicationsService {
   private async loadTemplate(
     organizationId: string | null,
     key: string,
-    channel: MessageChannel,
-  ) {
+    channel: MessageChannel) {
     const found = await this.prisma.messageTemplate.findFirst({
       where: {
         key,
@@ -591,7 +627,8 @@ function messageCopyForDelivery(message: {
 /** A message as it is stored: rendered now, so what was sent stays knowable after the copy changes. */
 function messageData(
   params: EnqueueParams,
-  template: { subject: Prisma.JsonValue; body: Prisma.JsonValue; providerTemplate: string | null; providerParams: string[] },
+  template: { subject: Prisma.JsonValue; body: Prisma.JsonValue; providerTemplate: string | null; providerParams: string[];
+  },
   isSuppressed: boolean,
 ): Prisma.MessageUncheckedCreateInput {
   const locale = mailLocale(template.body, params.locale, params.eventLocale);
@@ -624,7 +661,8 @@ function messageData(
 }
 
 /** A suppressed recipient is recorded as such instead of being queued. */
-function queueState(isSuppressed: boolean): { status: MessageStatus; failureReason: string | null } {
+function queueState(isSuppressed: boolean): { status: MessageStatus; failureReason: string | null;
+} {
   return isSuppressed
     ? { status: MessageStatus.SUPPRESSED, failureReason: 'Recipient is suppressed' }
     : { status: MessageStatus.QUEUED, failureReason: null };

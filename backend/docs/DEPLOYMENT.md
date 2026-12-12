@@ -290,3 +290,49 @@ change does not terminate running processes. Deploy only revision-5-compatible
 images; retain schema and floor on rollback. `seed:production` remains required
 for translated plan copy and the non-tax payment notice. Live bank acceptance,
 mail delivery, certification and fiscal decisions remain separate launch gates.
+
+
+## Free-pilot safety release — 12 December 2026
+
+Deploy backend and frontend together. Migration `20261210190000_free_pilot_safety`
+adds durable external erasure plans and raises the runtime reader floor to **6**;
+exclude older writers. A fresh pilot needs no historical-data reconciliation.
+Before upgrading an existing installation, resolve any already-applied erasures
+without frozen cleanup targets; their lost target lists cannot be reconstructed
+safely. Existing customized platform mail copy is still preserved by the fill
+seed; approved copy upgrades remain a separate existing-installation task.
+
+After configuring a Telegram bot and the public HTTPS origin, explicitly run
+`node backend/scripts/ops.mjs telegram-register --directory PROFILE --confirm PROJECT`.
+This verifies the configured bot username and registers the authenticated webhook;
+it does not send guest messages or discard pending updates.
+
+For an off-host recovery drill, use the pinned API/backup/web images from the
+reviewed candidate and the independently preserved latest privacy journal:
+
+```bash
+node backend/scripts/ops.mjs fetch-recovery --directory PROFILE --confirm PROJECT --run-id RUN_ID
+node backend/scripts/ops.mjs stop-for-restore --directory PROFILE --confirm PROJECT
+node backend/scripts/ops.mjs restore --directory PROFILE --confirm PROJECT --run-id RUN_ID --confirm-db DATABASE --latest-verified --sequence N
+node backend/scripts/ops.mjs restore-accept --directory PROFILE --confirm PROJECT --run-id RUN_ID
+```
+
+Pass `--image DIGEST --backup-image DIGEST --web-image DIGEST` when the intended
+candidate differs from the recorded release. Restore refuses live writers,
+wrong project/database/architecture, unverified journal evidence and pending
+capture-resume state. It selects fresh PostgreSQL/Garage volumes, preserves old
+volumes and the independent journal, restores database/media identity, migrates
+and replays the latest journal. Current external-service credentials, Mongo
+configuration and public origins are retained. The original private profile and
+recovery history are retained for review. Nothing automatically restarts writers.
+A failure leaves recovery blocked; after investigation, `restore --retry` with the
+same run ID/evidence starts again into fresh volumes. Accept only after inspecting
+the recovered data. Acceptance binds the next default deployment to the candidate
+images used for restore; an explicit reviewed `apply` is still required.
+
+Actual-host remote recovery, camera, proxy/SSR load and real delivery acceptance
+remain required after provisioning. Local tests do not stand in for them.
+
+Recovery also stops the nonpersistent Redis service before restoring Postgres.
+The next explicit apply rebuilds caches, rate-limit counters and job locks;
+no invitation cache from the discarded database timeline is reused.

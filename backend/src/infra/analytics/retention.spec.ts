@@ -1,3 +1,4 @@
+import { ObservabilityPrivacy } from './observability-privacy';
 import { ANALYTICS_COLLECTION, AnalyticsService, VIEW_RETENTION_SECONDS } from './analytics.service';
 import { MongoConnection } from './mongo-connection';
 import { AUDIT_COLLECTION, AUDIT_RETENTION_SECONDS, AuditService } from '../audit/audit.service';
@@ -22,7 +23,7 @@ describe('Mongo retention', () => {
   it('expires invitation views after thirteen months', async () => {
     const { connection, created } = connectionRecording();
 
-    await new AnalyticsService(connection, true, 300).ensureIndexes();
+    await new AnalyticsService(connection, true, 300, {} as ObservabilityPrivacy).ensureIndexes();
 
     expect(VIEW_RETENTION_SECONDS).toBe(395 * 86_400);
     expect(created).toContainEqual({ collection: ANALYTICS_COLLECTION, key: { at: 1 }, options: { expireAfterSeconds: VIEW_RETENTION_SECONDS } });
@@ -31,7 +32,7 @@ describe('Mongo retention', () => {
   it('expires the audit trail after two years, and indexes it the way it is read', async () => {
     const { connection, created } = connectionRecording();
 
-    await new AuditService(connection).ensureIndexes();
+    await new AuditService(connection, {} as ObservabilityPrivacy).ensureIndexes();
 
     expect(AUDIT_RETENTION_SECONDS).toBe(730 * 86_400);
     expect(created).toContainEqual({ collection: AUDIT_COLLECTION, key: { eventId: 1, at: -1 }, options: undefined });

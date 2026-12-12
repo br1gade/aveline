@@ -39,7 +39,8 @@ describe('Erasure (integration)', () => {
     prisma = testPrisma();
     service = new PrivacyService(
       prisma as unknown as PrismaService,
-      { removeByUrl: (url: string) => Promise.resolve(void removedFiles.push(url)) } as unknown as StorageService,
+      {
+        removeByUrlStrict: (url: string) => Promise.resolve(void removedFiles.push(url)) } as unknown as StorageService,
       { forgetPerson: (person: { email: string; userId: string | null }) => Promise.resolve(void forgottenPeople.push(person)) } as unknown as AuditService,
       { forgetGuests: (ids: string[]) => Promise.resolve(void forgottenGuests.push(ids)) } as unknown as AnalyticsService,
     );
@@ -312,6 +313,47 @@ describe('Erasure (integration)', () => {
     expect(removedFiles).toEqual(['https://files.test/signature-of-ani.png']);
     expect(forgottenPeople).toEqual([{ email: ADDRESS, userId }]);
     expect(forgottenGuests).toEqual([[guestId]]);
+  });
+
+  it('keeps failed external cleanup pending and resumes its frozen targets after reconstruction', async () => {
+    const { guestId, userId } = await personEverywhere();
+    const remove = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('storage unavailable'))
+      .mockResolvedValue(undefined);
+    const audit = jest.fn().mockResolvedValue(undefined);
+    const analytics = jest.fn().mockResolvedValue(undefined);
+    const reconstruct = () =>
+      new PrivacyService(
+        prisma as unknown as PrismaService,
+        { removeByUrlStrict: remove, removeByUrl: remove } as unknown as StorageService,
+        { forgetPerson: audit } as unknown as AuditService,
+        { forgetGuests: analytics } as unknown as AnalyticsService,
+      );
+    const request = await prisma.dataSubjectRequest.create({
+      data: {
+        kind: 'ERASURE',
+        subjectEmail: ADDRESS,
+        status: 'IN_PROGRESS',
+        dueAt: new Date(Date.now() + 86_400_000),
+      },
+    });
+    const first = await reconstruct().fulfil(request.id, 'staff-user');
+    expect(first).toMatchObject({ recoveryPending: true, guestsAnonymised: 1 });
+    expect(
+      (await prisma.dataSubjectRequest.findUniqueOrThrow({ where: { id: request.id } })).status,
+    ).toBe('IN_PROGRESS');
+    expect(audit).toHaveBeenCalledWith({ email: ADDRESS, userId });
+    expect(analytics).toHaveBeenCalledWith([guestId]);
+    const resumed = await reconstruct().fulfil(request.id, 'staff-user');
+    expect(resumed).toMatchObject({ guestsAnonymised: 1 });
+    expect(remove.mock.calls).toEqual([
+      ['https://files.test/signature-of-ani.png'],
+      ['https://files.test/signature-of-ani.png'],
+    ]);
+    expect(
+      (await prisma.dataSubjectRequest.findUniqueOrThrow({ where: { id: request.id } })).status,
+    ).toBe('COMPLETED');
   });
 
   // D15: deleting a complaint let them be written to again; keeping it kept the address.

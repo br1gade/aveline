@@ -1,0 +1,50 @@
+/* Invitation choices are scoped; the organizer app keeps its brand theme. */
+[data-invitation-theme] {
+  --surface: var(--inv-surface);
+  --surface-raised: var(--inv-surface);
+  --surface-sunken: var(--inv-surface);
+  --text: var(--inv-text);
+  --text-muted: var(--inv-muted);
+  --heading: var(--inv-text);
+  --label: var(--inv-text);
+  --ornament: var(--inv-accent);
+  --hairline: var(--inv-accent);
+  --control-edge: var(--inv-text);
+  --action: var(--inv-text);
+  --action-text: var(--inv-surface);
+  --action-hover: var(--inv-text);
+  --action-pressed: var(--inv-text);
+  --focus: var(--inv-text);
+}
+[data-invitation-theme] [data-theme='bordeaux']:not([data-photo-cover]) {
+  --surface: var(--inv-text);
+  --surface-raised: var(--inv-text);
+  --surface-sunken: var(--inv-text);
+  --text: var(--inv-surface);
+  --text-muted: var(--inv-surface);
+  --heading: var(--inv-surface);
+  --label: var(--inv-surface);
+  --ornament: var(--inv-accent);
+  --hairline: var(--inv-accent);
+  --control-edge: var(--inv-surface);
+  --action: var(--inv-surface);
+  --action-text: var(--inv-text);
+  --action-hover: var(--inv-surface);
+  --action-pressed: var(--inv-surface);
+  --focus: var(--inv-surface);
+}
+/* Photos have arbitrary colors: retain the reviewed dark overlay and light type. */
+[data-invitation-theme] [data-photo-cover] {
+  --text: var(--ivory);
+  --heading: var(--ivory);
+  --text-muted: var(--ivory);
+  --label: var(--ivory);
+  --action: var(--ivory);
+  --action-text: var(--brand-burgundy);
+}
+
+/* Reply cards keep the reviewed light surfaces and contrast, including on dark invitations. */
+[data-invitation-theme] [data-theme='ivory'] {
+  --family-serif: var(--inv-heading-font);
+  --family-sans: var(--inv-body-font);
+}

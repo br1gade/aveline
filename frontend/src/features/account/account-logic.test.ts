@@ -97,8 +97,16 @@ afterAll(() => server.close());
 
 function memoryStore(): TokenStore {
   let access: string | undefined;
+  let generation = 1;
+  let sessionId: string | undefined = 'session-1';
   let refresh: string | undefined;
   return {
+    getSessionId: () => sessionId,
+    start(pair) {
+      sessionId = `session-${++generation}`;
+      access = pair.accessToken;
+      refresh = pair.refreshToken;
+    },
     getAccessToken: () => access,
     getRefreshToken: () => refresh,
     save(pair) {
@@ -106,6 +114,7 @@ function memoryStore(): TokenStore {
       refresh = pair.refreshToken;
     },
     clear() {
+      sessionId = undefined;
       access = undefined;
       refresh = undefined;
     },

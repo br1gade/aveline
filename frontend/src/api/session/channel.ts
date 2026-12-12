@@ -5,19 +5,29 @@
 const CHANNEL = 'aveline-session';
 
 export interface SessionChannel {
-  announceLogout(): void;
-  onLogout(listener: () => void): () => void;
+  announceLogout(sessionId: string | undefined): void;
+  onLogout(listener: (sessionId: string | undefined) => void): () => void;
 }
 
 export function createSessionChannel(): SessionChannel {
   const channel =
     typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(CHANNEL);
   return {
-    announceLogout: () => channel?.postMessage('logout'),
+    announceLogout: (sessionId) => channel?.postMessage({ type: 'logout', sessionId }),
     onLogout(listener) {
-      const handle = (event: MessageEvent) => {
-        if (event.data === 'logout') {
-          listener();
+      const handle = (event: MessageEvent<unknown>) => {
+        if (
+          !event.data ||
+          typeof event.data !== 'object' ||
+          !('type' in event.data) ||
+          !('sessionId' in event.data)
+        )
+          return;
+        if (
+          event.data?.type === 'logout' &&
+          (typeof event.data.sessionId === 'string' || event.data.sessionId === undefined)
+        ) {
+          listener(event.data.sessionId);
         }
       };
       channel?.addEventListener('message', handle);

@@ -1,3 +1,4 @@
+import { legacyFonts, legacyPaletteTheme, presentedTheme } from '../design/pilot-theme';
 import { AuthoredTemplateVersion, resolvedTemplateTheme } from '../design/templates/resolved-template-theme';
 import { BlockType, DesignTemplate, Event, Invitation, InvitationBlock, MediaAsset, RsvpQuestion, TimelineEntry, Venue } from '@prisma/client';
 import { translatedField } from '../../common/field-translations';
@@ -6,12 +7,14 @@ import { fieldsForPage } from '../rsvp/rsvp-fields';
 
 export type ContentMedia = Pick<MediaAsset, 'id' | 'url' | 'kind' | 'altText' | 'width' | 'height' | 'variants'>;
 type ContentBlock = Pick<InvitationBlock, 'type' | 'sortOrder' | 'variant' | 'settings' | 'content' | 'assetIds'>;
-type ContentVenue = Pick<Venue, 'id' | 'role' | 'name' | 'address' | 'translations' | 'latitude' | 'longitude' | 'mapUrl' | 'arriveAt'>;
-type ContentEvent = Pick<Event, 'type' | 'title' | 'hostsLabel' | 'translations' | 'startsAt' | 'endsAt' | 'timezone' | 'sideALabel' | 'sideBLabel' | 'locales' | 'defaultLocale'> & {
+type ContentVenue = Pick<Venue,
+  | 'id' | 'role' | 'name' | 'address' | 'translations' | 'latitude' | 'longitude' | 'mapUrl' | 'arriveAt'>;
+type ContentEvent = Pick<Event,
+  | 'type' | 'title' | 'hostsLabel' | 'translations' | 'startsAt' | 'endsAt' | 'timezone' | 'sideALabel' | 'sideBLabel' | 'locales' | 'defaultLocale'> & {
   venues: ContentVenue[];
   timeline: Pick<TimelineEntry, 'label' | 'occursAt' | 'venueId'>[];
 };
-export type ContentTemplate = Pick<DesignTemplate, 'id' | 'key' | 'allowedFonts' | 'defaultTheme' | 'supportedBlocks' | 'blockVariants'>;
+export type ContentTemplate = Pick<DesignTemplate, 'id' | 'key' | 'allowedFonts' | 'defaultTheme' | 'supportedBlocks' | 'blockVariants'> & { palettes?: DesignTemplate['palettes'] };
 export type InvitationContent = Pick<Invitation, 'slug' | 'status' | 'expiresAt' | 'theme' | 'rsvpFields'> & {
   template: ContentTemplate;
   templateVersion?: AuthoredTemplateVersion;
@@ -28,13 +31,22 @@ export function buildInvitationContent(invitation: InvitationContent, requestedL
   const { event } = invitation;
   const locale = negotiateLocale(requestedLocale, event.locales, event.defaultLocale);
   const translate: Translate = (content) => resolveTranslation(content, locale, event.defaultLocale);
+  const version: { provenance?: string } = invitation.templateVersion ?? {};
+  const theme = presentedTheme(version, {
+    ...asRecord(invitation.template.defaultTheme),
+    ...asRecord(invitation.theme),
+  });
   return {
     slug: invitation.slug,
     isAcceptingResponses: invitation.status === 'PUBLISHED' && (invitation.expiresAt === null || invitation.expiresAt > new Date()),
     template: invitation.template.key,
-    theme: { ...asRecord(invitation.template.defaultTheme), ...asRecord(invitation.theme) },
-    allowedFonts: invitation.template.allowedFonts,
-    ...resolvedTemplateTheme(invitation.templateVersion, { ...asRecord(invitation.template.defaultTheme), ...asRecord(invitation.theme) }),
+    theme,
+    allowedFonts: legacyFonts({ ...version,
+    allowedFonts: invitation.template.allowedFonts }),
+    ...(version.provenance !== 'AUTHORED'
+      ? { resolvedTheme: legacyPaletteTheme(invitation.template, theme) }
+      : {}),
+    ...resolvedTemplateTheme(invitation.templateVersion, theme),
     musicUrl: firstMediaUrl(invitation, BlockType.MUSIC),
     coverUrl: firstMediaUrl(invitation, BlockType.HERO),
     locale, availableLocales: event.locales,
@@ -82,7 +94,7 @@ function hydrateBlock(type: BlockType, invitation: InvitationContent, translate:
 }
 
 function mediaFor(block: ContentBlock, media: Map<string, ContentMedia>, translate: Translate, defaults?: Map<BlockType, ContentMedia[]>) {
-  const assets = block.assetIds.length ? block.assetIds.flatMap((id) => media.get(id) ?? []) : defaults?.get(block.type) ?? [];
+  const assets = block.assetIds.length ? block.assetIds.flatMap((id) => media.get(id) ?? []) : (defaults?.get(block.type) ?? []);
   return assets.map((asset) => ({ id: asset.id, url: asset.url, kind: asset.kind, altText: translate<string>(asset.altText),
     width: asset.width, height: asset.height, variants: asset.variants }));
 }
@@ -93,7 +105,8 @@ function firstMediaUrl(invitation: InvitationContent, type: BlockType): string |
   return defaultMediaUrl(invitation, block, type);
 }
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>)
+    : {};
 }
 
 function defaultMediaUrl(invitation: InvitationContent, block: ContentBlock | undefined, type: BlockType): string | null {

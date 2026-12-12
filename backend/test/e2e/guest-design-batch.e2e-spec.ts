@@ -298,7 +298,7 @@ describe('Guest corrections and invitation improvements (e2e)', () => {
       await prisma.timelineEntry.create({ data: { eventId, label: { en: 'Secret instructions' }, occursAt: new Date(), isInternal: true } });
       const { body, headers } = await http().get(`/api/v1/invitations/${slug}/template-preview`).set('Authorization', authorization)
         .query({ locale: 'fr' }).expect(200);
-      expect(body).toMatchObject({ locale: 'fr', theme: { headingFont: 'Inter' }, coverUrl: null });
+      expect(body).toMatchObject({ locale: 'fr', theme: { headingFont: 'Noto Sans Armenian' }, coverUrl: null });
       expect(body.blocks[0].media).toEqual([]);
       expect((body.blocks as { type: string; data: unknown }[]).find((block) => block.type === 'VENUE')?.data)
         .toEqual([expect.objectContaining({ name: 'Fixture Hall' })]);

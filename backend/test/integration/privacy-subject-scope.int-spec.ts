@@ -19,7 +19,7 @@ describe('verified privacy scope at execution', () => {
   let privacy: EnquiryPrivacyService;
   let enquiries: EnquiriesService;
   let service: PrivacyService;
-  const storage = { removeByUrl: jest.fn().mockResolvedValue(undefined) };
+  const storage = { removeByUrlStrict: jest.fn().mockResolvedValue(undefined) };
   const audit = { forgetPerson: jest.fn().mockResolvedValue(undefined) };
   const analytics = { forgetGuests: jest.fn().mockResolvedValue(undefined) };
   beforeEach(async () => {
@@ -41,7 +41,8 @@ describe('verified privacy scope at execution', () => {
     const result = await enquiries.create(staff.id, 'scope-create-case', { contact: { name: 'Prospect', phone: '+37499123456' } });
     return { staff, result };
   }
-  async function createRequest(input: { userId: string; contactId: string; kind: 'ERASURE' | 'EXPORT' }) {
+  async function createRequest(input: { userId: string; contactId: string; kind: 'ERASURE' | 'EXPORT';
+  }) {
     const request = await privacy.createRequest(input.userId, { kind: input.kind, contactIds: [input.contactId] });
     await prisma.dataSubjectRequest.update({ where: { id: request.id }, data: { status: 'IN_PROGRESS' } });
     await privacy.bindSubjects(input.userId, request.id, { contactIds: [input.contactId], verificationNote: 'Reviewed contact scope' });
@@ -77,7 +78,7 @@ describe('verified privacy scope at execution', () => {
     });
     await service.fulfil(request.id, first.staff.id);
     expect((await prisma.user.findUniqueOrThrow({ where: { id: owner.id } })).isActive).toBe(false);
-    expect(storage.removeByUrl).toHaveBeenCalledWith(signature.url);
+    expect(storage.removeByUrlStrict).toHaveBeenCalledWith(signature.url);
     expect(audit.forgetPerson).toHaveBeenCalledWith({ email: owner.email, userId: owner.id });
     expect(analytics.forgetGuests).toHaveBeenCalledWith([guest.id]);
   });

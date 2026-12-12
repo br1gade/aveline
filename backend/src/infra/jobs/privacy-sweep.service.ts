@@ -32,6 +32,14 @@ export class PrivacySweepService {
     );
   }
 
+  @Cron(CronExpression.EVERY_MINUTE, { waitForCompletion: true })
+  async resumeErasures(): Promise<void> {
+    await this.lock.runExclusively(
+      { name: 'privacy.erasure-cleanup', ttlSeconds: 50, crontab: SCHEDULES.everyMinute },
+      () => this.privacy.resumeErasures(),
+    );
+  }
+
   /** Daily: the retention is counted in days, and one run clears a day's worth. */
   @Cron(CronExpression.EVERY_DAY_AT_9AM, { waitForCompletion: true })
   async pruneSessions(): Promise<void> {

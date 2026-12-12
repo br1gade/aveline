@@ -1,3 +1,5 @@
+import type { ResolvedInvitationTheme } from './theme';
+
 /**
  * The guest invitation payload: `GET /api/v1/invitations/:slug` and `…/g/:guestToken`.
  *
@@ -213,6 +215,7 @@ export interface Invitation {
   /** The template's defaults with the host's choices over them. Read through theme.ts only. */
   theme: Record<string, unknown>;
   allowedFonts: string[];
+  resolvedTheme?: ResolvedInvitationTheme | undefined;
   musicUrl: string | null;
   coverUrl: string | null;
   /** The language actually served. Render this, not the one requested (API.md §1). */

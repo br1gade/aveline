@@ -371,14 +371,15 @@ describe('Journey 6: DSAR erasure after a full event reaches every module (e2e)'
       householdsRenamed: 2, acknowledgementsErased: 2, privateMediaQueuedForDeletion: 1, messagesRedacted: 3,
       accountsClosed: 1, invitesWithdrawn: 0, enquiriesCleared: 1, suppressionsHashed: 0,
     });
-    expect(result).not.toHaveProperty('recoveryPending');
+    expect(result).toHaveProperty('recoveryPending', true);
     // Whether she is coming is not personal data about her once her name is gone, and the headcount depends on it.
     expect(await attendanceOf()).toEqual(attendanceBefore);
-    expect(await prisma.dataSubjectRequest.findUniqueOrThrow({ where: { id: requestId } })).toMatchObject({ status: 'COMPLETED' });
+    expect(await prisma.dataSubjectRequest.findUniqueOrThrow({ where: { id: requestId } })).toMatchObject({ status: 'IN_PROGRESS' });
     // The Mongo traces go after commit: the audit trail forgets her, view analytics unlink her guests.
     expect(forgetPerson).toHaveBeenCalledWith({ email: ANI, userId });
     expect(forgetGuests).toHaveBeenCalledTimes(1);
     expect((forgetGuests.mock.calls[0][0]).slice().sort()).toEqual(aniGuestIds);
+    await expect(Promise.all([...forgetPerson.mock.results, ...forgetGuests.mock.results].map((result) => result.value as Promise<void>))).resolves.toEqual([undefined, undefined]);
     return { userId };
   };
 
@@ -572,6 +573,13 @@ describe('Journey 6: DSAR erasure after a full event reaches every module (e2e)'
     await ticketsKeepTheMoney(gala, purchase);
     await everythingElseIsGone(account, userId, contactId);
     await photoFilesAreDeleted(photoId);
+    const { body: resumed } = await staff.post(`/privacy/requests/${requestId}/fulfil`).expect(201);
+    const cleanup = await prisma.privacyErasureCleanup.findUniqueOrThrow({ where: { requestId } });
+    expect(await prisma.guestMedia.count({ where: { id: { in: cleanup.privateMediaIds }, clearedAt: null } })).toBe(0);
+    expect(await prisma.enquiryPrivacyRedaction.count({ where: { contactId, checkpointedAt: null } })).toBe(0);
+    expect(cleanup.completedAt).not.toBeNull();
+    expect(resumed).not.toHaveProperty('recoveryPending');
+    expect(await prisma.dataSubjectRequest.findUniqueOrThrow({ where: { id: requestId } })).toMatchObject({ status: 'COMPLETED' });
     await suppressionKeepsHerOut(gala);
     await suppressionStopsMessaging(gala);
   });

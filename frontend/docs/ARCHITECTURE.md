@@ -250,9 +250,9 @@ Pure, safe to render on the server, light on JavaScript. Specified by
 - **Two public surfaces:** `index.ts` for components, and `index.server.ts` for the server-only
   loader, so the internal API address never reaches the browser bundle. The boundary lint allows
   exactly these two.
-- **Theme:** the payload names a palette but carries no colours (BQ-1). A temporary stand-in
-  (design PD-21) maps the name to roles and knows only "bordeaux"; anything else falls back. It is
-  deleted when the backend sends colours.
+- **Theme:** named `resolvedTheme` roles drive built-in classic/minimal palette/custom-color
+  rendering. Fonts use the four bundled Noto families. PD-21 is closed; an older payload without
+  named roles keeps its compatibility fallback. Reply cards retain reviewed light-surface contrast.
 - **Two more slots,** on personal links only: `renderPersonal` inside the personal card, under the
   names (correcting one's name, `features/guest-name`), and `renderContributions`, a section after
   the letter (the guests' photos, `features/gallery`). The preview passes neither.
@@ -1237,3 +1237,31 @@ size check in the CSV's send that the disabled button already covers. **None of 
 - The Telegram reminders button isn't wanted (C-26). `guest.telegramLink` stays unread, and the link in
   the invitation's email, which since `9827cf5` carries a separate start code and not the guest's token, is the backend's (BQ-11). The guest's table is
   shown on the personal card since 30 October 2026 (design PD-71).
+
+26 November 2026 — FR-110(d/e) implemented and adopted: valid app-owned invoice
+and organization identity survives sign-in while bank query parameters are removed.
+Confirm/retry pin that organization explicitly and never select the newest invoice.
+Renew is an explicit quoted purchase; prepaid next-period dates are shown separately
+from the current period. Invoice retry preserves its intent. Automatic charging,
+bank acceptance, native-copy review and fiscal-document decisions remain separate.
+
+26 November 2026 — stale-revision dialog retries wait for the refreshed Router
+match snapshot to commit, including an unchanged loader value. A completed network
+revalidation alone can precede React's commit; enabling retry then sends the old
+revision again. Unmount and failed revalidation release the wait.
+
+
+## Free-pilot safety update — 12 December 2026
+
+Session identity is shared independently of refresh rotation. Scoped logout,
+shared refresh/logout locking and initial-request identity checks prevent old
+responses or mutations crossing a logout/replacement login. Real-storage and
+concurrent-response regressions cover these boundaries.
+
+The user approved the four bundled Noto families for the pilot. Built-in legacy
+palette/font presentation comes from backend `resolvedTheme`, and custom/named
+colors render throughout the invitation. Reply forms keep reviewed light-card
+contrast, including on dark palettes. This closes the built-in palette/font
+stand-in; authored publication remains gated by its separate capability/acceptance
+requirements. The release publisher now requires this client's verification for
+the exact published revision. Real-host/browser/content acceptance is still open.

@@ -1,3 +1,4 @@
+import { PILOT_FONTS } from './modules/design/pilot-theme';
 /**
  * What a fresh deployment needs before anyone can use it.
  *
@@ -64,7 +65,7 @@ const DESIGN_TEMPLATES = [
   {
     key: 'classic',
     name: 'Classic',
-    allowedFonts: ['Noto Serif Armenian', 'Cormorant Garamond', 'Inter'],
+    allowedFonts: PILOT_FONTS,
     palettes: [
       { name: 'ivory-gold', colors: ['#F3E9DD', '#C9A227', '#2E2A26'] },
       { name: 'sage', colors: ['#EDF1EA', '#7A8B74', '#2E2A26'] },
@@ -76,7 +77,7 @@ const DESIGN_TEMPLATES = [
   {
     key: 'minimal',
     name: 'Minimal',
-    allowedFonts: ['Inter', 'Mardoto'],
+    allowedFonts: PILOT_FONTS,
     palettes: [
       { name: 'paper', colors: ['#FFFFFF', '#111111', '#8A8A8A'] },
       { name: 'ink', colors: ['#14161A', '#F5F5F5', '#9AA0A6'] },
@@ -89,7 +90,7 @@ const DESIGN_TEMPLATES = [
       BlockType.CONTACT,
     ],
     blockVariants: layoutsFor([BlockType.HERO, BlockType.VENUE, BlockType.TIMELINE, BlockType.RSVP, BlockType.CONTACT]),
-    defaultTheme: { bodyFont: 'Inter', palette: 'paper' },
+    defaultTheme: { bodyFont: 'Noto Sans Armenian', palette: 'paper' },
   },
 ];
 

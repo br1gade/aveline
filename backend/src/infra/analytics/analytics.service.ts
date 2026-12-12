@@ -1,3 +1,4 @@
+import { ObservabilityPrivacy } from './observability-privacy';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { MongoConnection } from './mongo-connection';
 
@@ -43,6 +44,7 @@ export class AnalyticsService {
     @Inject(MONGO_CONNECTION) private readonly connection: MongoConnection,
     @Inject(ANALYTICS_ENABLED) private readonly isEnabled: boolean,
     @Inject(ANALYTICS_READ_TIMEOUT_MS) private readonly readTimeoutMs: number,
+    private readonly privacy: ObservabilityPrivacy,
   ) {}
 
   async recordInvitationView(view: InvitationView): Promise<void> {
@@ -50,10 +52,19 @@ export class AnalyticsService {
 
     try {
       const db = await this.connection.db();
-      await db.collection(ANALYTICS_COLLECTION).insertOne({
+      await this.privacy.run({ guestId: view.guestId }, async (isErased) => {
+        const {
+          guestId: _guestId,
+          userAgent: _userAgent,
+          referrer: _referrer,
+          ...anonymous
+        } = view;
+        await db.collection(ANALYTICS_COLLECTION).insertOne({
         type: 'invitation_view',
         at: new Date(),
-        ...view,
+        ...(isErased ? anonymous : view) },
+            { timeoutMS: 1000 },
+          );
       });
     } catch (error) {
       // Hand the error back so a dead client is replaced on the next call,
@@ -69,15 +80,18 @@ export class AnalyticsService {
    * page, does not.
    */
   async forgetGuests(guestIds: string[]): Promise<void> {
-    if (!this.isEnabled || guestIds.length === 0) return;
+    if (guestIds.length === 0) return;
     try {
       const db = await this.connection.db();
       await db
         .collection(ANALYTICS_COLLECTION)
-        .updateMany({ guestId: { $in: guestIds } }, { $unset: { guestId: '', userAgent: '', referrer: '' } });
+        .updateMany({ guestId: { $in: guestIds } }, { $unset: { guestId: '', userAgent: '', referrer: '' } },
+          { timeoutMS: 1000 },
+        );
     } catch (error) {
       this.connection.reportFailure(error);
       this.logger.warn(`analytics erasure failed: ${describe(error)}`);
+      throw error;
     }
   }
 

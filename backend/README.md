@@ -884,7 +884,8 @@ projects them to generic or personal capability file paths after cache retrieval
 credentials never enter shared caches. File readers recheck current status,
 expiry/guest capability, pin and source availability after storage IO. Authored
 payloads add exact capability identity and named `resolvedTheme`; legacy payloads
-retain their exact old fields and values. Verified DSAR export includes only the
+use the approved four-Noto presentation policy and add named `resolvedTheme`
+for built-in classic/minimal palettes; immutable stored versions/hashes are unchanged. Verified DSAR export includes only the
 subject's authorship/assignment/publication/audit/receipt facts, and closure revokes
 active assignments, preview sessions and unbound work without deleting versions.
 
@@ -894,3 +895,17 @@ unavailable/foreign/stale selections return `404` without a partial event. Both
 creation routes retain `201` and add `templateSetup` only when initial private
 artwork is processing. New drafts cannot publish until their copies are BOUND.
 Existing invitations keep their captured version and lifetime.
+
+
+Free-pilot operations: the ops CLI now includes `telegram-register`,
+`fetch-recovery`, `stop-for-restore`, `restore` and `restore-accept`. See
+[deployment](docs/DEPLOYMENT.md#free-pilot-safety-release--12-december-2026) for
+confirmation, pinned images, fresh volumes and independently verified journal
+requirements. Restore never restarts writers automatically. Runtime reader floor
+6 excludes older privacy writers. Account credential mail has recipient admission,
+atomic token/outbox writes, stale-token checks and a protected invitation budget.
+Erasure remains pending until external cleanup and journal recovery are complete.
+
+The Jest npm commands include `--experimental-vm-modules`: the installed Mongo
+driver dynamically imports Node modules when building its connection metadata.
+Keep that flag when invoking Jest directly, including real-Mongo privacy tests.

@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { hashRefreshToken } from '../../../src/infra/auth/token.util';
-import { accountsApp, http as httpOf, tokenFrom } from '../../fixtures/areas/auth-accounts.fixture';
+import { accountsApp, http as httpOf, tokenFrom, seedCredentialTemplates } from '../../fixtures/areas/auth-accounts.fixture';
 import { disconnectTestDatabase, resetTestDatabase, testPrisma } from '../../setup/test-database';
 
 /**
@@ -31,7 +31,10 @@ describe('Sessions and account verification (e2e coverage)', () => {
     prisma = testPrisma();
     app = await accountsApp(prisma);
   });
-  beforeEach(() => resetTestDatabase());
+  beforeEach(async () => {
+    await resetTestDatabase();
+    await seedCredentialTemplates(prisma);
+  });
   afterAll(async () => {
     await app.close();
     await disconnectTestDatabase();
@@ -199,9 +202,10 @@ describe('Sessions and account verification (e2e coverage)', () => {
       expect(response.body.message).toBe('This link is invalid or has expired');
     });
 
-    it('stops an earlier verification link working once a new one is asked for', async () => {
+    it('supersedes an earlier verification link after the resend cooldown', async () => {
       const tokens = await signUp();
       const earlier = await requestVerification(tokens.accessToken);
+      await prisma.message.updateMany({ where: { toAddress: credentials.email, templateKey: 'account.verify-email' }, data: { createdAt: new Date(Date.now() - 120_000) } });
       const later = await requestVerification(tokens.accessToken);
 
       const response = await confirm(earlier).expect(400);

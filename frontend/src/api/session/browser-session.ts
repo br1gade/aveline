@@ -4,7 +4,7 @@ import { createAppApi, createPublicApi, type ApiClient, type PublicApiClient } f
 import { logOut, logOutEverywhere, refreshTokens, type SessionTokens } from './auth-calls';
 import { createSessionChannel, type SessionChannel } from './channel';
 import { organizationChoice } from './organization';
-import { createSessionRefresher } from './refresh';
+import { createSessionRefresher, REFRESH_LOCK } from './refresh';
 import { createTokenStore, type TokenPair, type TokenStore } from './token-store';
 
 /**
@@ -76,6 +76,11 @@ function createListeners() {
 function withRefreshTimer(base: TokenStore, schedule: Schedule, onDue: () => void): TokenStore {
   let cancel: (() => void) | undefined;
   return {
+    getSessionId: () => base.getSessionId(),
+    start(pair) {
+      base.start(pair);
+      this.save(pair);
+    },
     getAccessToken: () => base.getAccessToken(),
     getRefreshToken: () => base.getRefreshToken(),
     save(pair: TokenPair) {
@@ -103,30 +108,31 @@ export function createBrowserSession(dependencies: BrowserSessionDependencies): 
     refreshOrEnd().catch(() => undefined);
   });
 
-  const end = () => {
-    store.clear();
-    organizationChoice.clear();
-    listeners.notify();
-  };
+  const lifecycle = createSessionLifecycle(store, () => listeners.notify());
+  const end = (sessionId: string | undefined) => lifecycle.end(sessionId);
+  const start = (pair: SessionTokens) => lifecycle.start(pair);
 
   const refresher = createSessionRefresher({
     store,
     callRefresh: (token) => refreshTokens(publicApi, token),
+    discard: (pair) => logOut(publicApi, pair.refreshToken).catch(() => undefined),
     locks: dependencies.locks,
   });
 
   /** A refused refresh ends the session everywhere; a network failure is thrown and ends nothing. */
   const refreshOrEnd = async (): Promise<boolean> => {
-    const wasSignedIn = store.getRefreshToken() !== undefined;
+    const sessionId = store.getSessionId();
     const isRefreshed = await refresher();
-    if (!isRefreshed && wasSignedIn) {
-      channel.announceLogout();
-      end();
+    if (isRefreshed === false && sessionId && !store.getSessionId()) {
+      channel.announceLogout(sessionId);
+      end(sessionId);
     }
-    return isRefreshed;
+    if (isRefreshed) lifecycle.refreshed();
+    return isRefreshed ?? false;
   };
 
   const api = createAppApi(baseUrl, {
+    getSessionId: () => store.getSessionId(),
     getAccessToken: () => store.getAccessToken(),
     refreshSession: refreshOrEnd,
     getLanguage,
@@ -138,24 +144,19 @@ export function createBrowserSession(dependencies: BrowserSessionDependencies): 
   return {
     api,
     publicApi,
-    start: (tokens) => store.save(tokens),
+    start,
     hasStoredSession: () => store.getRefreshToken() !== undefined,
     async ensureSignedIn() {
       if (store.getAccessToken()) return true;
       if (!store.getRefreshToken()) return false;
       return refreshOrEnd();
     },
-    async signOut() {
-      const refreshToken = store.getRefreshToken();
-      // Best effort: the session ends here whether or not the server heard.
-      if (refreshToken) await logOut(publicApi, refreshToken).catch(() => undefined);
-      channel.announceLogout();
-      end();
-    },
+    signOut: () => signOutCurrent({ store, channel, publicApi, end, locks: dependencies.locks }),
     async signOutEverywhere() {
+      const sessionId = store.getSessionId();
       await logOutEverywhere(api);
-      channel.announceLogout();
-      end();
+      channel.announceLogout(sessionId);
+      end(sessionId);
     },
     onSignedOut: (listener) => listeners.add(listener),
   };
@@ -173,4 +174,51 @@ export function browserSession(): BrowserSession {
     locks: 'locks' in navigator ? navigator.locks : undefined,
   });
   return instance;
+}
+
+async function signOutCurrent({
+  store,
+  channel,
+  publicApi,
+  end,
+  locks,
+}: {
+  store: TokenStore;
+  channel: SessionChannel;
+  publicApi: PublicApiClient;
+  end: (sessionId: string | undefined) => void;
+  locks: BrowserSessionDependencies['locks'];
+}) {
+  const sessionId = store.getSessionId();
+  const revoke = async () => {
+    if (store.getSessionId() !== sessionId) return;
+    const refreshToken = store.getRefreshToken();
+    end(sessionId);
+    channel.announceLogout(sessionId);
+    if (refreshToken) await logOut(publicApi, refreshToken).catch(() => undefined);
+  };
+  if (locks) await locks.request(REFRESH_LOCK, revoke);
+  else await revoke();
+}
+
+function createSessionLifecycle(store: TokenStore, notify: () => void) {
+  let observedSessionId = store.getSessionId();
+  return {
+    start(tokens: SessionTokens) {
+      store.start(tokens);
+      observedSessionId = store.getSessionId();
+    },
+    refreshed() {
+      observedSessionId = store.getSessionId();
+    },
+    end(sessionId: string | undefined = store.getSessionId()) {
+      const current = store.getSessionId();
+      if (current !== sessionId && (current !== undefined || observedSessionId !== sessionId))
+        return;
+      store.clear();
+      observedSessionId = undefined;
+      organizationChoice.clear();
+      notify();
+    },
+  };
 }

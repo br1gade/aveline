@@ -22,11 +22,13 @@ export interface AfterCommit {
   forgottenGuests: string[][];
 }
 
-export function privacyService(prisma: PrismaClient): { service: PrivacyService; afterCommit: AfterCommit } {
+export function privacyService(prisma: PrismaClient): { service: PrivacyService; afterCommit: AfterCommit;
+} {
   const afterCommit: AfterCommit = { removedFiles: [], forgottenPeople: [], forgottenGuests: [] };
   const service = new PrivacyService(
     prisma as unknown as PrismaService,
-    { removeByUrl: (url: string) => Promise.resolve(void afterCommit.removedFiles.push(url)) } as unknown as StorageService,
+    {
+      removeByUrlStrict: (url: string) => Promise.resolve(void afterCommit.removedFiles.push(url)) } as unknown as StorageService,
     { forgetPerson: (person: { email: string; userId: string | null }) => Promise.resolve(void afterCommit.forgottenPeople.push(person)) } as unknown as AuditService,
     { forgetGuests: (ids: string[]) => Promise.resolve(void afterCommit.forgottenGuests.push(ids)) } as unknown as AnalyticsService,
   );

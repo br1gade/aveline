@@ -1,3 +1,4 @@
+import { legacyFonts, presentedTheme } from '../pilot-theme';
 import { DomainHttpException } from '../../../common/domain-http.exception';
 import { NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -37,9 +38,12 @@ export async function listEventTemplates(tx: Prisma.TransactionClient, eventId: 
     OR: [{ organizationId: null }, { organizationId: event.organizationId }], activeVersionId: { not: null } },
     include: { activeVersion: true }, orderBy: [{ name: 'asc' }, { key: 'asc' }, { id: 'asc' }] });
   return templates.flatMap((template) => template.activeVersion ? [{
-    key: template.key, name: template.activeVersion.name, allowedFonts: template.activeVersion.allowedFonts,
+    key: template.key, name: template.activeVersion.name, allowedFonts: legacyFonts(template.activeVersion),
     palettes: template.activeVersion.palettes, supportedBlocks: template.activeVersion.supportedBlocks,
-    blockVariants: template.activeVersion.blockVariants, defaultTheme: template.activeVersion.defaultTheme,
+    blockVariants: template.activeVersion.blockVariants, defaultTheme: presentedTheme(
+              template.activeVersion,
+              template.activeVersion.defaultTheme,
+            ),
     versionId: template.activeVersion.id, versionNumber: template.activeVersion.versionNumber,
     rendererKey: template.activeVersion.rendererKey, capabilityVersion: template.activeVersion.capabilityVersion,
     provenance: template.activeVersion.provenance, requiresAdoptionPreview: template.activeVersion.provenance !== 'LEGACY_BASELINE',

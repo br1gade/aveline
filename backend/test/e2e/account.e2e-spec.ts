@@ -1,3 +1,4 @@
+import { seedCredentialTemplates } from '../fixtures/areas/auth-accounts.fixture';
 import type { Server } from 'node:http';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -42,7 +43,10 @@ describe('Account lifecycle (e2e)', () => {
     await app.init();
   });
 
-  beforeEach(() => resetTestDatabase());
+  beforeEach(async () => {
+    await resetTestDatabase();
+    await seedCredentialTemplates(prisma);
+  });
   afterAll(async () => {
     await app.close();
     await disconnectTestDatabase();
@@ -70,6 +74,7 @@ describe('Account lifecycle (e2e)', () => {
     };
 
     it('emails the owner a way in, once however often it is tried', async () => {
+      await prisma.messageTemplate.deleteMany({ where: { key: 'account.already-registered' } });
       await prisma.messageTemplate.create({
         data: {
           organizationId: null,
@@ -99,6 +104,7 @@ describe('Account lifecycle (e2e)', () => {
    */
   describe('the language of account mail', () => {
     const resetIn = async (acceptLanguage?: string) => {
+      await prisma.messageTemplate.deleteMany({ where: { key: 'account.password-reset' } });
       await prisma.messageTemplate.create({
         data: {
           organizationId: null, key: 'account.password-reset', channel: MessageChannel.EMAIL,
@@ -216,13 +222,14 @@ describe('Account lifecycle (e2e)', () => {
       await http().post('/api/v1/auth/password-reset/confirm').send({ token, password: 'second-password' }).expect(400);
     });
 
-    it('invalidates an earlier link when a new one is requested', async () => {
+    it('invalidates an earlier link when a new one is admitted after the cooldown', async () => {
       await register();
       const requested = await http()
         .post('/api/v1/auth/password-reset')
         .send({ email: owner.email })
         .expect(201);
       const first = tokenFrom(requested.body);
+      await prisma.message.updateMany({ where: { toAddress: owner.email, templateKey: 'account.password-reset' }, data: { createdAt: new Date(Date.now() - 120_000) } });
 
       await http().post('/api/v1/auth/password-reset').send({ email: owner.email }).expect(201);
 

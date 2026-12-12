@@ -1,3 +1,4 @@
+import { finishErasure } from '../privacy/erasure-cleanup';
 import { findSubjectCandidates } from './enquiry-subject-candidates';
 import { eraseSubject } from '../privacy/erasure';
 import { EnquiryOwnerVerification, reviewedEnquiryOwner, resolveVerifiedEnquiryOwner } from './enquiry-owner-verification';
@@ -31,7 +32,8 @@ export class EnquiryPrivacyService implements OnModuleInit {
     });
   }
 
-  bindSubjects(userId: string, requestId: string, input: { contactIds: string[]; verificationNote: string; append?: boolean } & EnquiryOwnerVerification) {
+  bindSubjects(userId: string, requestId: string, input: { contactIds: string[]; verificationNote: string; append?: boolean;
+    } & EnquiryOwnerVerification) {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM data_subject_requests WHERE id=${requestId} FOR UPDATE`;
       const request = await tx.dataSubjectRequest.findUniqueOrThrow({ where: { id: requestId } });
@@ -104,13 +106,20 @@ export class EnquiryPrivacyService implements OnModuleInit {
 
   async finalizeCheckpointedRequests(): Promise<number> {
     return this.prisma.$transaction(async (tx) => {
-      const requests = await tx.dataSubjectRequest.findMany({ where: { kind: 'ERASURE', status: 'IN_PROGRESS', erasureAppliedAt: { not: null } }, select: { id: true, enquirySubjects: { select: { contactId: true } } }, take: 100, orderBy: { requestedAt: 'asc' } });
-      const contactIds = requests.flatMap((request) => request.enquirySubjects.map((subject) => subject.contactId));
-      const pending = await tx.enquiryPrivacyRedaction.findMany({ where: { contactId: { in: contactIds }, checkpointedAt: null }, select: { contactId: true } });
-      const pendingIds = new Set(pending.map((receipt) => receipt.contactId));
-      const completedIds = requests.filter((request) => request.enquirySubjects.length && request.enquirySubjects.every((subject) => !pendingIds.has(subject.contactId))).map((request) => request.id);
-      const result = await tx.dataSubjectRequest.updateMany({ where: { id: { in: completedIds }, status: 'IN_PROGRESS', erasureAppliedAt: { not: null } }, data: { status: 'COMPLETED', completedAt: new Date() } });
-      return result.count;
+      const rows = await tx.privacyErasureCleanup.findMany({ where: {
+          completedAt: { not: null },
+          nextAttemptAt: { lte: new Date() },
+          request: { kind: 'ERASURE', status: 'IN_PROGRESS', erasureAppliedAt: { not: null } },
+        },
+        select: { requestId: true }, take: 100, orderBy: [{ nextAttemptAt: 'asc' }, { requestId: 'asc' }],
+      });
+      let completed = 0;
+      for (const row of rows) {
+        if (await finishErasure(tx, row.requestId)) completed += 1;
+        else
+          await tx.privacyErasureCleanup.update({ where: { requestId: row.requestId }, data: { nextAttemptAt: new Date(Date.now() + 60_000) } });
+      }
+      return completed;
     });
   }
 

@@ -1,3 +1,4 @@
+import { ObservabilityPrivacy } from './observability-privacy';
 import { Global, Module, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MongoClient } from 'mongodb';
@@ -42,9 +43,10 @@ const DEFAULT_MONGO_URL = 'mongodb://aveline:aveline@localhost:27018/aveline?aut
         );
       },
     },
+    ObservabilityPrivacy,
     AnalyticsService,
   ],
-  exports: [AnalyticsService, MONGO_CONNECTION],
+  exports: [AnalyticsService, MONGO_CONNECTION, ObservabilityPrivacy],
 })
 export class AnalyticsModule implements OnModuleInit, OnApplicationShutdown {
   constructor(private readonly analytics: AnalyticsService) {}

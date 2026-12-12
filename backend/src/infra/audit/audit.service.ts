@@ -1,3 +1,4 @@
+import { ObservabilityPrivacy } from '../analytics/observability-privacy';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { MONGO_CONNECTION } from '../analytics/analytics.service';
 import { MongoConnection } from '../analytics/mongo-connection';
@@ -44,7 +45,9 @@ export interface AuditEntry {
 export class AuditService implements OnModuleInit {
   private readonly logger = new Logger(AuditService.name);
 
-  constructor(@Inject(MONGO_CONNECTION) private readonly connection: MongoConnection) {}
+  constructor(@Inject(MONGO_CONNECTION) private readonly connection: MongoConnection,
+    private readonly privacy: ObservabilityPrivacy,
+  ) {}
 
   async onModuleInit(): Promise<void> {
     await this.ensureIndexes();
@@ -69,7 +72,9 @@ export class AuditService implements OnModuleInit {
   async record(entry: AuditEntry): Promise<void> {
     try {
       const db = await this.connection.db();
-      await db.collection<AuditEntry>(AUDIT_COLLECTION).insertOne(entry);
+      await this.privacy.run({ userId: entry.userId }, async (isErased) => {
+        await db.collection<AuditEntry>(AUDIT_COLLECTION).insertOne(isErased ? { ...entry, email: null } : entry, { timeoutMS: 1000 });
+      });
     } catch (error) {
       // Reported so a dead client is discarded rather than retried forever.
       this.connection.reportFailure(error);
@@ -82,14 +87,19 @@ export class AuditService implements OnModuleInit {
    * an account did something is the accountability this exists for — but the
    * address goes, as it does everywhere else.
    */
-  async forgetPerson(person: { email: string; userId: string | null }): Promise<void> {
+  async forgetPerson(person: { email: string | null; userId: string | null }): Promise<void> {
     try {
       const db = await this.connection.db();
-      const theirs = person.userId ? [{ email: person.email }, { userId: person.userId }] : [{ email: person.email }];
-      await db.collection<AuditEntry>(AUDIT_COLLECTION).updateMany({ $or: theirs }, { $set: { email: null } });
+      const theirs = [
+        ...(person.email ? [{ email: person.email }] : []),
+        ...(person.userId ? [{ userId: person.userId }] : []),
+      ];
+      if (!theirs.length) return;
+      await db.collection<AuditEntry>(AUDIT_COLLECTION).updateMany({ $or: theirs }, { $set: { email: null } }, { timeoutMS: 1000 });
     } catch (error) {
       this.connection.reportFailure(error);
       this.logger.warn(`audit erasure failed: ${describeError(error)}`);
+      throw error;
     }
   }
 

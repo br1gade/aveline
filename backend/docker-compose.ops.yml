@@ -13,3 +13,4 @@ services:
   template-asset-worker: *runtime
   privacy-recovery: *runtime
   backup: *runtime
+  restore: *runtime

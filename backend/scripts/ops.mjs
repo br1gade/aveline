@@ -1,3 +1,5 @@
+import { registerTelegram } from './ops/telegram.mjs';
+import { fetchRecovery, restoreRecovery, acceptRecovery, RECOVERY_SERVICES } from './ops/recovery.mjs';
 import { parseArgs } from 'node:util';
 import { readFile, lstat } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -7,15 +9,20 @@ import { context, compose, readState, run, withDeploymentLock } from './ops/runt
 import { applyRelease, captureBackup } from './ops/deploy.mjs';
 import { askQuestions } from './ops/wizard.mjs';
 import { writeHostJobs } from './ops/jobs.mjs';
-const options = Object.fromEntries(['directory', 'mode', 'project', 'answers', 'image', 'backup-image', 'web-image', 'confirm', 'key', 'sequence', 'release-root', 'operator-user', 'source-env', 'garage-config', 'email', 'role'].map((key) => [key, { type: 'string' }]));
-Object.assign(options, { prebuilt: { type: 'boolean' }, stdin: { type: 'boolean' }, 'resume-only': { type: 'boolean' }, 'new-install': { type: 'boolean' }, 'latest-verified': { type: 'boolean' } });
+const options = Object.fromEntries(['directory', 'mode', 'project', 'answers', 'image', 'backup-image', 'web-image', 'confirm', 'key', 'sequence', 'release-root', 'operator-user', 'source-env', 'garage-config', 'email', 'role',
+    'run-id',
+    'confirm-db',
+  ].map((key) => [key, { type: 'string' }]));
+Object.assign(options, {
+  retry: { type: 'boolean' },
+  prebuilt: { type: 'boolean' }, stdin: { type: 'boolean' }, 'resume-only': { type: 'boolean' }, 'new-install': { type: 'boolean' }, 'latest-verified': { type: 'boolean' } });
 async function main() {
   const command = process.argv[2] ?? 'help';
   const { values } = parseArgs({ args: process.argv.slice(3), options });
   const directory = resolve(values.directory ?? `.deployment/${values.mode ?? 'local'}`);
   if (command === 'import') return importProfile(directory, values);
   if (command === 'init') return initialize(directory, values);
-  if (command === 'help') return console.log('Aveline ops: init | import | configure --key KEY [--stdin] | sync | check | plan | apply --confirm PROJECT | status | stop-writers | backup [--resume-only] | backup-init | backup-check | journal-init --new-install | journal-recover --latest-verified --sequence N | rollback-plan | jobs --release-root PATH --operator-user USER | staff-grant --email EMAIL --role ADMIN|SUPPORT | staff-revoke --email EMAIL | staff-list. Use --directory PROFILE. Maintenance commands require --confirm PROJECT; apply/plan accept --image DIGEST --backup-image DIGEST --web-image DIGEST. See docs/DEPLOYMENT.md and docs/RELEASES.md.');
+  if (command === 'help') return console.log('Aveline ops: init | import | configure --key KEY [--stdin] | sync | check | plan | apply --confirm PROJECT | status | stop-writers | backup [--resume-only] | backup-init | backup-check | fetch-recovery --run-id ID | restore --run-id ID --confirm-db DB --latest-verified --sequence N | restore-accept --run-id ID | stop-for-restore | telegram-register | journal-init --new-install | journal-recover --latest-verified --sequence N | rollback-plan | jobs --release-root PATH --operator-user USER | staff-grant --email EMAIL --role ADMIN|SUPPORT | staff-revoke --email EMAIL | staff-list. Use --directory PROFILE. Maintenance commands require --confirm PROJECT; apply/plan accept --image DIGEST --backup-image DIGEST --web-image DIGEST. See docs/DEPLOYMENT.md and docs/RELEASES.md.');
   const profile = await readProfile(directory, { canRepairRuntime: command === 'sync' });
   if (command === 'jobs') return console.log(`Generated unit templates in ${await writeHostJobs(profile, values['release-root'], values['operator-user'])}; review and install them explicitly. No timers were enabled.`);
   if (command === 'sync') return withDeploymentLock({ profile }, () => saveEnvironment(profile));
@@ -33,6 +40,9 @@ async function main() {
     const staffTool = ['run', '--rm', '--no-deps', '--entrypoint', 'node', 'migrate', 'dist/staff-roles.js', ...args];
     return console.log(await run('docker', [...ctx.compose, ...staffTool], { env: ctx.env, stage: 'change staff roles', profile: ctx.profile, revealsReason: true }));
   }
+  if (command === 'fetch-recovery') return fetchRecovery(ctx, values);
+  if (command === 'restore') return restoreRecovery(ctx, values);
+  if (command === 'restore-accept') return acceptRecovery(ctx, values);
   if (command === 'status') return console.log(await compose(ctx, ['ps', '--format', '{{.Service}} {{.State}} {{.Health}}'], 'read status'));
   if (command === 'rollback-plan') {
     if (!state?.previous) throw new Error('No previous release is recorded');
@@ -40,8 +50,18 @@ async function main() {
     return console.log(JSON.stringify({ images: state.previous, requiresMaintenance: true, steps: releasePlan(profile, state.previous), databaseDowngrade: false, readerPreflightRequired: true }, null, 2));
   }
   if (values.confirm !== profile.settings.project) throw new Error('Use --confirm with the exact project name');
+  if (command === 'telegram-register')
+    return withDeploymentLock(ctx, () => registerTelegram(profile));
   if (command === 'backup-check') return withDeploymentLock(ctx, () => compose(ctx, ['run', '--rm', '--no-deps', 'backup-check'], 'backup freshness check'));
   if (command === 'backup') return withDeploymentLock(ctx, () => captureBackup(ctx, state?.api, values['resume-only']));
+  if (command === 'stop-for-restore')
+    return withDeploymentLock(ctx, () =>
+      compose(
+        ctx,
+        ['stop', '--timeout', '60', ...RECOVERY_SERVICES],
+        'quiesce all recovery services',
+      ),
+    );
   if (command === 'stop-writers') return withDeploymentLock(ctx, () => compose(ctx, ['stop', '--timeout', '60', ...WRITERS], 'stop application writers'));
   if (command === 'backup-init') return withDeploymentLock(ctx, () => compose(ctx, ['run', '--rm', '--no-deps', 'backup', 'restic', 'init'], 'initialize configured encrypted recovery repository'));
   if (command === 'journal-init' || command === 'journal-recover') return withDeploymentLock(ctx, async () => {

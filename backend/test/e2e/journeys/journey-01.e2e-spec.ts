@@ -35,7 +35,7 @@ async function seedPlatformDefaults(prisma: PrismaClient): Promise<void> {
     create: {
       key: 'classic',
       name: 'Classic',
-      allowedFonts: ['Noto Serif Armenian', 'Inter'],
+      allowedFonts: ['Noto Serif Armenian', 'Noto Sans Armenian'],
       palettes: [
         { name: 'ivory-gold', colors: ['#fffaf0', '#b8860b'] },
         { name: 'blush', colors: ['#f5e1e0', '#b76e79'] },
@@ -169,7 +169,7 @@ describe('Journey 01: create, design, publish, import, send, RSVP, remind, seat,
     expect(event.invitation).toMatchObject({ status: 'DRAFT', theme: { bodyFont: 'Noto Serif Armenian', palette: 'ivory-gold' } });
     const slug = event.invitation.slug as string;
 
-    await as(http().patch(api(`/invitations/${slug}/theme`))).send({ headingFont: 'Inter', palette: 'blush' }).expect(200);
+    await as(http().patch(api(`/invitations/${slug}/theme`))).send({ headingFont: 'Noto Sans Armenian', palette: 'blush' }).expect(200);
     await as(http().patch(api(`/invitations/${slug}/arrangement`)))
       .send({ blocks: [{ type: 'HERO', variant: 'split' }, { type: 'NOTES', enabled: true }, { type: 'RSVP' }] })
       .expect(200);
@@ -248,7 +248,7 @@ describe('Journey 01: create, design, publish, import, send, RSVP, remind, seat,
     const { body: page } = await http().get(api(link)).expect(200);
     expect(page).toMatchObject({
       locale: 'en',
-      theme: { bodyFont: 'Noto Serif Armenian', headingFont: 'Inter', palette: 'blush' },
+      theme: { bodyFont: 'Noto Serif Armenian', headingFont: 'Noto Sans Armenian', palette: 'blush' },
       guest: { name: 'Armen Petrosyan', household: { name: 'Petrosyan family', seatsAllotted: 3 } },
     });
     // Blocks the arrangement left out (the template's VENUE) follow the ones it ordered.

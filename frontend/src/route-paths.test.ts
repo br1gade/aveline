@@ -40,7 +40,8 @@ describe('the route contract', () => {
   });
 
   it('matches the paths the backend actually builds', () => {
-    const account = backend('infra/auth/account.service.ts');
+    const account =
+      backend('infra/auth/account.service.ts') + backend('infra/auth/account-mail.ts');
     for (const path of [
       ROUTE_PATHS.signIn,
       ROUTE_PATHS.resetPassword,
