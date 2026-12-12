@@ -60,6 +60,11 @@ export class StorageService {
     await this.adapter.remove(storageKeyOf(url)).catch(() => undefined);
   }
 
+  /** Privacy cleanup must distinguish successful deletion from a storage outage. */
+  removeByUrlStrict(url: string): Promise<void> {
+    return this.adapter.remove(storageKeyOf(url));
+  }
+
   /** Which backend is in use, for the readiness probe and for logs. */
   get backend(): StorageAdapter['kind'] {
     return this.adapter.kind;

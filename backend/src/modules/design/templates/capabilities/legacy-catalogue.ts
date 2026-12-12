@@ -1,6 +1,6 @@
 import { BlockType } from '@prisma/client';
 
-/** Backend seed ceiling only: these names are not evidence of tested frontend rendering. */
+/** Historical immutable-version validation ceiling; public legacy presentation uses pilot-theme Noto policy. */
 export const LEGACY_CATALOGUE = {
   rendererKey: 'invitation-v1',
   fonts: ['Noto Serif Armenian', 'Cormorant Garamond', 'Inter', 'Mardoto'],

@@ -758,3 +758,23 @@ Confirm/retry pin that organization explicitly and never select the newest invoi
 Renew is an explicit quoted purchase; prepaid next-period dates are shown separately
 from the current period. Invoice retry preserves its intent. Automatic charging,
 bank acceptance, native-copy review and fiscal-document decisions remain separate.
+
+
+### Free-pilot build answers — 12 December 2026
+
+- **FR-162:** implemented recipient cooldown/rolling caps, atomic credential/outbox
+  replacement, pre-send validity and a separate account-mail allowance.
+- **FR-163:** implemented durable external cleanup, scheduled retry/lease fencing,
+  truthful pending completion and observability write fences/redaction tombstones.
+- **FR-165:** implemented controller fetch/restore, fresh volume selection,
+  independent journal replay, blocked startup and explicit acceptance.
+- **FR-164:** conditional existing-installation mail-copy upgrade remains deferred;
+  a fresh pilot seeds the current approved copy.
+- **FR-166:** still requires actual-host proxy/SSR load acceptance.
+- **FR-9 / FR-42 / BQ-1–3, built-in pilot portion:** backend supplies explicit
+  classic/minimal palette roles and the client renders them. The user approved
+  four bundled Noto fonts; retired legacy font values no longer pass new edits.
+  Unknown legacy layouts and authored publication have separate gates.
+
+These answers supersede older open-item descriptions above; none constitutes
+real-provider, staging or production-host acceptance.

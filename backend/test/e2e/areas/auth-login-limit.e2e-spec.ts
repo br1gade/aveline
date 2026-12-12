@@ -7,7 +7,7 @@ import request from 'supertest';
 import { AppModule } from '../../../src/app.module';
 import { LOGIN_FAILURE_LIMIT, LoginAttempts } from '../../../src/infra/auth/login-attempts';
 import { PrismaService } from '../../../src/prisma/prisma.service';
-import { tokenFrom } from '../../fixtures/areas/auth-accounts.fixture';
+import { tokenFrom, seedCredentialTemplates } from '../../fixtures/areas/auth-accounts.fixture';
 import { UNTHROTTLED } from '../../fixtures/unthrottled.fixture';
 import { disconnectTestDatabase, resetTestDatabase, testPrisma } from '../../setup/test-database';
 
@@ -38,6 +38,7 @@ describe('Repeated failed sign-ins', () => {
   });
   beforeEach(async () => {
     await resetTestDatabase();
+    await seedCredentialTemplates(prisma);
     // The count lives in Redis, which no test reset clears.
     await app.get(LoginAttempts).recordSuccess(credentials.email);
     await http().post('/api/v1/auth/register').send(credentials).expect(202);

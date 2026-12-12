@@ -15,6 +15,7 @@
 
 /* The app's shadcn/ui kit: its theme mapping and animations. */
 @import './app-kit.css';
+@import './invitation-theme.css';
 
 @layer base {
   html {

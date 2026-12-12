@@ -432,7 +432,7 @@ changes if the answer differs. The rules are in [§1.1](#11-while-questions-are-
 | PD-10, PD-12 | `styles/app.css` (Armenian tracking) and the cover's date line (Russian in sentence case) |
 | PD-11 | `lib/time`: day, month, year; a 24-hour clock |
 | PD-38 | `features/guest-reply/`: each attending member and added guest answers the host's questions under their name |
-| PD-21 | `features/invitation-renderer/theme.ts`: bordeaux only |
+| PD-21 | **Closed 12 December 2026:** built-in palette roles supplied by the backend | Render `resolvedTheme` named roles, including pinned/custom colors; unknown legacy layouts retain the compatibility fallback | The approved pilot uses only the four bundled Noto families; backend and client deploy together |
 | PD-39 | `features/account/components/account-layout.tsx` and `app-shell.tsx`; the radius in `styles/app-kit.css` |
 | PD-40 | `lib/i18n/negotiate.ts`, read by the account routes, the `/app` layout, `routes/not-found.tsx` and a missing invitation (`features/invitation-renderer/load.server.ts`) |
 | PD-41 | `ui/use-is-hydrated.ts`, read by Send reply (`guest-reply/components/reply-form.tsx`) and by `SubmitButton` in `ui/app-form/`, which the account forms, the event forms, the guest dialogs, the import form, the venue form and the seating dialogs use |
@@ -631,7 +631,7 @@ changes if the answer differs. The rules are in [§1.1](#11-while-questions-are-
 
 | ID | Open item | Build on this meanwhile | If the answer differs |
 |---|---|---|---|
-| PD-21 | BQ-1 to BQ-3: palette colours and roles | **A temporary stand-in:** one renderer module maps a palette name to named roles and holds only "bordeaux" (R-28). Any other name falls back to the template's default palette, and a host's own `colors` are ignored. Nothing else may be added to it. The demo event therefore renders in bordeaux, not in its seeded "ivory-gold" | Delete the module and read the colours from the payload once BQ-1 and BQ-2 are answered. It must not outlive them (rule 5) |
+| PD-21 | **Closed 12 December 2026:** built-in palette roles supplied by the backend | Render `resolvedTheme` named roles, including pinned/custom colors; unknown legacy layouts retain the compatibility fallback | The approved pilot uses only the four bundled Noto families; backend and client deploy together |
 | PD-22 | BQ-8: theme field names differ between the seeds | Read only the shape `docs/API.md` documents. Anything missing falls back to the template's default theme. **Closed 23 October 2026:** BQ-8 was answered. The renderer reads only `theme.palette`, which the seeds and the code now name alike | Nothing to undo |
 | PD-23 | BQ-5: a required SIGNATURE question blocks attending guests | SIGNATURE questions are never shown (spec §6.1g). If the server refuses a reply because of one, the guest sees the validation-error state. **Closed 23 October 2026:** BQ-5 was answered; the backend refuses to create one. The form still leaves the type out until signatures can be captured (F25), and keeps the refusal fallback. **Replaced 28 October 2026 by PD-52:** the backend allows SIGNATURE questions again (`eb77cd4`), and the reply form asks for the agreement | Nothing to undo |
 | PD-24 | BQ-6: are block `settings` public? | Use `settings` when the response carries them, as the code does today. The swatches render only from valid hex values in `settings.palette`; otherwise the dress code is text only | Nothing to undo |

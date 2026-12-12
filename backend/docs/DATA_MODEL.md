@@ -1,6 +1,6 @@
 # Data Model
 
-The authoritative map of what is stored and where. 95 PostgreSQL models across three
+The authoritative map of what is stored and where. 103 PostgreSQL models across three
 stores. [PRODUCT_SPEC.md](../../docs/PRODUCT_SPEC.md) §4 explains *why* the core entities
 exist; this is the complete inventory.
 
@@ -10,7 +10,7 @@ exist; this is the complete inventory.
 
 | Store | Holds | Models |
 |---|---|---|
-| **PostgreSQL** | The entire domain. The only source of truth | 95 |
+| **PostgreSQL** | The entire domain. The only source of truth | 103 |
 | **Redis** | Cached reads, locks. Rebuildable | — |
 | **MongoDB** | Append-only observability | `invitation_events` |
 
@@ -434,3 +434,16 @@ The first renewal activation captures a legacy row's known currentPeriodStart as
 its calendar anchor before advancing that start, including an existing paid
 reservation. Later clamping preserves that anniversary. A late renewal starts
 a new anchor at its verified settlement time.
+
+
+### Durable erasure cleanup (free pilot)
+
+`PrivacyErasureCleanup` is an internal, request-owned plan whose frozen file
+URLs, guest IDs, private-media IDs and audit identity commit with anonymization.
+A bounded lease fences retry acknowledgements; completion waits for external
+cleanup and journal checkpoints. File/contact targets are cleared after external
+acknowledgement. Minimal guest/account identifiers remain as redaction tombstones
+for at most the two-year audit retention, allowing repeated cleanup of uncertain
+late Mongo writes; they are never returned in privacy request DTOs. Due-work
+ordering prevents blocked older cases starving newer retries. No missing
+historical target list is invented during upgrades.

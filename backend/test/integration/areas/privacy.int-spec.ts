@@ -73,7 +73,7 @@ describe('Data-subject requests (integration coverage)', () => {
         organizationId, channel: MessageChannel.EMAIL, address: ADDRESS, reason: 'UNSUBSCRIBED',
       });
 
-      const exported = await fulfil(DataSubjectRequestKind.EXPORT) as unknown as Record<string, unknown[] & Record<string, unknown>>;
+      const exported = (await fulfil(DataSubjectRequestKind.EXPORT)) as unknown as Record<string, unknown[] & Record<string, unknown>>;
 
       expect(exported.account).toMatchObject({ email: ADDRESS, name: 'Ani Hakobyan' });
       expect(exported.ticketOrders).toEqual([expect.objectContaining({ totalMinor: '25000', status: 'PAID', buyerEmail: ADDRESS })]);
@@ -95,7 +95,8 @@ describe('Data-subject requests (integration coverage)', () => {
       });
       await fulfil(DataSubjectRequestKind.ERASURE);
 
-      const exported = await fulfil(DataSubjectRequestKind.EXPORT) as unknown as { suppressions: { reason: string }[]; account: unknown; guestRecords: unknown[] };
+      const exported = (await fulfil(DataSubjectRequestKind.EXPORT)) as unknown as { suppressions: { reason: string }[]; account: unknown; guestRecords: unknown[];
+      };
 
       expect(exported.suppressions.map((row) => row.reason).sort()).toEqual(['COMPLAINT', 'ERASED']);
       expect(exported.account).toBeNull();
@@ -239,7 +240,7 @@ describe('Data-subject requests (integration coverage)', () => {
       await prisma.$executeRawUnsafe(`CREATE OR REPLACE FUNCTION privacy_coverage_fault() RETURNS trigger AS $$
         BEGIN RAISE EXCEPTION 'injected fault'; END $$ LANGUAGE plpgsql`);
       await prisma.$executeRawUnsafe(`CREATE TRIGGER privacy_coverage_fault BEFORE UPDATE ON data_subject_requests
-        FOR EACH ROW WHEN (NEW.status = 'COMPLETED') EXECUTE FUNCTION privacy_coverage_fault()`);
+        FOR EACH ROW WHEN (NEW."erasureAppliedAt" IS NOT NULL) EXECUTE FUNCTION privacy_coverage_fault()`);
       try {
         await expect(service.fulfil(request.id, 'staff-user')).rejects.toThrow(/injected fault/);
       } finally {

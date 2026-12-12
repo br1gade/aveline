@@ -5,8 +5,16 @@ import type { TokenPair, TokenStore } from './token-store';
 
 function memoryStore(refreshToken?: string): TokenStore {
   let access: string | undefined;
+  let generation = 1;
+  let sessionId: string | undefined = 'session-1';
   let refresh = refreshToken;
   return {
+    getSessionId: () => sessionId,
+    start(pair) {
+      sessionId = `session-${++generation}`;
+      access = pair.accessToken;
+      refresh = pair.refreshToken;
+    },
     getAccessToken: () => access,
     getRefreshToken: () => refresh,
     save(pair) {
@@ -14,6 +22,7 @@ function memoryStore(refreshToken?: string): TokenStore {
       refresh = pair.refreshToken;
     },
     clear() {
+      sessionId = undefined;
       access = undefined;
       refresh = undefined;
     },
@@ -43,6 +52,27 @@ function rotatingServer() {
 }
 
 describe('createSessionRefresher', () => {
+  it.each(['clear', 'replace'] as const)(
+    'discards a delayed successful refresh after %s',
+    async (change) => {
+      let answer: (pair: TokenPair) => void = () => undefined;
+      const store = memoryStore('r0');
+      const refresh = createSessionRefresher({
+        store,
+        callRefresh: () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      });
+      const pending = refresh();
+      if (change === 'clear') store.clear();
+      else store.save({ accessToken: 'new-account', refreshToken: 'new-refresh' });
+      answer({ accessToken: 'stale', refreshToken: 'stale-refresh' });
+      expect(await pending).toBeUndefined();
+      expect(store.getRefreshToken()).toBe(change === 'clear' ? undefined : 'new-refresh');
+    },
+  );
+
   it('makes one call for concurrent callers in a tab', async () => {
     const callRefresh = rotatingServer();
     const refresh = createSessionRefresher({ store: memoryStore('r0'), callRefresh });
@@ -61,6 +91,11 @@ describe('createSessionRefresher', () => {
     const tab = (): TokenStore => {
       let access: string | undefined;
       return {
+        getSessionId: () => shared.getSessionId(),
+        start(pair) {
+          access = pair.accessToken;
+          shared.start(pair);
+        },
         getAccessToken: () => access,
         getRefreshToken: () => shared.getRefreshToken(),
         save(pair) {

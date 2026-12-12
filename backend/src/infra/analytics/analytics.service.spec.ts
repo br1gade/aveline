@@ -1,3 +1,4 @@
+import { ObservabilityPrivacy } from './observability-privacy';
 import { AnalyticsService, ANALYTICS_COLLECTION } from './analytics.service';
 
 /**
@@ -5,6 +6,10 @@ import { AnalyticsService, ANALYTICS_COLLECTION } from './analytics.service';
  * break: a write cannot slow the guest's page, and a Mongo outage cannot
  * fail a request.
  */
+const privacy = {
+  run: (_subject: unknown, write: (isErased: boolean) => Promise<void>) => write(false),
+} as ObservabilityPrivacy;
+
 describe('AnalyticsService', () => {
   const makeCollection = (overrides: Record<string, jest.Mock> = {}) => ({
     insertOne: jest.fn().mockResolvedValue({ acknowledged: true }),
@@ -21,7 +26,7 @@ describe('AnalyticsService', () => {
 
   it('records a view against the right collection', async () => {
     const collection = makeCollection();
-    const service = new AnalyticsService(makeDb(collection) as never, true, 1000);
+    const service = new AnalyticsService(makeDb(collection) as never, true, 1000, privacy);
 
     await service.recordInvitationView({ slug: 's', eventId: 'e', locale: 'hy' });
 
@@ -35,16 +40,28 @@ describe('AnalyticsService', () => {
     const collection = makeCollection({
       insertOne: jest.fn().mockRejectedValue(new Error('mongo down')),
     });
-    const service = new AnalyticsService(makeDb(collection) as never, true, 1000);
+    const service = new AnalyticsService(makeDb(collection) as never, true, 1000, privacy);
 
     await expect(
       service.recordInvitationView({ slug: 's', eventId: 'e', locale: 'hy' }),
     ).resolves.toBeUndefined();
   });
 
+  it.each([true, false])('applies the erasure decision to the actual inserted view: %s', async (isErased) => {
+    const collection = makeCollection();
+    const gate = { run: (_subject: unknown, write: (value: boolean) => Promise<void>) => write(isErased) } as ObservabilityPrivacy;
+    const service = new AnalyticsService(makeDb(collection) as never, true, 1000, gate);
+    const view = { slug: 's', eventId: 'e', locale: 'hy', guestId: 'guest-1', userAgent: 'Synthetic browser', referrer: 'https://example.test' };
+    await service.recordInvitationView(view);
+    expect(collection.insertOne).toHaveBeenCalledWith({
+      type: 'invitation_view', at: expect.any(Date), slug: 's', eventId: 'e', locale: 'hy',
+      ...(!isErased ? { guestId: view.guestId, userAgent: view.userAgent, referrer: view.referrer } : {}),
+    }, { timeoutMS: 1000 });
+  });
+
   it('writes nothing when analytics is disabled', async () => {
     const collection = makeCollection();
-    const service = new AnalyticsService(makeDb(collection) as never, false, 1000);
+    const service = new AnalyticsService(makeDb(collection) as never, false, 1000, privacy);
 
     await service.recordInvitationView({ slug: 's', eventId: 'e', locale: 'hy' });
 
@@ -57,7 +74,7 @@ describe('AnalyticsService', () => {
         toArray: jest.fn().mockResolvedValue([{ _id: 'hy', views: 12 }, { _id: 'en', views: 3 }]),
       }),
     });
-    const service = new AnalyticsService(makeDb(collection) as never, true, 1000);
+    const service = new AnalyticsService(makeDb(collection) as never, true, 1000, privacy);
 
     await expect(service.invitationViewSummary('e')).resolves.toEqual({
       totalViews: 15,
@@ -74,7 +91,7 @@ describe('AnalyticsService', () => {
         throw new Error('mongo down');
       }),
     });
-    const service = new AnalyticsService(makeDb(collection) as never, true, 1000);
+    const service = new AnalyticsService(makeDb(collection) as never, true, 1000, privacy);
 
     await expect(service.invitationViewSummary('e')).resolves.toEqual({
       totalViews: 0,
@@ -91,7 +108,7 @@ describe('AnalyticsService', () => {
         toArray: jest.fn().mockReturnValue(new Promise(() => undefined)),
       }),
     });
-    const service = new AnalyticsService(makeDb(collection) as never, true, 50);
+    const service = new AnalyticsService(makeDb(collection) as never, true, 50, privacy);
 
     // Fake timers rather than measured wall-clock. The assertion is that the
     // service resolves when its own budget elapses and not when the driver

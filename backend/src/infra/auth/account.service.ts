@@ -1,3 +1,4 @@
+import { AccountMail } from './account-mail';
 import { fenceOwnerInviteAcceptance } from '../../modules/sales/owner-invite-privacy';
 
 import { recordOrganizationAccessChange } from '../../modules/organizations/organization-access-evidence';
@@ -26,11 +27,7 @@ import { isUniqueViolation } from '../../common/prisma-errors';
 import { USED_EMAIL_VERIFICATION } from './verified-email';
 
 const BCRYPT_ROUNDS = 12;
-const RESET_LIFETIME_MS = 60 * 60 * 1000;
-const VERIFICATION_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const INVITE_LIFETIME_MS = 14 * 24 * 60 * 60 * 1000;
-/** At most one "you already have an account" email per account in this window. */
-const ALREADY_REGISTERED_NOTICE_MS = 60 * 60 * 1000;
 
 /**
  * The parts of an account's life that are not logging in: recovering a
@@ -44,6 +41,7 @@ const ALREADY_REGISTERED_NOTICE_MS = 60 * 60 * 1000;
 export class AccountService {
   private readonly logger = new Logger(AccountService.name);
   private readonly appUrl: string;
+  private readonly accountMail: AccountMail;
   private readonly isDevelopmentLinkAllowed: boolean;
 
   constructor(
@@ -52,6 +50,7 @@ export class AccountService {
     config: ConfigService,
   ) {
     this.appUrl = config.get<string>('PUBLIC_APP_URL') ?? 'http://localhost:5173';
+    this.accountMail = new AccountMail(prisma, communications, this.appUrl);
     this.isDevelopmentLinkAllowed = allowsDevelopmentShortcuts(config.get<string>('NODE_ENV'));
   }
 
@@ -162,19 +161,7 @@ export class AccountService {
     });
     if (!user?.isActive || user.deletedAt !== null) return;
 
-    // One per hour per account, so a script cannot fill someone's inbox.
-    const window = Math.floor(Date.now() / ALREADY_REGISTERED_NOTICE_MS);
-    await this.mail({
-      templateKey: 'account.already-registered',
-      toAddress: user.email,
-      variables: {
-        name: user.name ?? user.email,
-        link: `${this.appUrl}/sign-in`,
-        resetLink: `${this.appUrl}/reset-password`,
-      },
-      dedupeKey: `account.already-registered:${user.id}:${window}`,
-      locale,
-    });
+    await this.accountMail.notice(user.id, locale);
   }
 
   /**
@@ -189,20 +176,10 @@ export class AccountService {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user?.isActive || user.deletedAt !== null) return { sent: true as const };
 
-    const token = await this.issueToken(
+    const token = await this.accountMail.issue(
       user.id,
-      VerificationPurpose.PASSWORD_RESET,
-      RESET_LIFETIME_MS,
-    );
-    await this.mail({
-      templateKey: 'account.password-reset',
-      toAddress: user.email,
-      variables: { name: user.name ?? user.email, link: this.linkFor('/reset-password', token) },
-      locale,
-    });
-
-    this.logger.log(`password reset issued for ${user.id}`);
-    return { sent: true as const, ...this.devLink('/reset-password', token) };
+      VerificationPurpose.PASSWORD_RESET, locale);
+    return { sent: true as const, ...(token ? this.devLink('/reset-password', token) : {}) };
   }
 
   /** Completes a reset and revokes every session, because a reset is what
@@ -230,24 +207,13 @@ export class AccountService {
   }
 
   async requestEmailVerification(userId: string, locale: string) {
-    const user = await this.prisma.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { email: true, name: true },
-    });
-    const token = await this.issueToken(
+    const token = await this.accountMail.issue(
       userId,
       VerificationPurpose.EMAIL_VERIFICATION,
-      VERIFICATION_LIFETIME_MS,
+      locale,
     );
 
-    await this.mail({
-      templateKey: 'account.verify-email',
-      toAddress: user.email,
-      variables: { name: user.name ?? user.email, link: this.linkFor('/verify-email', token) },
-      locale,
-    });
-
-    return { sent: true as const, ...this.devLink('/verify-email', token) };
+    return { sent: true as const, ...(token ? this.devLink('/verify-email', token) : {}) };
   }
 
   async verifyEmail(token: string) {
@@ -271,7 +237,8 @@ export class AccountService {
     }, { timeout: 10_000, maxWait: 5000 });
   }
 
-  async inviteMemberInTransaction(tx: Prisma.TransactionClient, input: { organizationId: string; invitedByUserId: string; dto: InviteMemberDto; reusePendingOwner?: boolean; isConcierge?: boolean; locale: string }) {
+  async inviteMemberInTransaction(tx: Prisma.TransactionClient, input: { organizationId: string; invitedByUserId: string; dto: InviteMemberDto; reusePendingOwner?: boolean; isConcierge?: boolean; locale: string;
+    }) {
     const { organizationId, invitedByUserId, dto } = input;
     const email = dto.email.trim().toLowerCase();
     await lockOrganizationStanding(tx, { organizationId, mode: 'update' });
@@ -342,7 +309,8 @@ export class AccountService {
       }
       if (!canAddMembership) await this.assertNoOtherOrganization(tx, user.id, invite.organizationId);
       assertClaimed(await tx.organizationInvite.updateMany({ where: { ...liveInvite(invite.id), tokenHash }, data: { acceptedAt: new Date(), acceptedByUserId: user.id } }));
-      const membership = current ?? await tx.organizationMembership.create({ data: { userId: user.id, organizationId: invite.organizationId, role: invite.role } });
+      const membership = current ??
+          (await tx.organizationMembership.create({ data: { userId: user.id, organizationId: invite.organizationId, role: invite.role } }));
       if (!current) {
         const accessRevision = await incrementOrganizationRevision(tx, invite.organizationId);
         await recordOrganizationAccessChange(tx, { organizationId: invite.organizationId, actorUserId: user.id, subjectUserId: user.id,
@@ -406,7 +374,8 @@ export class AccountService {
         return { membership: current, accountCreated: false };
       }
       assertClaimed(await tx.eventInvite.updateMany({ where: { ...liveInvite(invite.id), tokenHash }, data: { acceptedAt: new Date(), acceptedByUserId: user.id } }));
-      const membership = current ?? await tx.eventMembership.create({ data: { userId: user.id, eventId: invite.eventId, role: invite.role } });
+      const membership = current ??
+          (await tx.eventMembership.create({ data: { userId: user.id, eventId: invite.eventId, role: invite.role } }));
       return { membership, accountCreated: admit.isNewAccount };
     }, { timeout: 10_000, maxWait: 5000 });
     return { ok: true as const, eventId: result.membership.eventId, role: result.membership.role, accountCreated: result.accountCreated };
@@ -483,26 +452,6 @@ export class AccountService {
 
   // ── internals ────────────────────────────────────────────────────────
 
-  /** Replaces any outstanding token for the same purpose, so an old link
-   *  stops working the moment a new one is asked for. */
-  private async issueToken(userId: string, purpose: VerificationPurpose, lifetimeMs: number) {
-    const token = newRefreshToken();
-
-    await this.prisma.$transaction([
-      this.prisma.verificationToken.deleteMany({ where: { userId, purpose, usedAt: null } }),
-      this.prisma.verificationToken.create({
-        data: {
-          userId,
-          purpose,
-          tokenHash: hashRefreshToken(token),
-          expiresAt: new Date(Date.now() + lifetimeMs),
-        },
-      }),
-    ]);
-
-    return token;
-  }
-
   /**
    * Spends a token. The update is conditional on it being unused, so two
    * concurrent requests cannot both redeem the same link.
@@ -558,7 +507,8 @@ function describeError(error: unknown): string {
 }
 
 function invalidInvitation() { return new BadRequestException('This invitation is no longer valid'); }
-function assertValidInvitation<T extends { tokenHash: string; revokedAt: Date | null; expiresAt: Date }>(invite: T | null, tokenHash?: string): asserts invite is T {
+function assertValidInvitation<T extends { tokenHash: string; revokedAt: Date | null; expiresAt: Date },
+>(invite: T | null, tokenHash?: string): asserts invite is T {
   if (!invite || invite.revokedAt || isExpired(invite.expiresAt)) throw invalidInvitation();
   if (tokenHash && invite.tokenHash !== tokenHash) throw invalidInvitation();
 }

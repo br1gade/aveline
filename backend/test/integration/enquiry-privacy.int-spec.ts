@@ -80,11 +80,25 @@ describe('verified enquiry privacy and durable replay', () => {
     await privacy.bindSubjects(staff.id, request.id, { contactIds: [result.enquiry.contact!.id], verificationNote: 'Verified evidence reference' });
     await prisma.enquiryPrivacyRedaction.createMany({ data: Array.from({ length: 100 }, (_, index) => ({ enquiryId: `older-case-${index}`, contactId: `older-contact-${index}`, reason: 'RETENTION' as const, privacyRevision: 1, redactedAt: new Date('2026-01-01') })) });
     await prisma.$transaction((tx) => privacy.eraseInTransaction(tx, { subject: { email: null, verifiedContactIds: [result.enquiry.contact!.id] }, now: new Date(), requestId: request.id }));
-    await prisma.dataSubjectRequest.update({ where: { id: request.id }, data: { erasureAppliedAt: new Date(), erasureCheckpointId: request.id, erasureResult: { enquiriesCleared: 1 } } });
+    await prisma.dataSubjectRequest.update({ where: { id: request.id }, data: { erasureAppliedAt: new Date(), erasureCheckpointId: request.id, erasureResult: { enquiriesCleared: 1 } },
+    });
+    await prisma.privacyErasureCleanup.create({
+      data: {
+        requestId: request.id,
+        fileUrls: [],
+        guestIds: [],
+        privateMediaIds: [],
+        completedAt: new Date(),
+      },
+    });
     expect(await privacy.checkpoint()).toBe(100);
     expect(await privacy.finalizeCheckpointedRequests()).toBe(0);
     expect((await prisma.dataSubjectRequest.findUniqueOrThrow({ where: { id: request.id } })).status).toBe('IN_PROGRESS');
     expect(await privacy.checkpoint()).toBe(1);
+    await prisma.privacyErasureCleanup.update({
+      where: { requestId: request.id },
+      data: { nextAttemptAt: new Date(0) },
+    });
     expect(await privacy.finalizeCheckpointedRequests()).toBe(1);
   });
 

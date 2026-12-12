@@ -12,6 +12,8 @@ import { ORGANIZATION_HEADER, takesOrganization } from './organization-scope';
  */
 export interface ApiFetchOptions {
   getAccessToken?: () => string | undefined;
+  /** Stable across refresh rotation; changes on login/logout. */
+  getSessionId?: () => string | undefined;
   /** Resolves true when a fresh access token is available. */
   refreshSession?: () => Promise<boolean>;
   /** Read at each call, so a language switch applies to the next request. */
@@ -52,13 +54,15 @@ export function createApiFetch(options: ApiFetchOptions = {}): ApiFetch {
       ),
       options.forwardedFor,
     );
+    const sessionId = options.getSessionId?.();
+    const isCurrentSession = () => !options.getSessionId || options.getSessionId() === sessionId;
     const retry = request.clone();
     const response = await send(request);
-    if (response.status !== 401 || !options.refreshSession) {
+    if (response.status !== 401 || !options.refreshSession || !isCurrentSession()) {
       return response;
     }
     const isRefreshed = await options.refreshSession();
-    return isRefreshed ? send(retry) : response;
+    return isRefreshed && isCurrentSession() ? send(retry) : response;
   };
 }
 

@@ -122,7 +122,6 @@ function Look({ data, design }: { data: DesignLookData; design: Design }) {
           <h2 id="look-current" className={SECTION_TITLE}>
             {t('look.current', { name: design.template.name })}
           </h2>
-          <p className="text-muted-foreground m-0 max-w-[40rem] text-sm">{t('look.standIn')}</p>
           {/* A new template brings its own fonts and palettes: the form starts again from them. */}
           <ThemeForm key={design.template.key} design={design} page={page} />
           <Link

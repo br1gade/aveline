@@ -23,15 +23,27 @@ export interface RefreshDependencies {
   callRefresh: (refreshToken: string) => Promise<TokenPair | undefined>;
   /** `navigator.locks` in a browser; absent in older browsers and on the server. */
   locks?: Pick<LockManager, 'request'> | undefined;
+  discard?: (pair: TokenPair) => Promise<void>;
 }
 
-export function createSessionRefresher(dependencies: RefreshDependencies): () => Promise<boolean> {
+export function createSessionRefresher(
+  dependencies: RefreshDependencies,
+): () => Promise<boolean | undefined> {
   const { store, callRefresh } = dependencies;
-  let inFlight: Promise<boolean> | undefined;
+  let inFlight: Promise<boolean | undefined> | undefined;
 
-  const presentToken = async (refreshToken: string): Promise<boolean> => {
+  const presentToken = async (refreshToken: string): Promise<boolean | undefined> => {
+    const sessionId = store.getSessionId();
     const pair = await callRefresh(refreshToken);
+    if (store.getSessionId() !== sessionId) {
+      if (pair) await dependencies.discard?.(pair);
+      return undefined;
+    }
     if (pair) {
+      if (store.getRefreshToken() !== refreshToken) {
+        await dependencies.discard?.(pair);
+        return undefined;
+      }
       store.save(pair);
     }
     return pair !== undefined;
@@ -44,14 +56,13 @@ export function createSessionRefresher(dependencies: RefreshDependencies): () =>
     return false;
   };
 
-  const refreshNow = async (): Promise<boolean> => {
+  const refreshNow = async (): Promise<boolean | undefined> => {
     const presented = store.getRefreshToken();
     if (!presented) {
       return false;
     }
-    if (await presentToken(presented)) {
-      return true;
-    }
+    const isRefreshed = await presentToken(presented);
+    if (isRefreshed !== false) return isRefreshed;
     const newer = store.getRefreshToken();
     if (newer && newer !== presented) {
       return (await presentToken(newer)) || clearIfStill(newer);
@@ -59,8 +70,12 @@ export function createSessionRefresher(dependencies: RefreshDependencies): () =>
     return clearIfStill(presented);
   };
 
-  const underLock = (): Promise<boolean> =>
-    dependencies.locks ? dependencies.locks.request(REFRESH_LOCK, refreshNow) : refreshNow();
+  const underLock = (): Promise<boolean | undefined> => {
+    const sessionId = store.getSessionId();
+    const run = () =>
+      store.getSessionId() === sessionId ? refreshNow() : Promise.resolve(undefined);
+    return dependencies.locks ? dependencies.locks.request(REFRESH_LOCK, run) : run();
+  };
 
   return () => {
     inFlight ??= underLock().finally(() => {

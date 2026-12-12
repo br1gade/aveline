@@ -1,3 +1,4 @@
+import { legacyFonts, presentedTheme } from './pilot-theme';
 import { bindTemplateMaterialization } from './templates/template-materialization';
 import { lockOrganizationStanding, requireCurrentEventPermission } from '../../infra/auth/access-locks';
 import { assertAuthoredTheme } from './templates/template-theme';
@@ -105,10 +106,13 @@ export class DesignService {
       await lockLiveEvent(tx, identity.eventId);
       await tx.$queryRaw`SELECT id FROM invitations WHERE id=${identity.id} FOR UPDATE`;
       const invitation = await tx.invitation.findUniqueOrThrow({ where: { id: identity.id }, select: {
-        theme: true, templateVersion: { select: { allowedFonts: true, palettes: true, provenance: true, rendererManifest: true } },
-      } });
-      const merged = mergeTheme(asObject(invitation.theme), { ...dto });
-      const result = validateTheme(merged, { allowedFonts: invitation.templateVersion.allowedFonts, palettes: asPalettes(invitation.templateVersion.palettes) });
+        theme: true, templateVersion: { select: { allowedFonts: true, palettes: true, provenance: true, rendererManifest: true,
+            },
+      },
+        },
+      });
+      const merged = mergeTheme(presentedTheme(invitation.templateVersion, invitation.theme), { ...dto });
+      const result = validateTheme(merged, { allowedFonts: legacyFonts(invitation.templateVersion), palettes: asPalettes(invitation.templateVersion.palettes) });
       if (!result.isValid) throw new BadRequestException(result.errors);
       assertAuthoredTheme(merged, invitation.templateVersion);
       return tx.invitation.update({ where: { id: identity.id }, data: { theme: result.theme as Prisma.InputJsonValue }, select: { theme: true } });

@@ -450,3 +450,14 @@ materialization row as their aggregate fence before asset/object rows, so parall
 copies cannot lose the READY transition. A failed preparation becomes terminal
 and retires its event-copy objects; expiry retires unbound work. Reusable immutable
 sources and already-bound invitations are preserved.
+
+
+### Free-pilot observability privacy
+
+Audit and guest-view appends hold a shared PostgreSQL subject-row lock while
+writing to Mongo with a bounded timeout. Account closure/guest anonymization
+serialize with that lock; later appends strip the erased email or guest/browser
+identity. Durable cleanup also keeps minimal identifier-only redaction tombstones
+for uncertain writes after crashes, reapplied on a bounded sweep. Mongo outages
+still do not fail the original request; cleanup failures remain retryable rather
+than claiming external erasure completed.

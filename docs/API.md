@@ -335,9 +335,15 @@ pair as `POST /auth/login` (`accessToken`, `refreshToken`, `tokenType`,
 `expiresIn`). Store it and go straight in. It works while failed sign-ins make
 the account wait (`LOGIN_TOO_MANY_ATTEMPTS`), and it starts that count again.
 
-A link is single-use and asking for a new one invalidates the previous one, so
-a user who clicks an older email gets a 400. Say so plainly rather than
-showing a generic failure.
+A link is single-use. An admitted replacement invalidates the previous link.
+Reset/verification mail has a 60-second per-purpose cooldown and a combined
+recipient limit of five account emails/hour and ten/day (including repeat
+registration notices). Limited requests retain the existing usable credential
+and still return generic success; they do not issue another development link.
+Credential replacement and outbox insertion commit together. Consumed, expired
+and superseded credential emails are cancelled before dispatch. Account email
+can consume at most 20% of the configured daily provider allowance (at least
+one slot); account-only deferral leaves invitation delivery running.
 
 ### Joining an organization
 
@@ -436,7 +442,7 @@ in a group chat sets the event `UNLISTED`. The editor previews through
   "slug": "anna-davit",
   "template": "classic",
   "theme": { "font": "Noto Serif Armenian", "palette": "ivory-gold" },
-  "allowedFonts": ["Noto Serif Armenian", "Cormorant Garamond", "Inter"],
+  "allowedFonts": ["Noto Serif Armenian", "Noto Sans Armenian", "Noto Serif", "Noto Sans"],
   "coverUrl": "https://media.../3f2c....jpg",
   "musicUrl": null,
   "locale": "hy",
@@ -2172,7 +2178,7 @@ and existing single-membership index until the controlled cutover. While that ga
 is disabled, a create refusal names the caller's organization only when exactly
 one membership exists; multiple memberships receive a generic 409 without choosing
 an arbitrary tenant. Failed create attempts leave no new organization or intent. No environment
-flag enables them. The combined organization/enquiry/template/payment/renewal readers require floor 5
+flag enables them. The combined organization/enquiry/template/payment/renewal readers require floor 6
 for current deployment; older running replicas must be excluded before any new
 enquiry/template behavior is enabled, even while additional memberships are off.
 Organization descriptions add `accessRevision`.
@@ -2457,7 +2463,7 @@ A missing/invalid pair confirms nothing. Never fall back to the newest invoice.
 Already-registered legacy bank forms keep their generic return address; their
 payments settle through reconciliation and invoice history, without guessing identity.
 
-Deployment requires reader floor **5** and exclusion of all older writers before
+Deployment requires reader floor **6** and exclusion of all older writers before
 migration; older settlement/refund logic cannot interpret reserved periods.
 
 ### Invoices
@@ -3042,8 +3048,14 @@ The PATCH `notes` field remains staff-maintained and cannot edit submissions.
 
 Status moves forward only: `RECEIVED` → `VERIFYING` → `IN_PROGRESS` →
 `COMPLETED`, or `REJECTED` from an open state before erasure is applied.
-An `ERASURE` completes through fulfilment. An `EXPORT` completes through
-delivery confirmation.
+An `ERASURE` completes only after transactional anonymization, acknowledged
+external file/audit/analytics cleanup, private-media deletion and any required
+independent journal checkpoints. While any part is unresolved, fulfilment
+returns the same counts with `recoveryPending: true` and status remains
+`IN_PROGRESS`. An automatic bounded sweep retries frozen targets after crashes;
+manual fulfilment can also resume pending work. Missing historical target plans
+are not inferred from anonymized rows. An `EXPORT` completes through delivery
+confirmation.
 Once `erasureAppliedAt` is set, a PATCH to `REJECTED` returns `400` with an
 error on `status`, including while recovery is pending.
 
@@ -3254,11 +3266,11 @@ GET /api/v1/events/:eventId/design-templates
 ```json
 [{
   "key": "classic-armenian", "name": "Classic",
-  "allowedFonts": ["Noto Serif Armenian", "Mardoto"],
+  "allowedFonts": ["Noto Serif Armenian", "Noto Sans Armenian", "Noto Serif", "Noto Sans"],
   "palettes": [{ "name": "blush", "colors": ["#f5e1e0", "#b76e79"] }],
   "supportedBlocks": ["HERO", "STORY", "VENUE", "RSVP"],
   "blockVariants": { "HERO": ["full-bleed", "split", "stacked"], "RSVP": ["split", "stacked"] },
-  "defaultTheme": { "bodyFont": "Mardoto", "palette": "blush" }
+  "defaultTheme": { "bodyFont": "Noto Sans Armenian", "palette": "blush" }
 }]
 ```
 
@@ -3284,7 +3296,7 @@ calling it.
 
 ```http
 PATCH /api/v1/invitations/:slug/theme
-{ "headingFont": "Mardoto", "bodyFont": "Mardoto", "palette": "blush", "colors": ["#1a2b3c"] }
+{ "headingFont": "Noto Serif Armenian", "bodyFont": "Noto Sans Armenian", "palette": "blush", "colors": ["#1a2b3c"] }
 ```
 
 Every field is optional and **omitted means "leave as is"** — changing one font
@@ -3294,7 +3306,7 @@ round trip:
 
 ```json
 { "message": [
-  "bodyFont: \"Comic Sans\" is not one of this template's fonts (Noto Serif Armenian, Mardoto)",
+  "bodyFont: \"Comic Sans\" is not one of this template's fonts (Noto Serif Armenian, Noto Sans Armenian, Noto Serif, Noto Sans)",
   "palette: \"neon\" is not one of this template's palettes (blush, olive)"
 ] }
 ```
@@ -4458,8 +4470,9 @@ sections are empty for an email-less subject rather than querying a fabricated
 address. Historical contact-address matches require staff-reviewed contact ID
 binding before fulfilment. Erasure adds `enquiriesCleared` and
 `enquiryNotesRedacted`; `recoveryPending:true` means redaction has committed but
-protected journal acknowledgement remains pending and the request stays
-IN_PROGRESS. Retrying fulfilment resumes the recorded checkpoint safely.
+external cleanup, private-media deletion or protected journal acknowledgement
+remains pending and the request stays IN_PROGRESS. Scheduled recovery and retrying
+fulfilment resume the recorded work safely.
 
 ### Immutable invitation templates and controlled authoring
 
@@ -4476,9 +4489,11 @@ template contains the exact immutable `versionId`/`versionNumber` and pinned
 `ChooseTemplateDto` declares all five optional adoption-confirmation fields in
 OpenAPI; seating capacities/counts/positions are integers, ticket-order `status`
 is an optional enum query, and organization-creation `Idempotency-Key` is optional.
-Public legacy
-invitation fields/values remain unchanged; no template catalogue edit upgrades an
-event or changes its captured lifetime, attendance or acknowledgement history.
+Legacy presentation uses the approved four-Noto policy and adds named
+`resolvedTheme` for built-in classic/minimal palettes. Retired font selections map
+to bundled Noto families; immutable stored versions/hashes remain unchanged.
+No catalogue edit upgrades an event or changes its captured lifetime, attendance
+or acknowledgement history.
 
 `POST /invitations/:slug/template-upgrade-preview` accepts
 `{targetVersionId,expectedDesignRevision}` (revision is a decimal string), and
@@ -4645,8 +4660,19 @@ the existing format until the compatible client is deployed.
 
 New AUTHORED payloads add `templateVersion:{id,rendererKey,capabilityVersion,
 capabilityDigest,contentHash}` and `resolvedTheme:{headingFont,bodyFont,
-palette:{name,roles}}` from the immutable reviewed manifest. Legacy fields/values
-are unchanged and no positional roles are invented for old palettes. Theme edits
+palette:{name,roles}}` from the immutable reviewed manifest. Existing fields remain, with a deliberate free-pilot font-value policy change
+approved 12 December 2026: built-in legacy templates offer the four bundled
+Noto families (`Noto Serif Armenian`, `Noto Sans Armenian`, `Noto Serif`,
+`Noto Sans`). Inter/Mardoto present as Noto Sans Armenian; Cormorant Garamond
+presents as Noto Serif Armenian. New legacy theme edits accept those Noto
+values; retired font values are no longer accepted. Immutable stored versions
+and their hashes remain unchanged. Coordinate backend and client deployment.
+Built-in `classic` and `minimal` pages also add `resolvedTheme`: classic roles
+are background/accent/text; minimal roles are background/text/muted, using the
+pinned palette or explicit custom-color override. Unknown legacy template
+layouts receive no guessed roles. Clients consume named roles, never infer
+color positions. The renderer preserves accessible light reply cards and uses
+contrast-safe text if a custom foreground is unreadable. Theme edits
 cannot name unmanifested fields or provide fewer custom colors than required roles.
 Verified DSAR export adds `templateAuthorship` with only the subject's factual
 identity links; account closure revokes assignments/previews/unbound worker access,
@@ -4744,3 +4770,10 @@ operation also declares the shared `HttpErrorDto` error response. Private
 capability routes still require their path credentials even though their bearer
 `security` is empty. Schemas describe authorization-filtered fields as optional;
 capability discovery never replaces the guard's checks.
+
+
+Free-pilot session safety (12 December 2026): the browser keeps a shared login
+identity separate from the rotating refresh token. Refresh and logout use the
+same cross-tab lock; logout announcements are scoped to their original login.
+Requests capture that identity before sending and never refresh/replay under a
+replacement login. This changes no authentication endpoint or token response.

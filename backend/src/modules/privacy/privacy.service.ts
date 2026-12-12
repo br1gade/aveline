@@ -5,7 +5,7 @@ import { EnquiryPrivacyService } from '../sales/enquiry-privacy.service';
 import { EnquiryPrivacySubject } from '../sales/enquiry-privacy';
 import { exportTemplateAuthorship } from '../design/templates/template-privacy';
 import { exportBillingContext } from '../billing/billing-privacy';
-import { reconcileInactiveOwnerReviews } from '../organizations/organization-reviews.service';
+import { ErasureCleanup } from './erasure-cleanup';
 import { exportContributions } from '../guest-contributions/contribution-privacy';
 import { attendeeSubject, exportAttendees } from '../ticketing/attendee-privacy';
 import { BadRequestException, ConflictException, Injectable, Inject, Logger, NotFoundException } from '@nestjs/common';
@@ -42,7 +42,8 @@ function completedBy(userId: string) {
   return { status: DataSubjectRequestStatus.COMPLETED, completedAt: new Date(), handledByUserId: userId };
 }
 
-function deliveryReceipt(request: { id: string; completedAt: Date | null; exportGenerationId: string | null }) {
+function deliveryReceipt(request: { id: string; completedAt: Date | null; exportGenerationId: string | null;
+}) {
   return { reference: request.id, status: DataSubjectRequestStatus.COMPLETED, generationId: request.exportGenerationId, completedAt: request.completedAt };
 }
 
@@ -168,7 +169,7 @@ export class PrivacyService {
       );
     }
 
-    const completion = { requestId, userId };
+    const completion = { requestId, userId, canResume: request.erasureAppliedAt !== null };
     const result = request.kind === DataSubjectRequestKind.EXPORT
       ? await this.fulfilExport(completion)
       : await this.erase(this.enquiryPrivacy ? await this.enquiryPrivacy.resolveSubject(requestId) : { email: request.subjectEmail, verifiedContactIds: [] }, completion);
@@ -176,7 +177,7 @@ export class PrivacyService {
     return { reference: requestId, kind: request.kind, ...result };
   }
 
-  private fulfilExport(completion: { requestId: string; userId: string }) {
+  private fulfilExport(completion: { requestId: string; userId: string; canResume?: boolean }) {
     return this.prisma.$transaction(async (tx) => {
       await lockPrivacyRequest(tx, completion.requestId);
       const request = await tx.dataSubjectRequest.findUniqueOrThrow({ where: { id: completion.requestId } });
@@ -315,41 +316,66 @@ export class PrivacyService {
    * Mongo are cleared only once Postgres has committed, so a rollback never
    * leaves a guest whose signature is already gone.
    */
-  private async erase(subject: EnquiryPrivacySubject, completion: { requestId: string; userId: string }) {
+  private async erase(subject: EnquiryPrivacySubject, completion: { requestId: string; userId: string; canResume?: boolean }) {
     const applied = await this.applyErasure(subject, completion);
-    const request = await this.prisma.dataSubjectRequest.findUniqueOrThrow({ where: { id: completion.requestId } });
-    if (!request.erasureAppliedAt) return applied.counts;
     try { if (this.enquiryPrivacy) await this.enquiryPrivacy.checkpoint(); }
-    catch { this.logger.error('Intake erasure applied; protected journal checkpoint recovery is pending'); return { ...applied.counts, recoveryPending: true }; }
-    const outstanding = await this.prisma.enquiryPrivacyRedaction.count({ where: { contactId: { in: applied.subject.verifiedContactIds }, checkpointedAt: null } });
-    if (outstanding) return { ...applied.counts, recoveryPending: true };
-    await this.prisma.dataSubjectRequest.updateMany({ where: { id: completion.requestId, status: 'IN_PROGRESS', erasureAppliedAt: { not: null } }, data: completedBy(completion.userId) });
-    return applied.counts;
+    catch { this.logger.error('Erasure journal checkpoint recovery is pending');
+    }
+    const isComplete = await this.cleanup().run(completion.requestId, true); return { ...applied.counts, ...(!isComplete ? { recoveryPending: true } : {}) }; }
+
+  private cleanup() {
+    return new ErasureCleanup(this.prisma, {
+      storage: this.storage,
+      audit: this.audit,
+      analytics: this.analytics,
+    });
   }
 
-  private async applyErasure(subject: EnquiryPrivacySubject, completion: { requestId: string; userId: string }) {
+  /** Resumes only erasures already applied after human identity verification. */
+  async resumeErasures(): Promise<void> {
+    const now = new Date();
+    const due = await this.prisma.privacyErasureCleanup.findMany({ where: {
+        nextAttemptAt: { lte: now },
+        OR: [{ leaseUntil: null }, { leaseUntil: { lte: now } }],
+        request: {
+          kind: 'ERASURE',
+          status: { in: ['IN_PROGRESS', 'COMPLETED'] }, erasureAppliedAt: { not: null } },
+        NOT: { completedAt: { not: null }, guestIds: { isEmpty: true }, accountId: null },
+      },
+      select: { requestId: true },
+      take: 50,
+      orderBy: [{ nextAttemptAt: 'asc' }, { requestId: 'asc' }],
+    });
+    for (const row of due) await this.cleanup().run(row.requestId);
+  }
+
+  private async applyErasure(subject: EnquiryPrivacySubject, completion: { requestId: string; userId: string; canResume?: boolean }) {
     const applied = await this.prisma.$transaction(async (tx) => {
       await lockPrivacyRequest(tx, completion.requestId);
       const request = await tx.dataSubjectRequest.findUniqueOrThrow({ where: { id: completion.requestId } });
       if (request.status !== 'IN_PROGRESS') throw new ConflictException('This request is being carried out by someone else, or already was');
       const verified = this.enquiryPrivacy ? await this.enquiryPrivacy.resolveForErasure(tx, request.id) : { ...subject, email: request.subjectEmail };
+      if (request.erasureAppliedAt && !completion.canResume)
+        throw new ConflictException('This erasure was already applied by another caller');
       if (request.erasureAppliedAt) return { counts: request.erasureResult as Record<string, number>, afterwards: null, subject: verified };
       const erased = verified.email
         ? await eraseSubject(tx, verified.email, new Date(), verified)
         : { counts: await this.enquiryPrivacy!.eraseInTransaction(tx, { subject: verified, now: new Date(), requestId: request.id }), afterwards: null };
-      const pending = await tx.enquiryPrivacyRedaction.count({ where: { contactId: { in: verified.verifiedContactIds }, checkpointedAt: null } });
-      const hasIntakeRedactions = erased.counts.enquiriesCleared > 0 || pending > 0;
-      await tx.dataSubjectRequest.update({ where: { id: request.id }, data: hasIntakeRedactions
-        ? { erasureAppliedAt: new Date(), erasureCheckpointId: request.id, erasureResult: erased.counts, handledByUserId: completion.userId }
-        : completedBy(completion.userId) });
+      const targets = erased.afterwards ?? {
+        fileUrls: [], guestIds: [], privateMediaIds: [], userId: null,
+      };
+      await tx.privacyErasureCleanup.create({
+        data: {
+          requestId: request.id, fileUrls: targets.fileUrls, guestIds: targets.guestIds,
+          privateMediaIds: targets.privateMediaIds, auditEmail: verified.email, accountId: targets.userId,
+        },
+      });
+      await tx.dataSubjectRequest.update({ where: { id: request.id }, data: {
+        erasureAppliedAt: new Date(), erasureCheckpointId: request.id,
+        erasureResult: erased.counts, handledByUserId: completion.userId,
+      } });
       return { ...erased, subject: verified };
     }, { timeout: ERASURE_TIMEOUT_MS });
-    if (applied.afterwards?.userId) await reconcileInactiveOwnerReviews(this.prisma, applied.afterwards.userId);
-    if (applied.afterwards) await Promise.all([
-      Promise.allSettled(applied.afterwards.fileUrls.map((url) => this.storage.removeByUrl(url))),
-      ...(applied.subject.email ? [this.audit.forgetPerson({ email: applied.subject.email, userId: applied.afterwards.userId })] : []),
-      this.analytics.forgetGuests(applied.afterwards.guestIds),
-    ]);
     return applied;
   }
 

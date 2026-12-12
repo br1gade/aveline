@@ -17,8 +17,8 @@ name: aveline
 x-logging: &logging
   driver: local
   options:
-    max-size: "10m"
-    max-file: "3"
+    max-size: '10m'
+    max-file: '3'
 
 services:
   # ── The edge ──────────────────────────────────────────────────────────
@@ -54,7 +54,7 @@ services:
       args:
         VITE_PUBLIC_ORIGIN: ${PUBLIC_APP_URL:-http://127.0.0.1:8080}
         VITE_MEDIA_BASE_URL: ${S3_PUBLIC_URL:-http://127.0.0.1:8081}
-        VITE_API_BASE_URL: ""
+        VITE_API_BASE_URL: ''
         # The image refuses to build with no support contact (design C-54); it is the mailbox replies already go to.
         VITE_SUPPORT_EMAIL: ${MAIL_REPLY_TO:-}
     logging: *logging
@@ -80,7 +80,7 @@ services:
       - privacy-journal:/app/privacy-journal
     healthcheck:
       disable: true
-    env_file: ["${AVELINE_ENV_FILE:-.env.production}"]
+    env_file: ['${AVELINE_ENV_FILE:-.env.production}']
     depends_on:
       postgres:
         condition: service_healthy
@@ -91,7 +91,7 @@ services:
       context: .
     logging: *logging
     restart: unless-stopped
-    env_file: ["${AVELINE_ENV_FILE:-.env.production}"]
+    env_file: ['${AVELINE_ENV_FILE:-.env.production}']
     environment:
       NODE_ENV: production
       PILOT_MODE: ${PILOT_MODE:-true}
@@ -116,7 +116,7 @@ services:
     image: ${API_IMAGE:-aveline-api:latest}
     logging: *logging
     restart: unless-stopped
-    env_file: ["${AVELINE_ENV_FILE:-.env.production}"]
+    env_file: ['${AVELINE_ENV_FILE:-.env.production}']
     environment:
       NODE_ENV: production
       ANALYTICS_ENABLED: 'false'
@@ -138,7 +138,7 @@ services:
     image: ${API_IMAGE:-aveline-api:latest}
     logging: *logging
     restart: unless-stopped
-    env_file: ["${AVELINE_ENV_FILE:-.env.production}"]
+    env_file: ['${AVELINE_ENV_FILE:-.env.production}']
     environment:
       NODE_ENV: production
       ANALYTICS_ENABLED: 'false'
@@ -160,7 +160,7 @@ services:
     image: ${API_IMAGE:-aveline-api:latest}
     logging: *logging
     restart: unless-stopped
-    env_file: ["${AVELINE_ENV_FILE:-.env.production}"]
+    env_file: ['${AVELINE_ENV_FILE:-.env.production}']
     environment:
       NODE_ENV: production
       ANALYTICS_ENABLED: 'false'
@@ -182,7 +182,7 @@ services:
     image: ${API_IMAGE:-aveline-api:latest}
     restart: unless-stopped
     logging: *logging
-    env_file: ["${AVELINE_ENV_FILE:-.env.production}"]
+    env_file: ['${AVELINE_ENV_FILE:-.env.production}']
     environment:
       NODE_ENV: production
       ANALYTICS_ENABLED: 'false'
@@ -204,7 +204,7 @@ services:
     image: ${API_IMAGE:-aveline-api:latest}
     profiles: [maintenance]
     restart: 'no'
-    env_file: ["${AVELINE_ENV_FILE:-.env.production}"]
+    env_file: ['${AVELINE_ENV_FILE:-.env.production}']
     entrypoint: ['node', 'dist/intake-privacy-recovery.js']
     volumes:
       - privacy-journal:/app/privacy-journal
@@ -310,7 +310,7 @@ services:
     profiles: [maintenance]
     logging: *logging
     restart: 'no'
-    env_file: ["${AVELINE_ENV_FILE:-.env.production}"]
+    env_file: ['${AVELINE_ENV_FILE:-.env.production}']
     environment:
       NODE_ENV: production
     volumes:
@@ -324,14 +324,27 @@ services:
       postgres:
         condition: service_healthy
 
+  restore:
+    image: ${BACKUP_IMAGE:-aveline-backup:latest}
+    profiles: [maintenance]
+    restart: 'no'
+    env_file: ['${AVELINE_ENV_FILE:-.env.production}']
+    entrypoint: ['/bin/sh', '/scripts/restore-recovery.sh']
+    volumes:
+      - garage-data:/garage-data
+      - garage-meta:/garage-meta
+
 volumes:
   privacy-journal:
     external: true
     name: ${PRIVACY_JOURNAL_VOLUME:-aveline-privacy-journal}
   pgdata:
+    name: ${POSTGRES_VOLUME:-${COMPOSE_PROJECT_NAME:-aveline}_pgdata}
   mongodata:
   garage-meta:
+    name: ${GARAGE_META_VOLUME:-${COMPOSE_PROJECT_NAME:-aveline}_garage-meta}
   garage-data:
+    name: ${GARAGE_DATA_VOLUME:-${COMPOSE_PROJECT_NAME:-aveline}_garage-data}
   caddy-data:
   caddy-config:
   backups:
