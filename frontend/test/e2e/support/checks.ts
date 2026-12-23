@@ -26,9 +26,15 @@ function where(page: Page): string {
  * once, and anything else fails as it came.
  */
 async function axeOn(page: Page) {
-  // A dialog fading in shows half its colours, which axe reads as poor contrast.
+  // A dialog fading in shows half its colours, which axe reads as poor contrast. Motion that never
+  // ends (the front page's marquee and sheen) is how the page rests, so it isn't waited for.
   await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== 'running'),
+    document
+      .getAnimations()
+      .every(
+        ({ playState, effect }) =>
+          playState !== 'running' || effect?.getComputedTiming().endTime === Infinity,
+      ),
   );
   // Long lists draw only what is on screen (`content-visibility: auto`, the guest list's cards).
   // WebKit leaves what is off screen unlaid, and axe would measure those boxes as they never are.

@@ -7,11 +7,11 @@ export const PAGE_WIDTH = 'mx-auto w-full max-w-[80rem] px-5 sm:px-8 md:px-10 lg
 
 /**
  * The design system's link (DESIGN_SYSTEM §9: a 1 px underline 3 px below, 2 px on hover) set in
- * tracked capitals, as a label is, for the header and the footer: 44 px tall, `action` in colour,
- * burgundy on Ivory and blush on Bordeaux. Its words go through `capsSafe` first (Armenian "և").
+ * tracked capitals, as a label is, for the header and the footer: at least 44 px each way, `action`
+ * in colour, burgundy on Ivory and blush on Bordeaux. Its words go through `capsSafe` first (Armenian "և").
  */
 export const CAPS_LINK =
-  'text-action type-button-text inline-flex min-h-11 items-center uppercase underline decoration-1 underline-offset-3 hover:decoration-2';
+  'text-action type-button-text inline-flex min-h-11 min-w-11 items-center justify-center uppercase underline decoration-1 underline-offset-3 hover:decoration-2';
 
 /**
  * A gold rule, 48 to 96 px long: the design system's ornament (§5), here without its lozenge. In a

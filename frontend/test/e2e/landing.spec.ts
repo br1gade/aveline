@@ -41,6 +41,9 @@ const CORNERS: readonly Point[] = [
 
 /** A card's real corners, from probes pinned inside it: a turned card's box is not its outline. */
 async function pinCorners(page: Page): Promise<void> {
+  // Before React runs, markup of our own is a mismatch with the server's. The page's buttons work once
+  // it has.
+  await expect(page.locator('button:disabled')).toHaveCount(0);
   await page.evaluate((corners) => {
     for (const card of document.querySelectorAll<HTMLElement>('.deck-card')) {
       card.style.position = 'relative';
