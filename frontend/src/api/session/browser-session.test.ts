@@ -420,3 +420,66 @@ it('never replays an old account mutation using a replacement login', async () =
   expect(attempts).toEqual(['Bearer a1']);
   expect(result.response.status).toBe(401);
 });
+
+describe('a tab whose login is no longer the stored one', () => {
+  afterEach(() => localStorage.clear());
+
+  /** Two tabs of one browser, the first signed in; every call without a token is a 401. */
+  function twoTabs() {
+    localStorage.clear();
+    const store = createTokenStore();
+    const first = { ...setUp(undefined, { store }), store };
+    first.session.start(TOKENS);
+    const calls: (string | null)[] = [];
+    server.use(
+      http.delete(`${ORIGIN}/api/v1/events/e1`, ({ request }) => {
+        const authorization = request.headers.get('authorization');
+        calls.push(authorization);
+        return authorization
+          ? new HttpResponse(null, { status: 204 })
+          : HttpResponse.json({ statusCode: 401, message: 'no' }, { status: 401 });
+      }),
+    );
+    const change = () =>
+      first.session.api.DELETE('/api/v1/events/{id}', { params: { path: { id: 'e1' } } });
+    return { first, calls, change };
+  }
+
+  // A password-reset link signs its account in without signing the last one out (FR-160).
+  it('never changes anything as another account signed in from another tab', async () => {
+    const { first, calls, change } = twoTabs();
+    const presented = refreshAnswers(() => HttpResponse.json({ ...TOKENS, accessToken: 'other' }));
+    const second = createTokenStore();
+    second.start({ accessToken: 'other', refreshToken: 'other-refresh' });
+    organizationChoice.choose('o1');
+
+    expect((await change()).response.status).toBe(401);
+
+    expect(calls).toEqual([null]);
+    expect(presented).toEqual([]);
+    expect(first.signedOut).toHaveBeenCalledOnce();
+    expect(organizationChoice.read()).toBeUndefined();
+    // The other account stays signed in, in its own tab and for a page opened afresh.
+    expect(second.getAccessToken()).toBe('other');
+    expect(second.getRefreshToken()).toBe('other-refresh');
+  });
+
+  it('is sent to sign in on its next page, and only then works as the other account', async () => {
+    const { first } = twoTabs();
+    refreshAnswers(() => HttpResponse.json({ ...TOKENS, accessToken: 'other' }));
+    createTokenStore().start({ accessToken: 'other', refreshToken: 'other-refresh' });
+
+    expect(await first.session.ensureSignedIn()).toBe(false);
+    expect(first.signedOut).toHaveBeenCalledOnce();
+    expect(await first.session.ensureSignedIn()).toBe(true);
+    expect(first.store.getAccessToken()).toBe('other');
+  });
+
+  it('learns of a sign-out it never heard about at its next call', async () => {
+    const { first, change } = twoTabs();
+    createTokenStore().clear();
+
+    expect((await change()).response.status).toBe(401);
+    expect(first.signedOut).toHaveBeenCalledOnce();
+  });
+});

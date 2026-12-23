@@ -119,8 +119,13 @@ export function createBrowserSession(dependencies: BrowserSessionDependencies): 
     locks: dependencies.locks,
   });
 
-  /** A refused refresh ends the session everywhere; a network failure is thrown and ends nothing. */
+  /**
+   * A refused refresh ends the session everywhere; a network failure is thrown and ends nothing. A
+   * login that took the place of this tab's is never refreshed for it: this tab's page belongs to the
+   * account before, and would carry on as the other one.
+   */
   const refreshOrEnd = async (): Promise<boolean> => {
+    if (lifecycle.leaveIfReplaced()) return false;
     const sessionId = store.getSessionId();
     const isRefreshed = await refresher();
     if (isRefreshed === false && sessionId && !store.getSessionId()) {
@@ -148,7 +153,6 @@ export function createBrowserSession(dependencies: BrowserSessionDependencies): 
     hasStoredSession: () => store.getRefreshToken() !== undefined,
     async ensureSignedIn() {
       if (store.getAccessToken()) return true;
-      if (!store.getRefreshToken()) return false;
       return refreshOrEnd();
     },
     signOut: () => signOutCurrent({ store, channel, publicApi, end, locks: dependencies.locks }),
@@ -202,7 +206,13 @@ async function signOutCurrent({
 }
 
 function createSessionLifecycle(store: TokenStore, notify: () => void) {
+  /** The login this tab works as. */
   let observedSessionId = store.getSessionId();
+  const forget = () => {
+    observedSessionId = undefined;
+    organizationChoice.clear();
+    notify();
+  };
   return {
     start(tokens: SessionTokens) {
       store.start(tokens);
@@ -216,9 +226,17 @@ function createSessionLifecycle(store: TokenStore, notify: () => void) {
       if (current !== sessionId && (current !== undefined || observedSessionId !== sessionId))
         return;
       store.clear();
-      observedSessionId = undefined;
-      organizationChoice.clear();
-      notify();
+      forget();
+    },
+    /**
+     * Ends this tab's part of a login that is no longer the stored one: another tab signed in over it
+     * (a password-reset link does, FR-160), or signed out unheard. What is stored now is left alone.
+     */
+    leaveIfReplaced(): boolean {
+      if (observedSessionId === undefined || observedSessionId === store.getSessionId())
+        return false;
+      forget();
+      return true;
     },
   };
 }

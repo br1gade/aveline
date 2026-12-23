@@ -1,3 +1,4 @@
+import { must } from './support/api';
 import { appLink, forgetMail, hasMailpit, isMailSlow, waitForMail } from './support/mailpit';
 import { newHost, PASSWORD, testAddress } from './support/factories';
 import { expect, test } from './support/fixtures';
@@ -41,6 +42,46 @@ test.describe('an account', () => {
     await page.getByLabel('Password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.getByRole('heading', { name: 'Your events' })).toBeVisible();
+  });
+
+  // The link signs its account in without signing the last one out (FR-160).
+  test('leaves a page open for one account when a reset link signs in another', async ({
+    page,
+    host,
+    signedIn,
+    browser,
+  }) => {
+    test.skip(!(await hasMailpit()), 'No Mailpit on this stack to read the link from');
+    test.slow(await isMailSlow(), 'The outbox sends once a minute on this stack');
+    const other = await newHost('Other Host');
+    await forgetMail(other.email);
+    await signedIn(host.email);
+    await page.goto('/app/suppressions');
+    await expect(page.getByText('Nobody is on the list.')).toBeVisible();
+
+    const elsewhere = await browser.newContext();
+    const asking = await elsewhere.newPage();
+    await asking.goto('/reset-password');
+    await asking.getByLabel('Email').fill(other.email);
+    await asking.getByRole('button', { name: 'Send the link' }).click();
+    await expect(asking.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    await elsewhere.close();
+
+    const second = await page.context().newPage();
+    await second.goto(appLink(await waitForMail(other.email), /^\/reset-password$/u));
+    await second.getByLabel('New password').fill('another long password');
+    await second.getByRole('button', { name: 'Save the new password' }).click();
+    await expect(second.getByRole('heading', { name: 'Your events' })).toBeVisible();
+
+    // The first page still shows the first account's list: what is added there is saved nowhere.
+    await page.getByLabel('Their address').fill('guest@demo.test');
+    await page.getByRole('button', { name: 'Add to the list' }).click();
+    await expect(page.getByRole('heading', { name: 'Your events' })).toBeVisible();
+    await second.goto('/app/suppressions');
+    await expect(second.getByText('Nobody is on the list.')).toBeVisible();
+    const kept = await must(host.api.GET('/api/v1/suppressions'), 'read the first account’s list');
+    expect(kept.items).toEqual([]);
+    await second.close();
   });
 
   test('chooses a new password from the emailed link', async ({ page }) => {
