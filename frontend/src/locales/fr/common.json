@@ -21,6 +21,7 @@
   "problems": {
     "rate-limited": "Trop de tentatives. Attendez une minute, puis réessayez.",
     "unreachable": "Impossible de joindre Aveline. Vérifiez votre connexion et réessayez.",
+    "unanswered": "Aucune réponse n’est arrivée : l’action a peut-être abouti, ou non. Vérifiez avant de réessayer.",
     "reconnected": "Vous êtes de nouveau connecté. Réessayez.",
     "server": "Une erreur s’est produite de notre côté. Veuillez réessayer dans un instant."
   },

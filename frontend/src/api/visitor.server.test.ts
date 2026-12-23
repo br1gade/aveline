@@ -73,4 +73,39 @@ describe('createVisitorApi', () => {
   it('sends no address when it knows none', async () => {
     await expect(sentHeader(page())).resolves.toMatchObject({ forwardedFor: null });
   });
+
+  describe('when the API does not answer', () => {
+    const signalOf = async (incoming: Request) => {
+      fetchMock.mockImplementationOnce(
+        (sent) =>
+          new Promise((_resolve, reject) =>
+            sent.signal.addEventListener('abort', () => reject(sent.signal.reason as Error)),
+          ),
+      );
+      const seen = { hasEnded: false };
+      createVisitorApi(incoming)
+        .GET('/api/v1/plans')
+        .catch(() => (seen.hasEnded = true));
+      await vi.advanceTimersByTimeAsync(0);
+      return seen;
+    };
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('gives up after ten seconds, so pages waiting for it don’t pile up', async () => {
+      const seen = await signalOf(page());
+      await vi.advanceTimersByTimeAsync(9_999);
+      expect(seen.hasEnded).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(seen.hasEnded).toBe(true);
+    });
+
+    it('gives up as soon as the visitor leaves', async () => {
+      const visit = new AbortController();
+      const seen = await signalOf(new Request(page(), { signal: visit.signal }));
+      visit.abort();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(seen.hasEnded).toBe(true);
+    });
+  });
 });

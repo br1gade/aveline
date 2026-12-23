@@ -1,3 +1,4 @@
+import { deadlineOf, withDeadline } from './deadline';
 import { ORGANIZATION_HEADER, takesOrganization } from './organization-scope';
 
 /**
@@ -8,7 +9,8 @@ import { ORGANIZATION_HEADER, takesOrganization } from './organization-scope';
  * - on 401 it refreshes the session once and retries; on 403 it never retries, because the
  *   account lacks the permission and retrying would loop (docs/API.md §1);
  * - it asks for errors in the page's language (`accept-language`), which the backend words its
- *   `userMessage` and `details` in; a call that names a language keeps it.
+ *   `userMessage` and `details` in; a call that names a language keeps it;
+ * - it gives up on an answer that doesn't come (`deadline.ts`), and never sends again by itself.
  */
 export interface ApiFetchOptions {
   getAccessToken?: () => string | undefined;
@@ -25,6 +27,10 @@ export interface ApiFetchOptions {
    * limits each visitor rather than this server (`visitor.server.ts`).
    */
   forwardedFor?: string | undefined;
+  /** In place of each call's own limit (`deadline.ts`): the server's, for a page it renders. */
+  deadlineMs?: number;
+  /** Ends every call: the visit a page is rendered for, once the visitor leaves. */
+  visit?: AbortSignal;
 }
 
 export type ApiFetch = (request: Request) => Promise<Response>;
@@ -36,7 +42,9 @@ export function newRequestId(): string {
 }
 
 export function createApiFetch(options: ApiFetchOptions = {}): ApiFetch {
-  const send = (request: Request): Promise<Response> => {
+  const send = (unlimited: Request): Promise<Response> => {
+    const deadlineMs = options.deadlineMs ?? deadlineOf(unlimited);
+    const request = withDeadline(unlimited, deadlineMs, options.visit);
     const token = options.getAccessToken?.();
     if (!token) {
       return fetch(request);

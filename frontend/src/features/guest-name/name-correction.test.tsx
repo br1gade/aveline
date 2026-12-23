@@ -8,6 +8,7 @@ import { I18nextProvider } from 'react-i18next';
 import { createRoutesStub } from 'react-router';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { UnansweredWrite } from '@/api/deadline';
 import { createI18n } from '@/lib/i18n';
 import { LeaveGuard } from '@/ui/app-form';
 
@@ -31,6 +32,7 @@ beforeEach(() => {
 afterEach(() => {
   server.resetHandlers();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 afterAll(() => server.close());
 
@@ -177,6 +179,17 @@ describe('correcting one’s own name (PD-64)', () => {
     await user.type(screen.getByLabelText('First name'), 'a');
     await user.click(screen.getByRole('button', { name: 'Save name' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(words);
+  });
+
+  it('doesn’t say it failed when no answer came in time, as it may have been saved', async () => {
+    const { user } = renderForm();
+    await open(user);
+    await user.type(screen.getByLabelText('First name'), 'o');
+    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new UnansweredWrite());
+    await user.click(screen.getByRole('button', { name: 'Save name' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We couldn’t reach Aveline. Check your connection and try again.',
+    );
   });
 
   it('gives a reference for a server failure', async () => {

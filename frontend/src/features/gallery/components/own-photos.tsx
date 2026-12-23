@@ -23,10 +23,12 @@ interface OwnPhotoProps {
 
 function useProblemText(): (problem: Problem) => string {
   const { t } = useTranslation('gallery');
-  return (problem) =>
-    problem.code === 'rate-limited' || problem.code === 'unreachable'
-      ? t(`problems.${problem.code}`)
-      : t('own.removeFailed');
+  return ({ code }) => {
+    if (code === 'rate-limited') return t('problems.rate-limited');
+    // With no answer it may be gone already; removing it again is safe.
+    if (code === 'unreachable' || code === 'unanswered') return t('problems.unreachable');
+    return t('own.removeFailed');
+  };
 }
 
 /** Remove, asked in place: "Remove this photo?" with Remove and Keep. */

@@ -11,6 +11,7 @@ export interface ApiErrorInit {
   messages: readonly string[];
   requestId?: string | undefined;
   path?: string | undefined;
+  mayHaveWorked?: boolean;
   feedback?: ErrorFeedback | undefined;
 }
 
@@ -57,6 +58,8 @@ export class ApiError extends Error {
   readonly requestId: string | undefined;
   /** The API path, with any capability token removed. */
   readonly path: string | undefined;
+  /** A write no answer came to in time: the server may have done it. */
+  readonly mayHaveWorked: boolean;
   readonly code: string | undefined;
   readonly action: string | undefined;
   readonly userMessage: string | undefined;
@@ -71,6 +74,7 @@ export class ApiError extends Error {
     this.messages = init.messages;
     this.requestId = init.requestId;
     this.path = init.path === undefined ? undefined : redactUrl(init.path);
+    this.mayHaveWorked = init.mayHaveWorked ?? false;
     const { fieldErrors, formErrors } = splitFieldMessages(init.messages);
     this.fieldErrors = fieldErrors;
     this.formErrors = formErrors;
@@ -167,9 +171,9 @@ export function apiErrorFrom(response: Response, body: unknown, requestId?: stri
   });
 }
 
-/** A failure before any response: offline, DNS, a refused connection. */
-export function networkError(requestId?: string): ApiError {
-  return new ApiError({ status: 0, messages: [], requestId });
+/** No response: offline, DNS, a refused connection, or none in time (`deadline.ts`). */
+export function networkError(requestId?: string, mayHaveWorked = false): ApiError {
+  return new ApiError({ status: 0, messages: [], requestId, mayHaveWorked });
 }
 
 export function isApiError(error: unknown): error is ApiError {

@@ -1,5 +1,6 @@
 import createClient from 'openapi-fetch';
 
+import { UnansweredWrite } from './deadline';
 import { apiErrorFrom, networkError } from './errors';
 import { createApiFetch, type ApiFetchOptions } from './fetch';
 import type { PublicPaths } from './public-paths';
@@ -24,7 +25,7 @@ export type PublicApiClient = ReturnType<typeof createClient<PublicPaths>>;
 /** No credentials: guest, ticket, brief and public-event calls. */
 export function createPublicApi(
   baseUrl: string,
-  options: Pick<ApiFetchOptions, 'getLanguage' | 'forwardedFor'> = {},
+  options: Pick<ApiFetchOptions, 'getLanguage' | 'forwardedFor' | 'deadlineMs' | 'visit'> = {},
 ): PublicApiClient {
   return createClient<PublicPaths>({ baseUrl, fetch: createApiFetch(options) });
 }
@@ -58,8 +59,8 @@ export async function expectData<Given = undefined, Body = unknown>(
   let result: FetchResult<Body>;
   try {
     result = await call;
-  } catch {
-    throw networkError(requestId);
+  } catch (error) {
+    throw networkError(requestId, error instanceof UnansweredWrite);
   }
   if (!result.response.ok) {
     throw apiErrorFrom(result.response, result.error, requestId);

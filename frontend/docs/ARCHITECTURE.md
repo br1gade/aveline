@@ -137,7 +137,14 @@ above a `/guests/:guestId`.
     pages keep their own words: `userMessage` is generic per status. `code` tells an attendance
     change (`ATTENDANCE_CHANGED`) from other conflicts. Since `34ac1e6` the organization, template
     and enquiry routes have codes of their own; no route whose refusals the client recognises by
-    their words has one yet (FR-28).
+    their words has one yet (FR-28);
+  - **it gives up on an answer that doesn't come** (`src/api/deadline.ts`): a read after 20 seconds,
+    a write after 60, a file, an upload or an erasure after 5 minutes, and a read for a page the
+    server renders after 10, or as soon as the visitor leaves. A call's own `signal` still ends it
+    sooner, as the door's do (design PD-94). Nothing is sent again by itself. A read out of time is
+    said as "couldn't reach Aveline"; a write as "this may or may not have gone through", as the
+    server may have done it (`mayHaveWorked`, `problemFrom`). Where pressing again is safe and the
+    page has words of its own (a guest's name, their photo's removal), it reads as not reached.
 - `retryOnConflict` (`src/api/retry.ts`) tries a read once more after a 409; the guest page's read
   uses it for "Invitation changed while loading", which docs/API.md §6 says to retry.
 - `loaded` (`src/api/loaded.ts`) turns a part of a page that loads on its own into `Loaded<T>`:
@@ -1053,6 +1060,7 @@ size check in the CSV's send that the disabled button already covers. **None of 
 | 23 Dec 2026 | **An unknown payment outcome is kept by the page, not the dialog** (audit CB-08): billing offers no way to pay for the rest of the visit, and checkout sends nothing | The dialog forgot it on closing, so "don't pay again" stood beside a working button. Nothing is stored: a reload starts again under the backend's own guards |
 | 23 Dec 2026 | **A tab leaves when the stored login is no longer its own**: `leaveIfReplaced` (`api/session/browser-session.ts`) compares the session it started with the stored one before each refresh, ends this tab's part only (its organization choice, its access token) and goes to sign in. The stored login stays, and nothing is announced | A reset link opened in a second tab signs another account in without a sign-out (the 25 November row). A page still open for the first account then refreshed into the second and saved there. It covers a sign-out the tab never heard about too |
 | 23 Dec 2026 | **An invitation's palette gives its buttons' hovered and pressed colours, and its error colour** (`invitation-renderer/theme.ts`, `styles/invitation-theme.css`): mixed from the palette's own roles, towards the label's colour, or away from it where that would take the label under 4.5:1. What is drawn on the palette's own surface takes its text colours, not the page's ink: the guest's photos and what became of them, the name form, and a text field's label and help. **A light box keeps the light theme whole** (`data-theme="ivory"`): the statements to agree to, the phone's reply bar, and an error's or a success's notice | The three button states shared one colour, and on the dark `ink` palette the forms' words could not be read, nor "Change reply" on a phone or "Try again" in an error. White or black with a barely readable label has nowhere to go, and keeps its colour. That the photo and name forms stand on a dark surface at all differs from DESIGN_SYSTEM §2, and is the designer's to settle (DQ-79, PD-221) |
+| 23 Dec 2026 | **Every API call has a time limit**, in one table read from the request itself (`api/deadline.ts`), pinned by a test to every file `openapi.json` serves; an upload is known by its body. The session's refresh has 20 seconds. It is a timer and an `AbortController`, not `AbortSignal.any` | Only the door had one (the 3 November row). A connection that hung without failing left a page waiting for as long as the browser does, and a hung refresh held the Web Lock every tab waits for. The server waited too, one open request for each visitor. Under a minute for the refresh, as a replaced token shown again later ends every session of the account. iPhones before iOS 17.4 have no `AbortSignal.any`, and there every call would have failed |
 
 ## 12. Not yet built
 

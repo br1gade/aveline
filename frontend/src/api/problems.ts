@@ -8,6 +8,8 @@ import { isApiError } from './errors';
 export type Problem =
   | { code: 'rate-limited' }
   | { code: 'unreachable' }
+  /** A write that got no answer in time: pressing again could do it twice. */
+  | { code: 'unanswered' }
   | { code: 'server'; requestId: string | undefined }
   | { code: 'refused'; status: number };
 
@@ -16,7 +18,7 @@ export function problemFrom(error: unknown): Problem {
     return { code: 'server', requestId: undefined };
   }
   if (error.status === 0) {
-    return { code: 'unreachable' };
+    return { code: error.mayHaveWorked ? 'unanswered' : 'unreachable' };
   }
   if (error.status === 429) {
     return { code: 'rate-limited' };

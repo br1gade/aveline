@@ -7,6 +7,7 @@ import { renderToString } from 'react-dom/server';
 import { I18nextProvider } from 'react-i18next';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { UnansweredWrite } from '@/api/deadline';
 import { ApiError } from '@/api/errors';
 import type { Invitation } from '@/features/invitation-renderer';
 import { createI18n } from '@/lib/i18n';
@@ -75,6 +76,7 @@ afterEach(() => {
   server.resetHandlers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 afterAll(() => server.close());
 
@@ -440,6 +442,17 @@ describe('the guest gallery (PD-63)', () => {
     await waitFor(() => expect(status).toHaveFocus());
     expect(removed).toEqual(['own-2']);
     expect(screen.getByText('You haven’t shared any photos yet.')).toBeInTheDocument();
+  });
+
+  it('doesn’t say a removal failed when no answer came in time, as it may have worked', async () => {
+    listing([OWN_SHOWN]);
+    const { user } = renderGallery();
+    await user.click(await screen.findByRole('button', { name: 'Remove' }));
+    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new UnansweredWrite());
+    await user.click(screen.getByRole('button', { name: 'Remove photo' }));
+    expect(
+      await screen.findByText('We couldn’t reach Aveline. Check your connection and try again.'),
+    ).toBeInTheDocument();
   });
 
   it('reads the list again when a photo to remove is gone, and closes if the link did (404)', async () => {

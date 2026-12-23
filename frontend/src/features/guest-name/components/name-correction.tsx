@@ -48,8 +48,10 @@ function isNameFieldCode(code: string | undefined): code is NameFieldCode {
 function refusalOf(error: unknown): Refusal {
   if (isApiError(error) && error.status === 404) return { kind: 'gone' };
   const problem = problemFrom(error);
-  if (problem.code === 'rate-limited' || problem.code === 'unreachable') {
-    return { kind: problem.code };
+  if (problem.code === 'rate-limited') return { kind: 'rate-limited' };
+  // With no answer it may be saved already; saving it again is safe.
+  if (problem.code === 'unreachable' || problem.code === 'unanswered') {
+    return { kind: 'unreachable' };
   }
   return { kind: 'failed', requestId: problem.code === 'server' ? problem.requestId : undefined };
 }
