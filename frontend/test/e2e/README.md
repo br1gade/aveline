@@ -20,8 +20,9 @@ makes its own data through the API as a host would (setup proposal §12): a fres
 | `billing.spec.ts` | A paid plan put on sale through the development route (FR-154), chosen, then paid and declined at the FAKE bank (FR-151), each read by the return page |
 | `door.spec.ts` | Checking in by name and undoing it; a ticket code admitted once; a walk-in |
 | `vendors.spec.ts` | A vendor's brief in the vendor's language with the event's words marked in the event's (FR-104), and closed when paused |
-| `suppressions.spec.ts` | A spaced phone stored compact, and the same number typed another way known as listed (FR-99) |
-| `a11y.spec.ts` | Twenty guest, public and app pages in hy, ru and en (French is not offered for the pilot): axe (WCAG 2.2 AA; serious and critical fail), 44 px targets on a phone, no sideways scroll, `<html lang>`, no raw translation key |
+| `suppressions.spec.ts` | A spaced phone stored compact, and the same number typed another way known as listed (FR-99); a guest's own link, which stops the emails only once pressed, and stays out of storage and the console (PD-210) |
+| `staff.spec.ts` | Every page of Aveline's own staff, opened by an administrator in every language and refused to an ordinary host. Changes nothing. Needs an administrator ("Staff pages", below) |
+| `a11y.spec.ts` | Twenty-one guest, public and app pages in hy, ru and en (French is not offered for the pilot): axe (WCAG 2.2 AA; serious and critical fail), 44 px targets on a phone, no sideways scroll, `<html lang>`, no raw translation key |
 | `landing.spec.ts` | The front page's riffle (PD-218), held where the drawn invitation goes behind: clear of every other card, the page not widened, the hero's words uncovered and the caption showing, in hy, ru and en at 767, 768, 1024 and 1440 px on the desktop project; the caption with reduced motion. Needs only the client, not the backend |
 | `landing-story.spec.ts` | The front page's scroll story (PD-218), in what only a browser shows: each act played by the window's scroll and rewound exactly; the kitchen's and the day's paper never past the picture's sides, every act's inside it at rest, the page never widened; each act's words on their paper in hy, ru and en, and at 1440 px on the desktop project (it found an Armenian vendor's name running past its tab in WebKit); a phone's stage showing counts in place of names; the replies' count never under a card; each act's length, the seating act the longest; the still story under reduced motion. The pictures' geometry is proved by the acts' unit tests (`act-*.test.ts`). Needs only the client, not the backend |
 | `ssr.spec.ts` | An event page's title, Open Graph and robots rule in its server HTML; the capability links' `no-referrer`, `private, no-store` and `noindex` headers, and no token in their HTML |
@@ -29,8 +30,9 @@ makes its own data through the API as a host would (setup proposal §12): a fres
 Each test runs three times: on a 360 px touch phone in Chrome, on a 390 px iPhone in WebKit
 (Safari's engine), and at 1280 px in Chrome. WebKit is downloaded once per machine with
 `npx playwright install webkit`; one project alone runs with `--project=phone`, `iphone` or
-`desktop`. A test also fails on any console error, apart from the browser's own line for a request
-the test expects to be refused.
+`desktop`. Don't run the three at the same time: the API takes 100 refreshes a minute from one
+address, and past that a signed-in page shows its error page. A test also fails on any console
+error, apart from the browser's own line for a request the test expects to be refused.
 
 ## The stack it needs
 
@@ -63,15 +65,26 @@ bank's return address from it.
 | `E2E_BASE_URL` | `http://localhost:5173`, started by the config | The client |
 | `E2E_API_ORIGIN` | the client's own origin | Where `/api/v1` answers; the client proxies it in development, Caddy in production |
 | `E2E_MAILPIT_URL` | `http://localhost:8025` | Mailpit, for the tests that read mail |
+| `E2E_STAFF_EMAIL`, `E2E_STAFF_PASSWORD` | unset | One of Aveline's administrators on this stack ("Staff pages", below) |
 | `E2E_TRACE` | unset | `1` keeps a trace and a screenshot of a failure (see below) |
 
 ```bash
-E2E_BASE_URL=http://localhost:5199 npm run test:e2e          # everything, both widths
+E2E_BASE_URL=http://localhost:5199 npm run test:e2e          # everything, on all three
 npx playwright test door.spec.ts --project=phone              # one file, one project
 ```
 
+## Staff pages
+
+No request makes an administrator (FR-157), so one is made by hand, once per database:
+1. Register an account in the client, sign in, and ask for the confirmation email from the banner.
+2. Open the link in it, from Mailpit: an unconfirmed address is refused.
+3. In `backend/`, after a build: `node dist/staff-roles.js grant <email> ADMIN`.
+
+Name it in `E2E_STAFF_EMAIL` and `E2E_STAFF_PASSWORD`, in the shell and never in a file that is committed.
+
 ## What is skipped, and why
 
+- **No administrator named:** the staff pages opened by one say so and skip; their refusal to a host still runs.
 - **No Mailpit:** the tests that read mail say so and skip.
 - **The worker isn't running:** automatic seating and exports wait 60 s and fail, rather than pass without it.
 - **A paid ticket or plan:**

@@ -21,6 +21,7 @@ Source: `src/lib/i18n/negotiate.ts` (`languageCookie`), set only when the visito
 | Key | Holds | Why | Lifetime | Personal data |
 |---|---|---|---|---|
 | `aveline.refreshToken` | A signed-in host's or staff member's refresh token, a credential | To stay signed in across tabs and visits | Until sign-out, or the server ends the session (30 days by default) | A credential to the account. Moving it to a cookie is FR-12 |
+| `aveline.sessionId` | A random id for this sign-in, made by the browser | So a tab never uses an answer or a token that belongs to an earlier sign-in | From signing in to signing out; kept as the refresh token changes | No (random, and not a credential) |
 
 Source: `src/api/session/token-store.ts`. The short-lived access token is kept in memory only.
 

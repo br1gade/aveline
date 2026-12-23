@@ -12,4 +12,7 @@ export const E2E = {
   /** Where `/api/v1/…` is served; the client's own origin unless told otherwise. */
   apiOrigin: process.env.E2E_API_ORIGIN ?? baseUrl,
   mailpitUrl: process.env.E2E_MAILPIT_URL ?? 'http://localhost:8025',
+  /** One of Aveline's own administrators, made by hand (`README.md`, "Staff pages"). */
+  staffEmail: process.env.E2E_STAFF_EMAIL,
+  staffPassword: process.env.E2E_STAFF_PASSWORD,
 } as const;

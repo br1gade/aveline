@@ -9,8 +9,8 @@ import { signIn } from './factories';
  * Each page gets a pair of its own, so two pages never race one rotating token. The form itself is
  * `account.spec.ts`'s to prove.
  */
-export async function signInPage(page: Page, email: string): Promise<void> {
-  const { refreshToken } = await signIn(email);
+export async function signInPage(page: Page, email: string, password?: string): Promise<void> {
+  const { refreshToken } = await signIn(email, password);
   await page.addInitScript(
     ([key, token]) => {
       if (!window.sessionStorage.getItem('e2e.signedIn')) {
