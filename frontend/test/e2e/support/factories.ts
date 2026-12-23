@@ -243,7 +243,8 @@ export async function ticketedEvent(
       body: {
         headline: { en: 'Autumn Jazz Night' },
         summary: { en: 'An evening of music.' },
-        categories: [category],
+        // A short word too: its link must still be 44 px wide.
+        categories: [category, 'art'],
         slug: listingSlug,
       },
     }),

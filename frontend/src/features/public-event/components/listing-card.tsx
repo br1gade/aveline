@@ -61,7 +61,7 @@ export function ListingCardView({ card, language }: { card: Card; language: stri
         <Link
           to={eventHref(card.slug, language)}
           lang={card.headline ? lang : undefined}
-          className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-3 hover:decoration-2"
+          className="inline-flex min-h-11 min-w-11 items-center underline decoration-1 underline-offset-3 hover:decoration-2"
         >
           {card.headline ?? t('untitled')}
         </Link>
@@ -80,7 +80,7 @@ export function ListingCardView({ card, language }: { card: Card; language: stri
             <li key={category}>
               <TextLink
                 href={listingHref({ offset: 0, category })}
-                className="inline-flex min-h-11 items-center"
+                className="inline-flex min-h-11 min-w-11 items-center"
               >
                 {category}
               </TextLink>
