@@ -144,6 +144,14 @@ export function VenueFields({
         error={fieldText(errors.mapUrl)}
         {...form.register('mapUrl')}
       />
+      <TextInputField
+        label={t('fields.capacity')}
+        help={t('fields.capacityHelp')}
+        inputMode="numeric"
+        autoComplete="off"
+        error={fieldText(errors.capacity)}
+        {...form.register('capacity')}
+      />
       <ArrivalFields form={form} timeZone={timeZone} />
       <VenueTranslations form={form} languages={languages} defaultLocale={defaultLocale} />
     </>

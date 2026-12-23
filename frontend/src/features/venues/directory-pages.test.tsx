@@ -163,7 +163,7 @@ const NOTICE = { isSuggested: false, changed: ['venues'], householdsInvited: 0 }
 describe('starting a venue from the directory', () => {
   const picker = () => screen.findByLabelText('Start from the directory (optional)');
 
-  it('fills the name and address, says who runs it, and sends the hall’s id', async () => {
+  it('fills the name, address and capacity, says who runs it, and sends the hall’s id', async () => {
     serve();
     const received: unknown[] = [];
     server.use(
@@ -176,6 +176,7 @@ describe('starting a venue from the directory', () => {
     await user.selectOptions(await picker(), 'Grand Hall');
     expect(screen.getByLabelText('Name')).toHaveValue('Grand Hall');
     expect(screen.getByLabelText('Address')).toHaveValue('1 Abovyan Street');
+    expect(screen.getByLabelText('Seated capacity (optional)')).toHaveValue('300');
     expect(screen.getByText(/Run by Hall Group · 300 guests/)).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('What happens there'), 'RECEPTION');
     const add = screen.getByRole('button', { name: 'Add the venue' });
@@ -187,6 +188,7 @@ describe('starting a venue from the directory', () => {
         role: 'RECEPTION',
         name: 'Grand Hall',
         address: '1 Abovyan Street',
+        capacity: 300,
         profileId: 'p1',
       },
     ]);

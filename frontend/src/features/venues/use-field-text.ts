@@ -12,6 +12,7 @@ const CODES: readonly string[] = [
   'timeSkipped',
   'refused',
   'capacity',
+  'belowSeated',
   'cantClear',
 ] satisfies VenueFieldCode[];
 

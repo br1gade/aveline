@@ -1,8 +1,12 @@
 import type { Page } from '@playwright/test';
 
+import { must } from './support/api';
 import {
   addHousehold,
+  addVenue,
   guestLink,
+  newEvent,
+  publish,
   publishedWedding,
   replyAsGuest,
   type Host,
@@ -104,5 +108,47 @@ test.describe('seating', () => {
       timeout: 60_000,
     });
     await expect(page.getByText('3 of 10 seats taken')).toBeVisible();
+  });
+
+  // The number automatic seating never passes (design PD-219), set where the venue is.
+  test('refuses a venue’s capacity below the guests already seated there', async ({
+    page,
+    host,
+    signedIn,
+  }) => {
+    const event = await newEvent(host);
+    const venue = await addVenue(host, event);
+    await publish(host, event);
+    const guests = await comingHousehold(host, event, ['Ani', 'Aram']);
+    const table = await must(
+      host.api.POST('/api/v1/events/{eventId}/tables', {
+        params: { path: { eventId: event.id } },
+        body: { name: 'Table 1', capacity: 4, venueId: venue.id },
+      }),
+      'add a table at the venue',
+    );
+    for (const guest of guests) {
+      await must(
+        host.api.POST('/api/v1/events/{eventId}/seats', {
+          params: { path: { eventId: event.id } },
+          body: { guestId: guest.id, tableId: table.id },
+        }),
+        'seat a guest',
+      );
+    }
+
+    await signedIn(host.email);
+    await page.goto(`/app/events/${event.id}/venues/${venue.id}/edit`);
+    const capacity = page.getByLabel('Seated capacity (optional)');
+    await capacity.fill('1');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText(/More guests than this are already seated here/u)).toBeVisible();
+    await expect(capacity).toHaveAttribute('aria-invalid', 'true');
+
+    await capacity.fill('2');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Venues' })).toBeVisible();
+    await page.getByRole('link', { name: /^Edit/u }).click();
+    await expect(capacity).toHaveValue('2');
   });
 });

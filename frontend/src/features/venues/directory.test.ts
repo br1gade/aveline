@@ -101,16 +101,18 @@ describe('adding a venue from the directory', () => {
     name: 'Grand Hall',
     address: '1 Abovyan Street',
     mapUrl: '',
+    capacity: '300',
     arrivalDate: '',
     arrivalTime: '',
     translations: {},
   };
 
-  it('names the hall, whose coordinates and capacity the server copies', () => {
+  it('names the hall, whose coordinates the server copies', () => {
     expect(createVenuePayload(values, 'Asia/Yerevan', 'p1')).toEqual({
       role: 'RECEPTION',
       name: 'Grand Hall',
       address: '1 Abovyan Street',
+      capacity: 300,
       profileId: 'p1',
     });
   });

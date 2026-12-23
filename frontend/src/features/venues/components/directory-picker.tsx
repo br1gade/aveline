@@ -17,8 +17,8 @@ interface DirectoryPickerProps {
 }
 
 /**
- * Starting a venue from the shared directory (design PD-101). Optional: choosing fills the name and
- * address, still editable, and the server copies the hall's coordinates and capacity. An empty
+ * Starting a venue from the shared directory (design PD-101). Optional: choosing fills the name,
+ * address and capacity, still editable, and the server copies the hall's coordinates. An empty
  * directory says nothing, since neither seed creates a hall and hosts can't add one.
  */
 export function DirectoryPicker({ directory, form, hall, onChoose }: DirectoryPickerProps) {
@@ -35,7 +35,10 @@ export function DirectoryPicker({ directory, form, hall, onChoose }: DirectoryPi
       // Filled in by a choice, as if typed: leaving now loses it too.
       form.setValue('name', chosen.name, { shouldDirty: true });
       form.setValue('address', chosen.address, { shouldDirty: true });
-      form.clearErrors(['name', 'address']);
+      form.setValue('capacity', chosen.capacity ? String(chosen.capacity) : '', {
+        shouldDirty: true,
+      });
+      form.clearErrors(['name', 'address', 'capacity']);
     }
   };
   return (

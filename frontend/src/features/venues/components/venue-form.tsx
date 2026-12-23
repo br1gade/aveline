@@ -39,7 +39,10 @@ interface SaveTarget {
   hall: DirectoryHall | null;
 }
 
-/** Sends the form; `null` when a correction changed nothing, so nothing was sent. */
+/**
+ * Sends the form; `null` when there is nothing to tell guests: a correction that changed nothing,
+ * so nothing was sent, or the capacity alone, which guests never see.
+ */
 async function saveVenue(
   event: EventDetail,
   { baseline, venue, hall }: SaveTarget,
@@ -50,8 +53,10 @@ async function saveVenue(
     return createVenue(api, event.id, createVenuePayload(values, event.timezone, hall?.id));
   }
   const body = updateVenuePayload(baseline, values, event.timezone, venue.translations);
-  if (Object.keys(body).length === 0) return null;
-  return updateVenue(api, event.id, venue.id, body);
+  const changed = Object.keys(body);
+  if (changed.length === 0) return null;
+  const notice = await updateVenue(api, event.id, venue.id, body);
+  return changed.every((field) => field === 'capacity') ? null : notice;
 }
 
 function FormActions({

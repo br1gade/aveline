@@ -10,6 +10,7 @@ const filled: VenueFormValues = {
   name: 'Saint Hripsime Church',
   address: 'Mesrop Mashtots St, Vagharshapat',
   mapUrl: '',
+  capacity: '',
   arrivalDate: '',
   arrivalTime: '',
   translations: {},
@@ -22,6 +23,7 @@ const venue: Venue = {
   address: '12 Garden Lane, Yerevan',
   mapUrl: 'https://maps.example.com/?q=garden',
   arriveAt: '2027-06-12T13:30:00.000Z',
+  capacity: 250,
   translations: { ru: { name: 'Садовый зал', address: 'Садовая, 12' } },
 };
 
@@ -30,7 +32,7 @@ describe('a new venue', () => {
     expect(NEW_VENUE_VALUES).toEqual({ ...filled, role: '', name: '', address: '' });
   });
 
-  it('leaves out a blank map link and a blank arrival', () => {
+  it('leaves out a blank map link, capacity and arrival', () => {
     expect(createVenuePayload(filled, 'Asia/Yerevan')).toEqual({
       role: 'CEREMONY',
       name: 'Saint Hripsime Church',
@@ -55,6 +57,21 @@ describe('a new venue', () => {
   });
 });
 
+describe('a new venue’s capacity', () => {
+  it('goes as a number', () => {
+    expect(createVenuePayload({ ...filled, capacity: '250' }, 'Asia/Yerevan')).toMatchObject({
+      capacity: 250,
+    });
+  });
+
+  it('is null when emptied beside a directory hall, whose own the server would copy', () => {
+    expect(createVenuePayload(filled, 'Asia/Yerevan', 'p1')).toMatchObject({
+      profileId: 'p1',
+      capacity: null,
+    });
+  });
+});
+
 describe('correcting a venue', () => {
   it('shows the arrival in the event’s zone, never the device’s', () => {
     expect(venueFormValues(venue, 'Asia/Yerevan')).toEqual({
@@ -62,6 +79,7 @@ describe('correcting a venue', () => {
       name: 'Garden Hall',
       address: '12 Garden Lane, Yerevan',
       mapUrl: 'https://maps.example.com/?q=garden',
+      capacity: '250',
       arrivalDate: '2027-06-12',
       arrivalTime: '17:30',
       translations: {},
@@ -109,19 +127,20 @@ describe('correcting a venue', () => {
     ).toEqual({ arriveAt: '2027-06-12T14:00:00.000Z' });
   });
 
-  it('clears the map link and the arrival with null', () => {
+  it('clears the map link, the capacity and the arrival with null', () => {
     const initial = venueFormValues(venue, 'Asia/Yerevan');
-    const cleared = { ...initial, mapUrl: '', arrivalDate: '', arrivalTime: '' };
+    const cleared = { ...initial, mapUrl: '', capacity: '', arrivalDate: '', arrivalTime: '' };
     expect(updateVenuePayload(initial, cleared, 'Asia/Yerevan', venue.translations)).toEqual({
       mapUrl: null,
+      capacity: null,
       arriveAt: null,
     });
   });
 
-  it('starts a venue without an arrival or a map link empty', () => {
+  it('starts a venue without an arrival, a map link or a capacity empty', () => {
     expect(
-      venueFormValues({ ...venue, mapUrl: null, arriveAt: null }, 'Asia/Yerevan'),
-    ).toMatchObject({ mapUrl: '', arrivalDate: '', arrivalTime: '' });
+      venueFormValues({ ...venue, mapUrl: null, arriveAt: null, capacity: null }, 'Asia/Yerevan'),
+    ).toMatchObject({ mapUrl: '', capacity: '', arrivalDate: '', arrivalTime: '' });
   });
 });
 

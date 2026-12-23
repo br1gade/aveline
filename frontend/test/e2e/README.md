@@ -13,7 +13,7 @@ makes its own data through the API as a host would (setup proposal §12): a fres
 | `guest-list.spec.ts` | A guest's actions under "More" pressed with the panel over the next household, and copying the personal link said beside the button (PD-213): the desktop panel was once cut off at its card's edge |
 | `guest-reply.spec.ts` | A guest's personal link: replying for the household with a side, a meal and the hosts' statement, changing it, a reply in progress kept across a reload (PD-195), replies closed, the token kept to its own page; the generic link's HTML names no guest |
 | `sending.spec.ts` | The invitation by email, its link opening the guest's page, the delivery on the guest list; a reminder held back for three days after an invitation |
-| `seating.spec.ts` | Tables and seating by hand; a table filled meanwhile from a second page (409); automatic seating by the worker |
+| `seating.spec.ts` | Tables and seating by hand; a table filled meanwhile from a second page (409); automatic seating by the worker; a venue's capacity refused below the guests already seated there (PD-219) |
 | `exports.spec.ts` | The guest list as PDF, XLSX and CSV, made by the worker and downloaded |
 | `tickets.spec.ts` | A listing card's date in the event's zone (FR-92); a free ticket to its order and door code; checkout kept across a reload (PD-152); the order page opened with no signal (PD-202), on a production build only; a paid one waiting at the bank, then answered paid (its tickets) and declined at the FAKE bank (FR-151) |
 | `billing.spec.ts` | A paid plan put on sale through the development route (FR-154), chosen, then paid and declined at the FAKE bank (FR-151), each read by the return page |

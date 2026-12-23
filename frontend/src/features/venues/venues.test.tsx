@@ -81,6 +81,7 @@ const CHURCH: VenueWire = {
   address: 'Mesrop Mashtots St, Vagharshapat',
   mapUrl: 'https://maps.example.com/?q=hripsime',
   arriveAt: '2027-06-12T10:30:00.000Z',
+  capacity: 250,
 };
 
 function venueList(): VenueWire[] {
@@ -93,6 +94,7 @@ function venueList(): VenueWire[] {
       address: '5 Abovyan St, Yerevan',
       mapUrl: 'javascript:alert(1)',
       arriveAt: null,
+      capacity: null,
     },
   ];
 }
@@ -383,6 +385,37 @@ describe('Correcting a venue', () => {
     expect(screen.getByLabelText('What happens there')).toHaveValue('CEREMONY');
     expect(screen.getByLabelText('Date')).toHaveValue('2027-06-12');
     expect(screen.getByLabelText('Time')).toHaveValue('14:30');
+  });
+
+  // Seating keeps to the capacity (PD-219), and guests are never shown it.
+  it('changes the capacity alone without offering to tell the guests', async () => {
+    serve();
+    const suggested = { isSuggested: true, changed: ['venues'], householdsInvited: 12 };
+    const patched = answer('patch', '/events/e1/venues/v1', saved(suggested));
+    const user = renderAt('/app/events/e1/venues/v1/edit');
+    const capacity = await screen.findByLabelText('Seated capacity (optional)');
+    expect(capacity).toHaveValue('250');
+    await user.clear(capacity);
+    await user.type(capacity, '300');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('heading', { name: 'Venues' })).toBeInTheDocument();
+    expect(patched).toEqual([{ capacity: 300 }]);
+  });
+
+  it('says under the capacity when more guests than that are seated there', async () => {
+    serve();
+    const seated = 'capacity: 12 guests are seated at this venue';
+    answer('patch', '/events/e1/venues/v1', refusal(400, seated));
+    const user = renderAt('/app/events/e1/venues/v1/edit');
+    const capacity = await screen.findByLabelText('Seated capacity (optional)');
+    await user.clear(capacity);
+    await user.type(capacity, '10');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(capacity).toHaveAccessibleDescription(
+        expect.stringContaining('More guests than this are already seated here.'),
+      ),
+    );
   });
 
   it('sends only what changed, then returns to the list', async () => {

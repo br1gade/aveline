@@ -7,8 +7,8 @@ import { VENUE_ROLES } from './types';
 
 /**
  * The venue form's checks, with the backend's own limits (`CreateVenueDto`), so a refusal is rare.
- * The server stays the authority. Messages are codes, worded by `useVenueFieldText`; `refused`
- * comes only from the server (`server-errors.ts`).
+ * The server stays the authority. Messages are codes, worded by `useVenueFieldText`; `refused` and
+ * `belowSeated` come only from the server (`server-errors.ts`).
  */
 export type VenueFieldCode =
   | 'required'
@@ -20,6 +20,7 @@ export type VenueFieldCode =
   | 'timeSkipped'
   | 'refused'
   | 'capacity'
+  | 'belowSeated'
   | 'cantClear';
 
 const code = (value: VenueFieldCode) => ({ error: value });
@@ -41,6 +42,18 @@ const mapUrl = z
   .trim()
   .max(500, code('tooLong'))
   .refine((value) => value === '' || safeExternalUrl(value) !== undefined, code('mapUrl'));
+
+const MAX_CAPACITY = 100_000;
+
+/** Empty, or a whole number the backend takes for a venue and a directory hall alike. */
+const capacity = z
+  .string()
+  .trim()
+  .refine(
+    (value) =>
+      value === '' || (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_CAPACITY),
+    code('capacity'),
+  );
 
 interface ArrivalFields {
   arrivalDate: string;
@@ -85,6 +98,7 @@ export function venueFormSchema(timeZone: string) {
       name: text(160),
       address: text(300),
       mapUrl,
+      capacity,
       arrivalDate: z.string(),
       arrivalTime: z.string(),
       /** Only the languages the form shows (`translatedLanguages`), bounded as the backend does. */
@@ -105,19 +119,6 @@ export type VenueFormInput = z.input<VenueFormSchema>;
 /** What a valid form gives: trimmed, typed, ready for a payload. */
 export type VenueFormValues = z.output<VenueFormSchema>;
 
-const MAX_HALL_CAPACITY = 100_000;
-
-/** Empty, or a whole number the backend takes (`CreateVenueProfileDto`). */
-const hallCapacity = z
-  .string()
-  .trim()
-  .refine(
-    (value) =>
-      value === '' ||
-      (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_HALL_CAPACITY),
-    code('capacity'),
-  );
-
 /**
  * A directory hall's form (design PD-102). The backend sets no minimum on a hall's name or address,
  * so blank is refused only here. A city or capacity once set can't be emptied: the API's types take
@@ -129,7 +130,7 @@ export function hallFormSchema(initial: { city: string; capacity: string }) {
       name: text(160),
       address: text(300),
       city: z.string().trim().max(80, code('tooLong')),
-      capacity: hallCapacity,
+      capacity,
       operatorId: z.string(),
     })
     .superRefine((values, ctx) => {

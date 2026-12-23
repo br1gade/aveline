@@ -57,6 +57,14 @@ describe('the venue form’s checks', () => {
     expect(refusals({ ...filled, mapUrl })).toEqual({ mapUrl: 'tooLong' });
   });
 
+  it.each(['', '1', ' 250 ', '100000'])('takes “%s” as a seated capacity', (capacity) => {
+    expect(refusals({ ...filled, capacity })).toEqual({});
+  });
+
+  it.each(['0', '100001', '12.5', '-5', 'many'])('refuses “%s” as one', (capacity) => {
+    expect(refusals({ ...filled, capacity })).toEqual({ capacity: 'capacity' });
+  });
+
   it('takes the arrival’s date and time together, or neither', () => {
     expect(refusals({ ...filled, arrivalDate: '2027-06-12' })).toEqual({
       arrivalTime: 'arrivalPair',

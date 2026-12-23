@@ -32,6 +32,7 @@ export function readVenues(venues: readonly VenueWire[]): Venue[] {
     address: venue.address,
     mapUrl: venue.mapUrl,
     arriveAt: venue.arriveAt,
+    capacity: venue.capacity,
     translations: venue.translations ?? {},
   }));
 }

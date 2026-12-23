@@ -16,6 +16,8 @@
     "addressHelp": "Affichée aux invités. L’invitation peut être publiée dès qu’un lieu a une adresse.",
     "mapUrl": "Lien vers une carte (facultatif)",
     "mapUrlHelp": "Un lien vers le lieu sur une carte, commençant par https://. Les invités le voient sous le nom « Itinéraire ».",
+    "capacity": "Nombre de places assises (facultatif)",
+    "capacityHelp": "Le nombre maximum d’invités que l’on peut placer ici. Le plan de table ne le dépasse jamais. Les invités ne le voient pas.",
     "arrival": "Heure d’arrivée des invités (facultatif)",
     "arrivalHelp": "Dans le fuseau horaire de l’événement, {{timeZone}}, où que soient vos invités. Laissez les deux vides pour ne pas fixer d’heure.",
     "arrivalDate": "Date",
@@ -31,6 +33,7 @@
       "refused": "Cela n’a pas été accepté. Vérifiez.",
       "other": "Vérifiez ce champ.",
       "capacity": "Saisissez un nombre entier de 1 à 100 000, ou laissez vide.",
+      "belowSeated": "Plus d’invités sont déjà placés ici. Indiquez un nombre plus grand, ou libérez d’abord des places.",
       "cantClear": "Une fois renseigné, ce champ peut être modifié mais pas vidé."
     },
     "otherLanguages": "Dans les autres langues de l’événement",
@@ -108,9 +111,9 @@
     "retireFor": "Retirer {{name}}",
     "pick": {
       "label": "Partir de l’annuaire (facultatif)",
-      "help": "Remplit le nom et l’adresse, que vous pouvez encore modifier.",
+      "help": "Remplit le nom, l’adresse et le nombre de places, que vous pouvez encore modifier.",
       "none": "Ne pas utiliser l’annuaire",
-      "copied": "Ses coordonnées géographiques et sa capacité sont copiées dans ce lieu à l’ajout.",
+      "copied": "Ses coordonnées géographiques sont copiées dans ce lieu à l’ajout.",
       "refused": "Votre rôle ne permet pas de lire l’annuaire. Saisissez le lieu ci-dessous."
     },
     "form": {

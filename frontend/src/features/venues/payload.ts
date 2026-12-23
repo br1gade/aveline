@@ -19,9 +19,13 @@ function arrivalOf(values: VenueFormValues, timeZone: string): string | null {
   return arrival.iso;
 }
 
+const capacityOf = (values: { capacity: string }) =>
+  values.capacity ? Number(values.capacity) : null;
+
 /**
  * A blank map link and a blank arrival are left out. No coordinates: the guest page uses the link
- * (R-19). A directory hall's are copied by the server when `profileId` names it (design PD-101).
+ * (R-19). A directory hall's are copied by the server when `profileId` names it (design PD-101), and
+ * so would its capacity be, so one emptied on the form is sent as `null`: what it shows is saved.
  */
 export function createVenuePayload(
   values: VenueFormValues,
@@ -36,6 +40,7 @@ export function createVenuePayload(
     address: values.address,
     ...(values.mapUrl ? { mapUrl: values.mapUrl } : {}),
     ...(arriveAt ? { arriveAt } : {}),
+    ...(values.capacity || profileId ? { capacity: capacityOf(values) } : {}),
     ...(profileId ? { profileId } : {}),
     ...(Object.keys(translations).length > 0 ? { translations } : {}),
   };
@@ -47,8 +52,8 @@ function isArrivalEdited(initial: VenueFormValues, values: VenueFormValues): boo
 
 /**
  * Only what the host changed (docs/API.md §6: omitted means unchanged), so a correction never
- * writes back a value someone else changed meanwhile. An emptied map link or arrival is `null`,
- * which clears it; a language's words go whole, or `null` when emptied. `stored` is the venue's
+ * writes back a value someone else changed meanwhile. An emptied map link, capacity or arrival is
+ * `null`, which clears it; a language's words go whole, or `null` when emptied. `stored` is the venue's
  * `translations` as loaded.
  */
 export function updateVenuePayload(
@@ -62,6 +67,7 @@ export function updateVenuePayload(
   if (values.name !== initial.name) body.name = values.name;
   if (values.address !== initial.address) body.address = values.address;
   if (values.mapUrl !== initial.mapUrl) body.mapUrl = values.mapUrl || null;
+  if (values.capacity !== initial.capacity) body.capacity = capacityOf(values);
   if (isArrivalEdited(initial, values)) body.arriveAt = arrivalOf(values, timeZone);
   const translations = translationEdits(stored, values.translations, VENUE_TRANSLATED);
   if (Object.keys(translations).length > 0) body.translations = translations;

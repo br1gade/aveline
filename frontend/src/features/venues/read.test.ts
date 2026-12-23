@@ -16,14 +16,25 @@ describe('venues as they arrive', () => {
         arriveAt: '2027-06-12T11:00:00.000Z',
         latitude: 40.16,
         longitude: 44.29,
+        capacity: 250,
         translations: { en: { name: 'Church' } },
         profileId: 'p1',
       },
-    ] as VenueWire[];
+    ] as unknown as VenueWire[];
     const venues = readVenues(wire);
     expect(venues.map((venue) => venue.id)).toEqual(['v2', 'v1']);
     expect(Object.keys(venues[1] ?? {}).sort()).toEqual(
-      ['address', 'arriveAt', 'id', 'mapUrl', 'name', 'profileId', 'role', 'translations'].sort(),
+      [
+        'address',
+        'arriveAt',
+        'capacity',
+        'id',
+        'mapUrl',
+        'name',
+        'profileId',
+        'role',
+        'translations',
+      ].sort(),
     );
     expect(venues[1]?.translations).toEqual({ en: { name: 'Church' } });
     expect(venues[0]?.translations).toEqual({});
@@ -31,7 +42,15 @@ describe('venues as they arrive', () => {
 
   it('reads a role it does not know as “other”', () => {
     const [venue] = readVenues([
-      { id: 'v1', role: 'GARDEN', name: 'x', address: 'y', mapUrl: null, arriveAt: null },
+      {
+        id: 'v1',
+        role: 'GARDEN',
+        name: 'x',
+        address: 'y',
+        mapUrl: null,
+        arriveAt: null,
+        capacity: null,
+      },
     ]);
     expect(venue?.role).toBe('OTHER');
   });

@@ -16,6 +16,8 @@
     "addressHelp": "Shown to guests. The invitation can be published once a venue has an address.",
     "mapUrl": "Map link (optional)",
     "mapUrlHelp": "A link to the place on a map, starting with https://. Guests see it as “Directions”.",
+    "capacity": "Seated capacity (optional)",
+    "capacityHelp": "The most guests who can be seated here. Seating never goes over it. Guests don’t see it.",
     "arrival": "When guests should arrive (optional)",
     "arrivalHelp": "In the event’s time zone, {{timeZone}}, wherever your guests are. Leave both empty for no set time.",
     "arrivalDate": "Date",
@@ -31,6 +33,7 @@
       "refused": "This wasn’t accepted. Check it.",
       "other": "Check this field.",
       "capacity": "Use a whole number from 1 to 100,000, or leave it empty.",
+      "belowSeated": "More guests than this are already seated here. Use a larger number, or unseat some of them first.",
       "cantClear": "Once set, this can be changed but not emptied."
     },
     "otherLanguages": "In the event’s other languages",
@@ -107,9 +110,9 @@
     "retireFor": "Retire {{name}}",
     "pick": {
       "label": "Start from the directory (optional)",
-      "help": "Fills in the name and address, which you can still change.",
+      "help": "Fills in the name, address and capacity, which you can still change.",
       "none": "Don’t use the directory",
-      "copied": "Its coordinates and capacity are copied to this venue when you add it.",
+      "copied": "Its coordinates are copied to this venue when you add it.",
       "refused": "Your role can’t read the directory. Type the venue in below."
     },
     "form": {

@@ -26,6 +26,8 @@ export interface Venue {
   mapUrl: string | null;
   /** When guests should arrive, ISO 8601 UTC; shown and typed in the event's zone. */
   arriveAt: string | null;
+  /** How many can be seated there, which seating keeps to; `null` for no limit. Guests never see it. */
+  capacity: number | null;
   /** Per-language name and address, as the backend stores them: `{ ru: { name, address } }`. */
   translations: unknown;
 }
@@ -38,6 +40,7 @@ export interface VenueWire {
   address: string;
   mapUrl: string | null;
   arriveAt: string | null;
+  capacity: number | null;
   translations?: unknown;
 }
 
