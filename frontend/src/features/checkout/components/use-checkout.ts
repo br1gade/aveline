@@ -37,7 +37,8 @@ interface CheckoutInput {
  * a server failure sends the same key with the same order, and gets the order the first press
  * may have made, with its payment; anything changed, or any refusal, makes a new one. The key
  * outlives a reload in this tab, so the same order asked for again sends it too (PD-152). A retry
- * is always the buyer's own press, never automatic.
+ * is always the buyer's own press, never automatic. Once the payment's outcome is unknown nothing
+ * more is sent: a changed order would be a second one, with a second payment (docs/API.md §6).
  */
 export function useCheckout({ event, basket }: CheckoutInput) {
   const api = useCheckoutApi(event.locale);
@@ -54,6 +55,7 @@ export function useCheckout({ event, basket }: CheckoutInput) {
     promoCode: string | null,
     layout?: Required<Pick<OrderBody, 'layoutVersionId' | 'selections'>>,
   ): Promise<CheckoutRefusal | null> {
+    if (refusal?.kind === 'uncertain') return refusal;
     const context = {
       rules: event.checkout,
       basket,

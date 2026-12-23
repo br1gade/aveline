@@ -154,6 +154,15 @@ function refusal(status: number, message: string, code = 'FORBIDDEN') {
   return HttpResponse.json({ statusCode: status, message, code, requestId: 'req-1' }, { status });
 }
 
+/** A paid choice's answer, sending the buyer to `redirectUrl`. */
+function paymentAt(redirectUrl: string | null) {
+  return HttpResponse.json({
+    subscription: null,
+    invoice,
+    payment: { orderNumber, redirectUrl },
+  });
+}
+
 function show(element: React.ReactNode, language: Language = 'en') {
   const Stub = createRoutesStub([
     { path: '/app/billing', Component: () => element },
@@ -320,23 +329,40 @@ describe('the billing page', () => {
     expect(body).toEqual({ planKey: 'managed-monthly', provider: 'AMERIABANK' });
   });
 
-  it('follows no bank address that isn’t one', async () => {
-    answerReads(null, []);
-    server.use(
-      http.post(`${API}/subscription`, () =>
-        HttpResponse.json({
-          subscription: null,
-          invoice,
-          payment: { orderNumber, redirectUrl: 'javascript:alert(1)' },
-        }),
-      ),
-    );
+  // A payment was made before any of these answers, so its outcome is unknown and paying again could
+  // charge twice (audit CB-08).
+  it.each([
+    ['a bank address that isn’t one', () => paymentAt('javascript:alert(1)')],
+    ['no bank address', () => paymentAt(null)],
+    [
+      'an unknown outcome',
+      () => refusal(502, 'Payment registration outcome is unknown', 'PAYMENT_OUTCOME_UNKNOWN'),
+    ],
+  ])('offers no other payment after %s, and says whom to contact', async (_, answer) => {
+    vi.stubEnv('VITE_SUPPORT_EMAIL', 'help@example.am');
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    answerReads({ ...held, plan: { ...paid, key: 'other-monthly' }, canRenew: true });
+    server.use(http.post(`${API}/subscription`, answer));
     await openPage();
     const plans = screen.getByRole('region', { name: 'Plans' });
     await userEvent.click(within(plans).getAllByRole('button', { name: 'Choose this plan' })[1]!);
     const dialog = await screen.findByRole('alertdialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Go to the bank' }));
-    expect(await within(dialog).findByText(/isn’t set up here yet/)).toBeInTheDocument();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Please don’t pay again');
+    await vi.waitFor(() => expect(alert).toHaveFocus());
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'help@example.am' })).toBeInTheDocument();
+    for (const name of ['Choose this plan', 'Renew plan', 'Pay']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
+    // What costs nothing stays.
+    expect(
+      screen.getByRole('button', { name: 'Cancel at the end of the period' }),
+    ).toBeInTheDocument();
     expect(leaveForBank).not.toHaveBeenCalled();
   });
 
@@ -675,10 +701,14 @@ describe('the bank’s return', () => {
   });
 
   it.each([
-    ['isn’t a bank’s', 'javascript:alert(1)', /isn’t set up here yet/],
+    ['the address to pay at isn’t a bank’s', () => paymentAt('javascript:alert(1)')],
     // The backend keeps an attempt whose outcome is unknown, with no bank page (docs/API.md §6).
-    ['is missing', null, /our team needs to check it/],
-  ])('goes nowhere when the address to pay at %s', async (_, redirectUrl, words) => {
+    ['the address to pay at is missing', () => paymentAt(null)],
+    [
+      'the outcome is unknown',
+      () => refusal(502, 'Payment registration outcome is unknown', 'PAYMENT_OUTCOME_UNKNOWN'),
+    ],
+  ])('goes nowhere and offers no other payment when %s (audit CB-08)', async (_, answer) => {
     server.use(
       http.get(`${API}/invoices/page`, () =>
         HttpResponse.json({ items: [invoice], nextCursor: null }),
@@ -687,18 +717,11 @@ describe('the bank’s return', () => {
     answerConfirm(() =>
       HttpResponse.json({ ...invoice, payment: { orderNumber, status: 'FAILED' } }),
     );
-    server.use(
-      http.post(`${API}/invoices/:number/pay`, () =>
-        HttpResponse.json({
-          subscription: null,
-          invoice,
-          payment: { orderNumber, redirectUrl },
-        }),
-      ),
-    );
+    server.use(http.post(`${API}/invoices/:number/pay`, answer));
     await openReturn();
     await userEvent.click(screen.getByRole('button', { name: 'Pay again' }));
-    expect(await screen.findByText(words)).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('our team needs to check it');
+    expect(screen.queryByRole('button', { name: /again/i })).not.toBeInTheDocument();
     expect(leaveForBank).not.toHaveBeenCalled();
   });
 

@@ -57,7 +57,9 @@ function statusWord(status: string): (typeof KNOWN_STATUSES)[number] | 'OTHER' {
 
 interface InvoiceListProps {
   read: BillingData['invoices'];
-  onPay: (invoice: Invoice, planKey: string, opener: MouseEvent<HTMLElement>) => void;
+  /** Left out while nothing may be paid: a payment's outcome is unknown. */
+  onPay?:
+    ((invoice: Invoice, planKey: string, opener: MouseEvent<HTMLElement>) => void) | undefined;
 }
 
 /** The first page of invoices, and the next ones by the cursor (FR-110). */
@@ -91,7 +93,7 @@ function Invoices({
                   <Lines invoice={invoice} />
                 </div>
               </details>
-              {invoice.status === 'ISSUED' && planKey ? (
+              {onPay && invoice.status === 'ISSUED' && planKey ? (
                 <div className="px-3 pb-3">
                   <Button
                     variant="outline"

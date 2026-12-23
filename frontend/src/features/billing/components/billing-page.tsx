@@ -9,13 +9,14 @@ import { StatusLine, useDialogOpener, usePageStatus } from '@/ui/app-form';
 
 import type { BillingData } from '../load';
 import { choiceKind, isFree } from '../plans';
+import type { BillingRefusal } from '../refusals';
 import type { Invoice, Plan, Subscription } from '../types';
 import { ChooseDialog, type Choice } from './choose-dialog';
 import { CancelDialog, CurrentPlan } from './current-plan';
 import { InvoiceList } from './invoice-list';
 import { PilotNotice } from './pilot-notice';
 import { PlanList } from './plan-list';
-import { usePrice } from './shared';
+import { BillingProblem, usePrice } from './shared';
 
 type OpenDialog =
   { kind: 'choose'; choice: Choice } | { kind: 'cancel'; subscription: Subscription };
@@ -71,18 +72,54 @@ function useChoices(data: BillingData) {
   return { current, ofPlan, ofInvoice, ofRenewal };
 }
 
+interface WaysToPay {
+  choose?: (plan: Plan, opener: MouseEvent<HTMLElement>) => void;
+  renew?: (subscription: Subscription, opener: MouseEvent<HTMLElement>) => void;
+  pay?: (invoice: Invoice, planKey: string, opener: MouseEvent<HTMLElement>) => void;
+}
+
+/** None once a payment's outcome is unknown: only staff can settle it (docs/API.md §6). */
+function waysToPay(
+  { ofPlan, ofInvoice, ofRenewal }: ReturnType<typeof useChoices>,
+  refusal: BillingRefusal | null,
+  ask: (choice: Choice, opener: MouseEvent<HTMLElement>) => void,
+): WaysToPay {
+  if (refusal?.kind === 'uncertain') return {};
+  return {
+    choose: (plan, opener) => ask(ofPlan(plan), opener),
+    renew: (subscription, opener) => ask(ofRenewal(subscription), opener),
+    pay: (invoice, planKey, opener) => ask(ofInvoice(invoice, planKey), opener),
+  };
+}
+
+/** What stands above the whole page: payments being off, or one whose outcome only staff can settle. */
+function PaymentNotice({
+  refusal,
+  isPaymentAvailable,
+}: {
+  refusal: BillingRefusal | null;
+  isPaymentAvailable: boolean;
+}) {
+  if (refusal?.kind === 'uncertain') return <BillingProblem refusal={refusal} />;
+  const isRefused = refusal?.kind === 'pilot';
+  return isRefused || !isPaymentAvailable ? <PilotNotice isRefused={isRefused} /> : null;
+}
+
 /**
  * The organization's plan and invoices (docs/API.md §6; design PD-126 to PD-129). The plans show to
  * everyone, as the price list is public; the rest is the owner's, and says so. While payments are
  * off, that is said first and a paid plan is not offered (C-47, FR-109); a refused press says so too.
+ * After a payment with an unknown outcome, nothing on the page pays again (docs/API.md §6).
  */
 export function BillingPage({ data }: BillingPageProps) {
   const { t } = useTranslation('billing');
   const { page, status, statusRef } = usePageStatus(data);
   const { dialog, open, close, restoreFocus } = useOpenDialog();
-  const [isPilot, setIsPilot] = useState(false);
-  const onPilot = useCallback(() => setIsPilot(true), []);
-  const { current, ofPlan, ofInvoice, ofRenewal } = useChoices(data);
+  const [refusal, setRefusal] = useState<BillingRefusal | null>(null);
+  const choices = useChoices(data);
+  const ways = waysToPay(choices, refusal, (choice, opener) =>
+    open({ kind: 'choose', choice }, opener),
+  );
   const { isPaymentAvailable } = data.payment;
   const context = { page, onClose: close, restoreFocus };
   return (
@@ -95,34 +132,24 @@ export function BillingPage({ data }: BillingPageProps) {
       </Link>
       <h1 className="m-0 font-serif text-[28px] leading-[34px] font-normal">{t('title')}</h1>
       {status ? <StatusLine statusRef={statusRef}>{status}</StatusLine> : null}
-      {isPilot || !isPaymentAvailable ? <PilotNotice isRefused={isPilot} /> : null}
+      <PaymentNotice refusal={refusal} isPaymentAvailable={isPaymentAvailable} />
       <CurrentPlan
         read={data.subscription}
         now={data.now}
         page={page}
-        onRenew={
-          isPaymentAvailable
-            ? (subscription, opener) =>
-                open({ kind: 'choose', choice: ofRenewal(subscription) }, opener)
-            : undefined
-        }
+        onRenew={isPaymentAvailable ? ways.renew : undefined}
         onCancel={(subscription, opener) => open({ kind: 'cancel', subscription }, opener)}
       />
       <PlanList
         plans={data.plans}
-        current={current}
+        current={choices.current}
         now={data.now}
         isPaymentAvailable={isPaymentAvailable}
-        onChoose={(plan, opener) => open({ kind: 'choose', choice: ofPlan(plan) }, opener)}
+        onChoose={ways.choose}
       />
-      <InvoiceList
-        read={data.invoices}
-        onPay={(invoice, planKey, opener) =>
-          open({ kind: 'choose', choice: ofInvoice(invoice, planKey) }, opener)
-        }
-      />
+      <InvoiceList read={data.invoices} onPay={ways.pay} />
       {dialog?.kind === 'choose' ? (
-        <ChooseDialog {...context} choice={dialog.choice} onPilot={onPilot} />
+        <ChooseDialog {...context} choice={dialog.choice} onPageRefusal={setRefusal} />
       ) : null}
       {dialog?.kind === 'cancel' ? (
         <CancelDialog {...context} subscription={dialog.subscription} />

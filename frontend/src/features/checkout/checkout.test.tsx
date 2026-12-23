@@ -663,6 +663,10 @@ describe('refusals and retries (PD-80)', () => {
     expect(alert).toHaveTextContent('our team needs to check it');
     expect(alert).toHaveTextContent('Please don’t order again');
     expect(alert).not.toHaveTextContent('Press again');
+    // Anything changed would go with a new key, as a second order and payment (audit CB-08).
+    await user.type(within(await ticket(1, 1)).getByLabelText('First name'), 'h{Enter}');
+    expect(await submit()).toBeDisabled();
+    expect(posted).toHaveLength(1);
   });
 
   it('brings the order back after a reload, sends it with the same key, then forgets it (PD-152)', async () => {

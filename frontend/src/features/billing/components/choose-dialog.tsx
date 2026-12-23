@@ -23,35 +23,36 @@ export interface Choice {
   provider: PaymentProvider;
 }
 
-const NO_BANK_PAGE = new Error('no bank page');
-/** A paid choice answered with no bank page: an earlier payment's outcome is still unknown. */
+/** A payment was made and no bank page came with it to follow, so its outcome is unknown. */
 const PAYMENT_UNSETTLED = new Error('payment unsettled');
 
 function refusalOf(error: unknown): BillingRefusal {
-  if (error === NO_BANK_PAGE) return { kind: 'noBank' };
   return error === PAYMENT_UNSETTLED ? { kind: 'uncertain' } : billingRefusalOf(error);
 }
 
 interface ChooseDialogProps extends DialogContext {
   choice: Choice;
-  /** The pilot's refusal belongs to the page, not this dialog (design PD-127). */
-  onPilot: () => void;
+  /**
+   * A refusal that outlives this dialog, which closes: the pilot's (design PD-127), and an unknown
+   * outcome, after which nothing more may be paid (docs/API.md §6).
+   */
+  onPageRefusal: (refusal: BillingRefusal) => void;
 }
 
 /** Choosing asks first, and says what happens to what the organization has (design PD-128). */
-export function ChooseDialog({ choice, onPilot, ...context }: ChooseDialogProps) {
+export function ChooseDialog({ choice, onPageRefusal, ...context }: ChooseDialogProps) {
   const { t } = useTranslation('billing');
   const { isBusy, refusal, run, onCloseAutoFocus, onOpenChange } = useDialogAction(
     context,
     refusalOf,
   );
   const { onClose } = context;
-  const isPilot = refusal?.kind === 'pilot';
+  const isThePages = refusal?.kind === 'pilot' || refusal?.kind === 'uncertain';
   useEffect(() => {
-    if (!isPilot) return;
-    onPilot();
+    if (!refusal || !isThePages) return;
+    onPageRefusal(refusal);
     onClose();
-  }, [isPilot, onPilot, onClose]);
+  }, [refusal, isThePages, onPageRefusal, onClose]);
 
   // What is said follows what the backend did: the plan now, at the period's end (FR-135), or the
   // bank's page; the question's guess beforehand may be a page load out of date.
@@ -61,9 +62,8 @@ export function ChooseDialog({ choice, onPilot, ...context }: ChooseDialogProps)
       async () => {
         made = await payChoice(choice);
         if (made.kind !== 'bank') return;
-        if (made.redirectUrl === null) throw PAYMENT_UNSETTLED;
         const address = bankAddress(made.redirectUrl, window.location.origin);
-        if (!address) throw NO_BANK_PAGE;
+        if (!address) throw PAYMENT_UNSETTLED;
         leaveForBank(address);
       },
       // On the way to the bank, the page is left as it is (audit F-30).
@@ -78,7 +78,7 @@ export function ChooseDialog({ choice, onPilot, ...context }: ChooseDialogProps)
       body={t(`choose.${choice.kind}.body`, { name: choice.name, price: choice.price })}
       confirmLabel={t(`choose.${choice.kind}.confirm`)}
       isBusy={isBusy}
-      problem={refusal && !isPilot ? <BillingProblem refusal={refusal} /> : null}
+      problem={refusal && !isThePages ? <BillingProblem refusal={refusal} /> : null}
       onConfirm={confirm}
     />
   );

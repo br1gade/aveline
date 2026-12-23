@@ -18,6 +18,13 @@ function totalOf(lines: ReturnType<typeof basketLines>, quote: PromoQuote | null
   };
 }
 
+/** Off until hydration (PD-41), while sending, and once only staff can settle the payment (CB-08). */
+function useIsOrderable(refusal: CheckoutRefusal | null, needsSelection: boolean): boolean {
+  const { isBusy } = useCheckoutSetting();
+  const isHydrated = useIsHydrated();
+  return isHydrated && !isBusy && !needsSelection && refusal?.kind !== 'uncertain';
+}
+
 interface PlaceOrderProps {
   basket: Basket;
   quote: PromoQuote | null;
@@ -27,13 +34,12 @@ interface PlaceOrderProps {
 
 /**
  * The total and the one action. Free: "Get tickets". Otherwise the buyer goes on to the bank's
- * own page (docs/PAYMENTS.md §1). The button waits for the page's JavaScript (PD-41) and while
- * the order is on its way.
+ * own page (docs/PAYMENTS.md §1).
  */
-export function PlaceOrder({ basket, quote, refusal, needsSelection }: PlaceOrderProps) {
+export function PlaceOrder({ basket, quote, refusal, needsSelection = false }: PlaceOrderProps) {
   const { t } = useTranslation('checkout');
   const { event, isBusy } = useCheckoutSetting();
-  const isHydrated = useIsHydrated();
+  const isOrderable = useIsOrderable(refusal, needsSelection);
   const { currency, totalMinor } = totalOf(basketLines(basket, event.ticketTypes), quote);
   const isFree = totalMinor === '0';
   return (
@@ -49,12 +55,7 @@ export function PlaceOrder({ basket, quote, refusal, needsSelection }: PlaceOrde
       </p>
       {refusal ? <RefusalNotice refusal={refusal} /> : null}
       {needsSelection ? <p className="m-0">{t('selection.required')}</p> : null}
-      <Button
-        type="submit"
-        isBlock
-        disabled={!isHydrated || isBusy || needsSelection}
-        aria-busy={isBusy || undefined}
-      >
+      <Button type="submit" isBlock disabled={!isOrderable} aria-busy={isBusy || undefined}>
         {isFree ? t('total.getTickets') : t('total.pay')}
       </Button>
       <p className="text-text-muted m-0 text-sm">

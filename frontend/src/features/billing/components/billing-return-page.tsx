@@ -30,46 +30,54 @@ const TONES: Readonly<Record<ReturnOutcome, NoticeTone>> = {
   closed: 'info',
 };
 
-/** A payment that ended without money: the same plan again answers with one that can be made. */
-function PayAgain({
-  invoice,
-  provider,
-  organizationId,
-}: {
+interface PayAgainProps {
   invoice: Invoice;
   provider: PaymentProvider;
   organizationId?: string | undefined;
-}) {
-  const { t } = useTranslation('billing');
+}
+
+function usePayAgain({ invoice, provider, organizationId }: PayAgainProps) {
   const [refusal, setRefusal] = useState<BillingRefusal | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-  if (!organizationId || !provider || !invoice.lines[0]?.planKey) return null;
+  const isOffered = Boolean(organizationId && provider && invoice.lines[0]?.planKey);
   const payAgain = async () => {
+    if (!organizationId) return;
     setRefusal(null);
     setIsBusy(true);
     try {
       const made = await payInvoice(browserSession().api, invoice.number, provider, organizationId);
-      // No bank page for a paid plan: the backend keeps an attempt whose outcome is unknown.
-      if (made.kind === 'bank' && made.redirectUrl === null)
-        return setRefusal({ kind: 'uncertain' });
       const address = made.kind === 'bank' && bankAddress(made.redirectUrl, window.location.origin);
+      // With no bank page to follow, the payment just made has an outcome nobody knows.
       if (address) leaveForBank(address);
-      else setRefusal({ kind: 'noBank' });
+      else setRefusal({ kind: 'uncertain' });
     } catch (error) {
       setRefusal(billingRefusalOf(error));
     } finally {
       setIsBusy(false);
     }
   };
+  return { isOffered, refusal, isBusy, payAgain };
+}
+
+/**
+ * A payment that ended without money: the same plan again answers with one that can be made. Once
+ * its outcome is unknown it is not offered again: only staff can settle it (docs/API.md §6).
+ */
+function PayAgain(props: PayAgainProps) {
+  const { t } = useTranslation('billing');
+  const { isOffered, refusal, isBusy, payAgain } = usePayAgain(props);
+  if (!isOffered) return null;
   return (
     <>
-      <Button
-        className={`${WRAPPING_BUTTON} self-start`}
-        disabled={isBusy}
-        onClick={() => void payAgain()}
-      >
-        {t('return.payAgain')}
-      </Button>
+      {refusal?.kind === 'uncertain' ? null : (
+        <Button
+          className={`${WRAPPING_BUTTON} self-start`}
+          disabled={isBusy}
+          onClick={() => void payAgain()}
+        >
+          {t('return.payAgain')}
+        </Button>
+      )}
       {refusal?.kind === 'pilot' ? <PilotNotice isRefused /> : null}
       {refusal && refusal.kind !== 'pilot' ? <BillingProblem refusal={refusal} /> : null}
     </>

@@ -103,7 +103,8 @@ interface PlanListProps {
   now: number;
   /** While payments are off, a paid plan is shown with its price but not offered (C-47). */
   isPaymentAvailable: boolean;
-  onChoose: (plan: Plan, opener: MouseEvent<HTMLElement>) => void;
+  /** Left out while nothing may be bought: a payment's outcome is unknown. */
+  onChoose?: ((plan: Plan, opener: MouseEvent<HTMLElement>) => void) | undefined;
 }
 
 /** "After the free pilot": a paid plan nobody can buy while payments are off (design C-47). */
@@ -133,7 +134,7 @@ export function PlanList({ plans, current, now, isPaymentAvailable, onChoose }: 
             return <p className="m-0 mt-auto font-medium">{t(`plans.${offer}`)}</p>;
           }
           if (!isPaymentAvailable && !isFree(plan.priceMinor)) return <AfterPilot />;
-          return canChoose ? (
+          return canChoose && onChoose ? (
             <Button
               variant="outline"
               className={`${WRAPPING_BUTTON} mt-auto self-start`}
