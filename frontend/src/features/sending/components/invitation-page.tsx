@@ -17,6 +17,7 @@ import type { InvitationPageData } from '../load';
 import { PublishPanel } from './publish-panel';
 import { RepliesPanel } from './replies-panel';
 import { SendPanel } from './send-panel';
+import { SharedLinkPanel } from './shared-link-panel';
 import { TellGuests, TellGuestsPanel } from './tell-guests';
 
 /**
@@ -58,7 +59,7 @@ interface PublishedProps {
   onTell: () => void;
 }
 
-/** Once published: replies, sending, telling guests about a change, and the follow-ups. */
+/** Once published: replies, sending, one link to share, telling guests of a change, follow-ups. */
 function Published({ event, invitation, delivery, page, onTell }: PublishedProps) {
   const { t } = useTranslation('sending');
   const isExpired = invitation.isExpired === true;
@@ -77,6 +78,9 @@ function Published({ event, invitation, delivery, page, onTell }: PublishedProps
         isExpired={isExpired}
         delivery={delivery}
       />
+      {isExpired || (event.visibility ?? 'PRIVATE') === 'PRIVATE' ? null : (
+        <SharedLinkPanel slug={invitation.slug} />
+      )}
       {isExpired ? null : <TellGuestsPanel onOpen={onTell} />}
       <Link
         to={followUpsPath(event.id)}

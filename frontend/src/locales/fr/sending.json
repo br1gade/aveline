@@ -58,6 +58,14 @@
     },
     "expired": "Son délai est écoulé : reprendre les réponses ne permettra pas aux invités de l’ouvrir."
   },
+  "shared": {
+    "title": "Un lien à partager",
+    "lead": "Cet événement n’est pas privé : un seul lien ouvre l’invitation à quiconque l’a, dans une discussion de groupe par exemple. Il ne nomme aucun invité et ne permet pas de répondre. Pour répondre, chaque invité a besoin de son propre lien.",
+    "copy": "Copier le lien",
+    "copied": "Le lien a été copié.",
+    "refused": "Votre navigateur n’a pas autorisé la copie. Réessayez, ou utilisez un autre navigateur.",
+    "unsendable": "Cette copie d’Aveline ne connaît pas son adresse publique : le lien ne s’ouvrirait pour personne d’autre. Rien n’a été copié. Prévenez la personne qui gère Aveline."
+  },
   "send": {
     "title": "Envoyer l’invitation",
     "lead": "Chaque foyer reçoit un seul message avec son propre lien, par e-mail, ou sur Telegram s’il l’utilise. Renvoyer est sans risque : un foyer déjà invité n’en reçoit pas d’autre, et celui dont le message a échoué est réessayé.",

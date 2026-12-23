@@ -4,10 +4,20 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { I18nextProvider } from 'react-i18next';
 import { createRoutesStub, useLoaderData, useLocation } from 'react-router';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import { createBrowserSession, type BrowserSession } from '@/api/session';
-import type { EventDetail, InvitationStatus } from '@/features/events';
+import type { EventDetail, EventVisibility, InvitationStatus } from '@/features/events';
 import { createI18n } from '@/lib/i18n';
 
 import { InvitationPage } from './components/invitation-page';
@@ -439,6 +449,54 @@ describe('InvitationPage: telling guests about a change', () => {
     await screen.findByRole('heading', { level: 1, name: 'Publish and send' });
     await screen.findByText(/Link name/);
     expect(screen.queryByRole('button', { name: 'Tell guests about a change' })).toBeNull();
+  });
+});
+
+describe('InvitationPage: one link to share (PD-220)', () => {
+  const copy = () => screen.queryByRole('button', { name: 'Copy the link' });
+
+  /** The served event, as open as `visibility` says. */
+  function serveVisible(visibility: EventVisibility, status: InvitationStatus, lifetime = {}) {
+    serve({ status });
+    server.use(
+      http.get(`${API}/events/e1`, () =>
+        HttpResponse.json({ ...event(status, lifetime), visibility }),
+      ),
+    );
+  }
+
+  it.each([
+    ['UNLISTED', 'PUBLISHED'],
+    ['PUBLIC', 'CLOSED'],
+  ] as const)('copies the invitation’s own link for a %s event, %s', async (visibility, status) => {
+    vi.stubEnv('VITE_PUBLIC_ORIGIN', 'https://aveline.example');
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    serveVisible(visibility, status);
+    const user = renderPage();
+    await screen.findByRole('heading', { name: 'One link to share' });
+    await user.click(screen.getByRole('button', { name: 'Copy the link' }));
+    expect(await screen.findByText('The link was copied.')).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(
+      `https://aveline.example/invitations/${SLUG}`,
+    );
+  });
+
+  it.each([
+    ['a private event, whose link opens nothing', 'PRIVATE', 'PUBLISHED', {}],
+    ['a draft', 'UNLISTED', 'DRAFT', {}],
+    [
+      'an invitation whose time has run out',
+      'UNLISTED',
+      'PUBLISHED',
+      { expiresAt: '2027-09-10T20:00:00.000Z', isExpired: true },
+    ],
+  ] as const)('isn’t offered for %s', async (_what, visibility, status, lifetime) => {
+    serveVisible(visibility, status, lifetime);
+    renderPage();
+    await screen.findByText(/Link name/);
+    expect(copy()).toBeNull();
   });
 });
 

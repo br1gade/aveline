@@ -58,6 +58,14 @@
     },
     "expired": "Its time has run out: taking replies again won’t let guests open it."
   },
+  "shared": {
+    "title": "One link to share",
+    "lead": "This event isn’t private, so one link opens the invitation for anyone who has it: in a group chat, for example. It names no guest and nobody can reply with it. To reply, each guest needs their own link.",
+    "copy": "Copy the link",
+    "copied": "The link was copied.",
+    "refused": "Your browser didn’t allow copying. Try again, or use another browser.",
+    "unsendable": "This copy of Aveline doesn’t know its public address, so the link wouldn’t open for anyone else. Nothing was copied. Tell whoever runs Aveline."
+  },
   "send": {
     "title": "Send the invitation",
     "lead": "Each household gets one message with its own link, by email, or on Telegram if they use it. Sending again is safe: a household already invited isn’t sent another, and one whose message failed is tried again.",
