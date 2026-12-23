@@ -57,7 +57,8 @@ interface ReplyBarProps {
 /**
  * The sticky bar on phones and tablets (spec §4.7). The page decides when it shows: replies open,
  * a personal link, and neither the reply section nor the card's Reply on screen (R-14, PD-31).
- * Answered, the status sits above a full-width button below 480 px and beside it above (PD-27).
+ * Answered, the status sits above a full-width button below 480 px and beside it above (PD-27). Light
+ * on any palette, its buttons too.
  */
 export function ReplyBar({ reply, isShown }: ReplyBarProps) {
   const { t } = useTranslation('invitation');
@@ -70,6 +71,7 @@ export function ReplyBar({ reply, isShown }: ReplyBarProps) {
       ref={bar}
       aria-label={t('personal.reply')}
       hidden={!isShown}
+      data-theme="ivory"
       className="border-sand bg-porcelain text-ink fixed inset-x-0 bottom-0 z-20 flex flex-col gap-3 border-t px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-(--shadow-float) min-[480px]:flex-row min-[480px]:items-center lg:hidden"
     >
       {reply && statusText ? (

@@ -25,7 +25,7 @@ export function GalleryPicture({ id, variant, load, alt, className }: GalleryPic
       alt={alt}
       className={className}
       renderFailed={(retry) => (
-        <span className="text-ink-muted flex flex-col items-start gap-1 p-2 text-sm">
+        <span className="text-text-muted flex flex-col items-start gap-1 p-2 text-sm">
           {t('picture.failed')}
           <Button variant="quiet" onClick={retry}>
             {t('picture.retry')}

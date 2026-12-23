@@ -44,21 +44,21 @@ function Frame({
 }) {
   return (
     <div className="grid min-w-0 gap-2">
-      <label htmlFor={ids.fieldId} className="text-ink text-sm leading-5 font-medium">
+      <label htmlFor={ids.fieldId} className="text-text text-sm leading-5 font-medium">
         {frame.label}
         {frame.optionalText ? (
-          <span className="text-ink-muted font-normal"> · {frame.optionalText}</span>
+          <span className="text-text-muted font-normal"> · {frame.optionalText}</span>
         ) : null}
       </label>
       {children}
       {frame.help ? (
-        <p id={ids.helpId} className="text-ink-muted m-0 text-sm leading-5">
+        <p id={ids.helpId} className="text-text-muted m-0 text-sm leading-5">
           {frame.help}
         </p>
       ) : null}
       {frame.error ? <ErrorText id={ids.errorId}>{frame.error}</ErrorText> : null}
       {frame.counter ? (
-        <p className="text-ink-muted m-0 text-right text-xs leading-[18px]">{frame.counter}</p>
+        <p className="text-text-muted m-0 text-right text-xs leading-[18px]">{frame.counter}</p>
       ) : null}
     </div>
   );

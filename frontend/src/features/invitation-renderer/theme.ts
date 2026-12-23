@@ -84,18 +84,36 @@ function luminance(color: string): number {
     .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
   return (rgb[0] ?? 0) * 0.2126 + (rgb[1] ?? 0) * 0.7152 + (rgb[2] ?? 0) * 0.0722;
 }
-function readable(color: string | undefined, surface: string): string {
-  const background = luminance(surface);
-  if (color) {
-    const foreground = luminance(color);
-    if (
-      (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05) >=
-      4.5
-    )
-      return color;
-  }
-  return background > 0.179 ? '#000000' : '#FFFFFF';
+/** WCAG 2.2 AA, for text. */
+const MIN_CONTRAST = 4.5;
+function isReadable(color: string, surface: string): boolean {
+  const [a, b] = [luminance(color), luminance(surface)];
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= MIN_CONTRAST;
 }
+/** Whether black reads better on it than white. */
+const isLight = (surface: string) => luminance(surface) > 0.179;
+function readable(color: string | undefined, surface: string): string {
+  if (color && isReadable(color, surface)) return color;
+  return isLight(surface) ? '#000000' : '#FFFFFF';
+}
+function mixed(color: string, other: string, share: number): string {
+  const parts = [1, 3, 5].map((at) => {
+    const [from, to] = [color, other].map((hex) => parseInt(hex.slice(at, at + 2), 16));
+    return Math.round((from ?? 0) * (1 - share) + (to ?? 0) * share)
+      .toString(16)
+      .padStart(2, '0');
+  });
+  return `#${parts.join('')}`;
+}
+/** A colour under the pointer or pressed: nearer its label's, or further where that reads badly. */
+function shifted(color: string, label: string, share: number): string {
+  const nearer = mixed(color, label, share);
+  if (isReadable(nearer, label)) return nearer;
+  return mixed(color, luminance(color) > luminance(label) ? '#FFFFFF' : '#000000', share);
+}
+
+/** The design tokens' `error-ink` and `error-on-dark`, as numbers to check against a palette. */
+export const ERROR_COLOURS = { onLight: '#a3262e', onDark: '#ffb4ab' } as const;
 
 function paletteStyles(roles: Record<string, string> | undefined) {
   const surface = hexColor(roles?.background);
@@ -106,5 +124,13 @@ function paletteStyles(roles: Record<string, string> | undefined) {
     '--inv-text': text,
     '--inv-muted': readable(hexColor(roles?.muted), surface),
     '--inv-accent': hexColor(roles?.accent) ?? text,
+    '--inv-text-hover': shifted(text, surface, 0.15),
+    '--inv-text-pressed': shifted(text, surface, 0.28),
+    '--inv-surface-hover': shifted(surface, text, 0.08),
+    '--inv-surface-pressed': shifted(surface, text, 0.16),
+    '--inv-error': readable(
+      isLight(surface) ? ERROR_COLOURS.onLight : ERROR_COLOURS.onDark,
+      surface,
+    ),
   };
 }

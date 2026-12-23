@@ -49,7 +49,7 @@ function ListStateLine({ state, onRetry }: { state: ListState; onRetry: () => vo
   const { t } = useTranslation('gallery');
   if (state.kind === 'waiting') {
     return (
-      <p role="status" className="text-ink-muted m-0 text-sm">
+      <p role="status" className="text-text-muted m-0 text-sm">
         {t('list.loading')}
       </p>
     );
@@ -85,7 +85,7 @@ function GalleryIntro({ isSharing }: { isSharing: boolean }) {
   return (
     <>
       <p className="m-0">{t('guest.intro')}</p>
-      <p className="text-ink-muted m-0 text-sm">
+      <p className="text-text-muted m-0 text-sm">
         {t('guest.limits', { limit: PHOTOS_PER_GUEST, size: PHOTO_LIMIT_BYTES / MEBIBYTE })}
       </p>
     </>

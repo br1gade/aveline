@@ -54,7 +54,7 @@ export function BatchSummary({ batch, onSendRest }: { batch: SentBatch; onSendRe
   const shared = result.outcomes.filter((outcome) => outcome.kind === 'shared').length;
   return (
     <div className="grid gap-3">
-      <p className="text-ink m-0 text-sm font-medium">
+      <p className="text-text m-0 text-sm font-medium">
         {t('share.done', { shared, total: files.length })}
       </p>
       <ul className="m-0 grid list-none gap-1 p-0 text-sm leading-5">
@@ -67,7 +67,7 @@ export function BatchSummary({ batch, onSendRest }: { batch: SentBatch; onSendRe
                 {t(outcomeKey(outcome))}
               </span>
             ) : (
-              <span className="text-ink-muted">{t(outcomeKey(outcome))}</span>
+              <span className="text-text-muted">{t(outcomeKey(outcome))}</span>
             )}
           </li>
         ))}

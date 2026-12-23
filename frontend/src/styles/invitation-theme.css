@@ -2,7 +2,7 @@
 [data-invitation-theme] {
   --surface: var(--inv-surface);
   --surface-raised: var(--inv-surface);
-  --surface-sunken: var(--inv-surface);
+  --surface-sunken: var(--inv-surface-hover);
   --text: var(--inv-text);
   --text-muted: var(--inv-muted);
   --heading: var(--inv-text);
@@ -12,14 +12,15 @@
   --control-edge: var(--inv-text);
   --action: var(--inv-text);
   --action-text: var(--inv-surface);
-  --action-hover: var(--inv-text);
-  --action-pressed: var(--inv-text);
+  --action-hover: var(--inv-text-hover);
+  --action-pressed: var(--inv-text-pressed);
+  --error: var(--inv-error);
   --focus: var(--inv-text);
 }
 [data-invitation-theme] [data-theme='bordeaux']:not([data-photo-cover]) {
   --surface: var(--inv-text);
   --surface-raised: var(--inv-text);
-  --surface-sunken: var(--inv-text);
+  --surface-sunken: var(--inv-text-hover);
   --text: var(--inv-surface);
   --text-muted: var(--inv-surface);
   --heading: var(--inv-surface);
@@ -29,8 +30,8 @@
   --control-edge: var(--inv-surface);
   --action: var(--inv-surface);
   --action-text: var(--inv-text);
-  --action-hover: var(--inv-surface);
-  --action-pressed: var(--inv-surface);
+  --action-hover: var(--inv-surface-hover);
+  --action-pressed: var(--inv-surface-pressed);
   --focus: var(--inv-surface);
 }
 /* Photos have arbitrary colors: retain the reviewed dark overlay and light type. */

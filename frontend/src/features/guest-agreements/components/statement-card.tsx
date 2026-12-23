@@ -160,7 +160,10 @@ function Wording({ agreement }: { agreement: DoorAgreement }) {
   );
 }
 
-/** One statement: its wording quoted in its own language, whom it covers, and agreeing to it. */
+/**
+ * One statement: its wording quoted in its own language, whom it covers, and agreeing to it. A light
+ * card on any palette, as the reply card is: its controls are drawn for one (DESIGN_SYSTEM §2).
+ */
 export function StatementCard(props: StatementCardProps) {
   const { agreement, door, signerId } = props;
   const { t } = useTranslation('guest-agreements');
@@ -176,7 +179,8 @@ export function StatementCard(props: StatementCardProps) {
     <form
       method="post"
       noValidate
-      className="border-line grid gap-4 border p-5"
+      data-theme="ivory"
+      className="border-line bg-surface text-text grid gap-4 border p-5"
       onSubmit={(event) => void form.handleSubmit(send)(event)}
     >
       <Fieldset legend={agreement.statement.required ? t('required') : t('optional')}>

@@ -89,14 +89,14 @@ function OwnPhoto({ photo, load, zone, onRemove, onRemoved }: OwnPhotoProps) {
       <div className="flex min-w-0 flex-col gap-1">
         <p className="m-0 text-sm font-medium">{t(`own.states.${state}`)}</p>
         {failure ? (
-          <p className="text-ink-muted m-0 text-sm">{t(`own.failures.${failure}`)}</p>
+          <p className="text-text-muted m-0 text-sm">{t(`own.failures.${failure}`)}</p>
         ) : null}
         {photo.caption ? (
           <p dir="auto" className="m-0 text-sm break-words">
             {photo.caption}
           </p>
         ) : null}
-        <p className="text-ink-muted m-0 text-sm">
+        <p className="text-text-muted m-0 text-sm">
           {t('own.sharedOn', { date: formatEventDay(photo.createdAt, zone) })}
         </p>
         <RemoveControl photo={photo} onRemove={onRemove} onRemoved={onRemoved} />
@@ -129,7 +129,7 @@ export function OwnPhotos({
       <p ref={statusRef} role="status" tabIndex={-1} className="m-0 text-sm empty:hidden">
         {status}
       </p>
-      {photos.length === 0 ? <p className="text-ink-muted m-0 text-sm">{t('own.none')}</p> : null}
+      {photos.length === 0 ? <p className="text-text-muted m-0 text-sm">{t('own.none')}</p> : null}
       {photos.length > 0 ? (
         <ul className="m-0 flex list-none flex-col gap-4 p-0">
           {photos.map((photo) => (

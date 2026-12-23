@@ -87,7 +87,7 @@ function PhotoPicker({ id, files, error, onChange, inputRef }: PickerProps) {
   const describedBy = [`${id}-help`, error ? `${id}-error` : ''].filter(Boolean).join(' ');
   return (
     <div className="grid min-w-0 gap-2">
-      <label htmlFor={id} className="text-ink text-sm leading-5 font-medium">
+      <label htmlFor={id} className="text-text text-sm leading-5 font-medium">
         {t('share.choose')}
       </label>
       <input
@@ -100,9 +100,9 @@ function PhotoPicker({ id, files, error, onChange, inputRef }: PickerProps) {
         onChange={onChange}
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
-        className="text-ink file:border-action file:text-action min-h-(--target-min) max-w-full text-sm file:mr-3 file:min-h-(--target-min) file:cursor-pointer file:border file:bg-transparent file:px-4"
+        className="text-text file:border-action file:text-action min-h-(--target-min) max-w-full text-sm file:mr-3 file:min-h-(--target-min) file:cursor-pointer file:border file:bg-transparent file:px-4"
       />
-      <p id={`${id}-help`} className="text-ink-muted m-0 text-sm leading-5">
+      <p id={`${id}-help`} className="text-text-muted m-0 text-sm leading-5">
         {t('share.help', { limit: PHOTOS_PER_GUEST })}
       </p>
       {error ? (
@@ -131,7 +131,7 @@ function ChosenFiles({ files }: { files: readonly File[] }) {
                 {t(`share.problems.${problem}`)}
               </span>
             ) : (
-              <span className="text-ink-muted">{t('share.ready')}</span>
+              <span className="text-text-muted">{t('share.ready')}</span>
             )}
           </li>
         );
@@ -188,7 +188,7 @@ function ShareActions({ sending, sendable, isHydrated, onStop }: ActionsProps) {
           {t('share.stop')}
         </Button>
       ) : null}
-      <p role="status" className="text-ink m-0 text-sm">
+      <p role="status" className="text-text m-0 text-sm">
         {sending ? t('share.sending', { current: sending.current, total: sending.total }) : ''}
       </p>
     </div>
@@ -279,7 +279,7 @@ export function SharePhotos(props: ShareProps) {
         />
       ) : null}
       {files.length > 1 ? (
-        <p className="text-ink-muted m-0 text-sm">{t('share.oneCaption')}</p>
+        <p className="text-text-muted m-0 text-sm">{t('share.oneCaption')}</p>
       ) : null}
       <ShareActions sending={sending} sendable={sendable} isHydrated={isHydrated} onStop={stop} />
       {batch && !sending ? (

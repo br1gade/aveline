@@ -19,7 +19,7 @@ export function GuestPhotos({ photos, load }: { photos: GalleryPhoto[]; load: Lo
     <div className="flex flex-col gap-3">
       <h3 className="type-heading-3 text-heading m-0">{t('others.heading')}</h3>
       {photos.length === 0 ? (
-        <p className="text-ink-muted m-0 text-sm">{t('others.none')}</p>
+        <p className="text-text-muted m-0 text-sm">{t('others.none')}</p>
       ) : null}
       {photos.length > 0 ? (
         <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-3">
@@ -40,7 +40,7 @@ export function GuestPhotos({ photos, load }: { photos: GalleryPhoto[]; load: Lo
                 />
               </button>
               {photo.caption ? (
-                <p dir="auto" className="text-ink-muted m-0 line-clamp-2 text-sm break-words">
+                <p dir="auto" className="text-text-muted m-0 line-clamp-2 text-sm break-words">
                   {photo.caption}
                 </p>
               ) : null}

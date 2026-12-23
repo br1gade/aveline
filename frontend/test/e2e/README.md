@@ -9,6 +9,7 @@ makes its own data through the API as a host would (setup proposal §12): a fres
 | File | Journey |
 |---|---|
 | `account.spec.ts` | Registering and setting up the organization; signing out and back in; a new password from the emailed link; a page left open for one account, which goes to sign in once a reset link signs another in; two tabs refreshing one rotating session at once |
+| `invitation-theme.spec.ts` | An invitation's light, dark and custom colours and its fonts; in each built-in palette, the guest's photo and name forms readable (axe) with their errors showing, and a button that answers a press; in the dark one, what became of the photos, a statement to sign, an error's buttons and a phone's reply bar too |
 | `event-setup.spec.ts` | Creating an event, correcting it with a second language and its own side names (FR-96), a venue, publishing; a CSV import that names its refused rows |
 | `guest-list.spec.ts` | A guest's actions under "More" pressed with the panel over the next household, and copying the personal link said beside the button (PD-213): the desktop panel was once cut off at its card's edge |
 | `guest-reply.spec.ts` | A guest's personal link: replying for the household with a side, a meal and the hosts' statement, changing it, a reply in progress kept across a reload (PD-195), replies closed, the token kept to its own page; the generic link's HTML names no guest |

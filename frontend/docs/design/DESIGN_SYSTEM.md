@@ -111,7 +111,8 @@ reply band, the footer, and in time a dark mode for the app.
 **Rules:**
 
 - **Forms always sit on a light surface,** porcelain or ivory, even inside a burgundy band. The
-  error and success colours are designed for light.
+  error and success colours are designed for light. (On an invitation in a chosen palette, the
+  photo and name forms stand on the palette's surface meanwhile: DQ-79, PD-221.)
 - **Gold and taupe never carry text on a light surface.** Use `gold-ink` or `taupe-ink` instead.
 - **Colour never carries meaning alone.** Errors have an icon and words; a selection has a check
   mark and a heavier edge.
