@@ -109,24 +109,28 @@ import enPublicEvent from './en/public-event.json';
 import enTicketOrder from './en/ticket-order.json';
 import enTicketOrders from './en/ticket-orders.json';
 import enTicketSales from './en/ticket-sales.json';
+import enUnsubscribe from './en/unsubscribe.json';
 import frCheckout from './fr/checkout.json';
 import frPrivacyRequest from './fr/privacy-request.json';
 import frPublicEvent from './fr/public-event.json';
 import frTicketOrder from './fr/ticket-order.json';
 import frTicketOrders from './fr/ticket-orders.json';
 import frTicketSales from './fr/ticket-sales.json';
+import frUnsubscribe from './fr/unsubscribe.json';
 import hyCheckout from './hy/checkout.json';
 import hyPrivacyRequest from './hy/privacy-request.json';
 import hyPublicEvent from './hy/public-event.json';
 import hyTicketOrder from './hy/ticket-order.json';
 import hyTicketOrders from './hy/ticket-orders.json';
 import hyTicketSales from './hy/ticket-sales.json';
+import hyUnsubscribe from './hy/unsubscribe.json';
 import ruCheckout from './ru/checkout.json';
 import ruPrivacyRequest from './ru/privacy-request.json';
 import ruPublicEvent from './ru/public-event.json';
 import ruTicketOrder from './ru/ticket-order.json';
 import ruTicketOrders from './ru/ticket-orders.json';
 import ruTicketSales from './ru/ticket-sales.json';
+import ruUnsubscribe from './ru/unsubscribe.json';
 import enRunningOrder from './en/running-order.json';
 import frRunningOrder from './fr/running-order.json';
 import hyRunningOrder from './hy/running-order.json';
@@ -205,6 +209,7 @@ export const resources = {
     'ticket-order': enTicketOrder,
     'ticket-orders': enTicketOrders,
     'ticket-sales': enTicketSales,
+    unsubscribe: enUnsubscribe,
     venues: enVenues,
   },
   fr: {
@@ -247,6 +252,7 @@ export const resources = {
     'ticket-order': frTicketOrder,
     'ticket-orders': frTicketOrders,
     'ticket-sales': frTicketSales,
+    unsubscribe: frUnsubscribe,
     venues: frVenues,
   },
   hy: {
@@ -289,6 +295,7 @@ export const resources = {
     'ticket-order': hyTicketOrder,
     'ticket-orders': hyTicketOrders,
     'ticket-sales': hyTicketSales,
+    unsubscribe: hyUnsubscribe,
     venues: hyVenues,
   },
   ru: {
@@ -331,6 +338,7 @@ export const resources = {
     'ticket-order': ruTicketOrder,
     'ticket-orders': ruTicketOrders,
     'ticket-sales': ruTicketSales,
+    unsubscribe: ruUnsubscribe,
     venues: ruVenues,
   },
 } as const;

@@ -1,0 +1,13 @@
+{
+  "metaTitle": "Ne plus recevoir ces e-mails · Aveline",
+  "title": "Ne plus recevoir ces e-mails ?",
+  "lead": "Les hôtes qui vous ont envoyé cet e-mail ne pourront plus vous écrire par e-mail avec Aveline. Cela comprend les rappels, les changements d’heure ou de lieu, les confirmations de vos réponses et les billets.",
+  "linkStays": "Votre lien personnel d’invitation continue de fonctionner.",
+  "stop": "Ne plus recevoir ces e-mails",
+  "sending": "Un instant…",
+  "notValid": "Ce lien n’est pas valide, ou il en manque une partie. Ouvrez-le à nouveau depuis l’e-mail reçu.",
+  "done": {
+    "title": "Vous ne recevrez plus ces e-mails",
+    "body": "Les hôtes qui vous ont envoyé cet e-mail ne peuvent plus vous écrire par e-mail avec Aveline. Si vous changez d’avis, demandez-leur de l’autoriser à nouveau."
+  }
+}

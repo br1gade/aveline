@@ -1,0 +1,13 @@
+{
+  "metaTitle": "Stop these emails · Aveline",
+  "title": "Stop these emails?",
+  "lead": "The hosts who sent you this email won’t be able to email you through Aveline any more. That includes reminders, news of a changed time or place, confirmations of your replies, and tickets.",
+  "linkStays": "Your personal invitation link keeps working.",
+  "stop": "Stop these emails",
+  "sending": "Stopping…",
+  "notValid": "This link isn’t valid, or part of it is missing. Open it again from the email you received.",
+  "done": {
+    "title": "These emails have stopped",
+    "body": "The hosts who sent you that email can no longer email you through Aveline. If you change your mind, ask them to allow it again."
+  }
+}

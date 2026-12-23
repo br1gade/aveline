@@ -137,6 +137,11 @@ export const APP_PATHS = {
   help: '/help',
   /** The privacy notice: a placeholder until it is rewritten and reviewed before launch (C-50). */
   privacy: '/privacy',
+  /**
+   * Where a guest mail's unsubscribe line will lead (design PD-210): in `ROUTE_PATHS` once the
+   * backend links it and docs/API.md §3 lists it (FR-200). The API's own path, so both redact it.
+   */
+  unsubscribe: '/email-unsubscribe/:messageId/:signature',
   /** Browsing public events. Static, so it needs no rank against `ROUTE_PATHS.publicEvent`. */
   publicEvents: '/events',
   /** Buying tickets for a public event: who comes on each ticket, a promo code, the order. */

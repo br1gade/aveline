@@ -17,6 +17,7 @@ describe('the pages and their ways in', () => {
     ['ROUTE_PATHS.privacyRequest', 'routes/public/privacy-request.tsx'],
     ['APP_PATHS.help', 'routes/public/help.tsx'],
     ['APP_PATHS.privacy', 'routes/public/privacy.tsx'],
+    ['APP_PATHS.unsubscribe', 'routes/public/unsubscribe.tsx'],
     ['APP_PATHS.staff', 'routes/app/staff.tsx'],
     ['APP_PATHS.staffCustomers', 'routes/app/staff-customers.tsx'],
     ['APP_PATHS.staffNewEvent', 'routes/app/staff-new-event.tsx'],

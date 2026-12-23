@@ -32,6 +32,7 @@ describe('the pages a capability opens, on every response', () => {
     `/TICKETS/${token}`,
     '/billing/return.data?orderId=AVL-1',
     `/tickets/${token}.data`,
+    `/email-unsubscribe/m-1/${token}.data`,
     '/tickets.data',
   ])('keeps %s out of referrers, caches and indexes', (path) => {
     const headers = dataHeaders(path);
@@ -44,7 +45,7 @@ describe('the pages a capability opens, on every response', () => {
     expect(dataHeaders('/events.data').get('Cache-Control')).toBeNull();
   });
 
-  it.each([`/briefs/${token}`, '/briefs', '/tickets'])(
+  it.each([`/briefs/${token}`, `/email-unsubscribe/m-1/${token}`, '/briefs', '/tickets'])(
     'keeps a full load of %s out of referrers, caches and indexes',
     async (path) => {
       const headers = new Headers();

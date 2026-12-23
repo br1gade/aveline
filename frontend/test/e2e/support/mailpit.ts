@@ -73,3 +73,22 @@ export function appLink(text: string, path: RegExp): string {
 export async function forgetMail(to: string): Promise<void> {
   await mailpit(`search?query=${encodeURIComponent(`to:"${to}"`)}`, { method: 'DELETE' });
 }
+
+/**
+ * The client's page for stopping the hosts' mail, from the newest message to `to`. Mail names it only
+ * in its `List-Unsubscribe` header, whose address is the API's (FR-200): the page takes the same two
+ * parts. They are a credential, so they go to the page under test and nowhere else.
+ */
+export async function unsubscribePage(to: string): Promise<string> {
+  const found = await newest(to);
+  if (!found) throw new Error('No message to read the unsubscribe link from');
+  const headers = (await (await mailpit(`message/${found.ID}/headers`)).json()) as Record<
+    string,
+    string[]
+  >;
+  const link = /\/api\/v1(\/email-unsubscribe\/[^/>]+\/[^/>]+)>/u.exec(
+    headers['List-Unsubscribe']?.[0] ?? '',
+  );
+  if (!link?.[1]) throw new Error('The message has no unsubscribe link');
+  return link[1];
+}

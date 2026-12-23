@@ -13,7 +13,7 @@ import { expect, inLanguage, LANGUAGES, test } from './support/fixtures';
 import { signInPage } from './support/session';
 
 /**
- * Every key page (twenty) in every interface language, at the project's width (ARCHITECTURE §10; design
+ * Every key page (twenty-one) in every interface language, at the project's width (ARCHITECTURE §10; design
  * DESIGN_SYSTEM "Accessibility"): axe's WCAG 2.2 AA with serious and critical failing, 44 px
  * targets on a phone, no sideways scroll, the page's language and no raw key. Guest pages first.
  */
@@ -53,6 +53,8 @@ test.beforeAll(async () => {
       '/privacy',
       '/sign-in',
       '/register',
+      // Asks before it sends anything, so a link that opens nothing shows the same page.
+      '/email-unsubscribe/message/signature',
     ],
     guestPages: [
       await guestLink(host, event, anna.id),
@@ -95,7 +97,7 @@ for (const [group, index] of [
   ['guest', 0],
   ['guest', 1],
   ['guest', 2],
-  ...Array.from({ length: 9 }, (_, i) => ['public', i] as const),
+  ...Array.from({ length: 10 }, (_, i) => ['public', i] as const),
   ...Array.from({ length: 8 }, (_, i) => ['app', i] as const),
 ] as const) {
   test(`${group} page ${index + 1} is sound in every language`, async ({ page }) => {

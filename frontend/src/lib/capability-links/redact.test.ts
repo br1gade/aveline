@@ -85,6 +85,7 @@ describe('isCapabilityPath', () => {
     ['/invitations/anna-davit/g/abc123', true],
     ['/invitations/anna-davit/g/abc123.data', true],
     ['/tickets/xyz', true],
+    ['/email-unsubscribe/m1/s1g', true],
     ['/invitations/anna-davit', false],
     ['/payments/AVL-1', false],
     ['/', false],
